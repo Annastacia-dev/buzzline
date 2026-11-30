@@ -915,7 +915,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 .qstage[data-theme=inkblot] .flash-deck::before { background: var(--disc); }
 .qstage[data-theme=inkblot] .flash-deck::after { background: var(--paper); }
 /* themed stages paint their own paper (the page behind is Classic cream) */
-.stage[data-theme]:not([data-theme=classic], [data-theme=glass], [data-theme=toybox], [data-theme=retro], [data-theme=receipt], [data-theme=polaroid], [data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage]) { background: var(--bg); }
+.stage[data-theme]:not([data-theme=classic], [data-theme=glass], [data-theme=toybox], [data-theme=retro], [data-theme=receipt], [data-theme=polaroid], [data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage], [data-theme=puzzle]) { background: var(--bg); }
 /* the tilted deck behind the flashcard pokes out sideways: never scroll for it */
 .qstage { overflow-x: hidden; }
 
@@ -3804,12 +3804,157 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 .qstage[data-theme=collage] { padding: 26px 24px 24px; border-radius: 16px; overflow-x: hidden; }
 [data-theme=collage] .flash-deck::before, [data-theme=collage] .flash-deck::after { border: 0; border-radius: var(--cut); background: #f3ecde; box-shadow: var(--lift); }
 
-/* Messages to Recipe card, the seasonal themes, Music, Sports and Cut & paste: the phone lobby shrinks so the avatar picker fits */
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage])[data-mood=lobby] .msg { gap: 8px; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage])[data-mood=lobby] .msg > .avatar { zoom: .6; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage])[data-mood=lobby] .msg p { font-size: 15px; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage])[data-mood=lobby] .avatar-pick { justify-items: center; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage])[data-mood=lobby] .avatar-pick > div { zoom: .8; width: 340px; }
+/* ---------- Puzzle: jigsaw pieces on a blue felt puzzle mat ----------
+   The four answers are pieces that fit together: red and yellow have tabs on their right edge that point into blue and
+   green's blanks, and the top row's bottom tabs point into the bottom row's blanks. A blank is a circle in the mat's
+   colour (--mat); a tab is a circle in the piece's own colour (--piece). Cards are cream pieces with a tab on top. */
+[data-theme=puzzle] {
+  --bg: #23405c; --mat: #23405c; --paper: #fbf6ea; --ink: #1d2a3a; --muted: #66707e; --line: #e6dfcf; --felt: #f3efe4;
+  --butter: #fdeaa6; --butter-ink: #6b5000;
+  --sage:   #d2eedd; --sage-ink:   #1a6a42;
+  --olive:  #e3e6b8;
+  --lilac:  #e3ddf7; --lilac-ink:  #4b3a96;
+  --peri:   #d6e3fb; --peri-ink:   #1f55c2;
+  --pink:   #fbd5d6; --pink-ink:   #a5232b;
+  --peach:  #ffdfc9; --peach-ink:  #94400f;
+  --mint:   #cdeedd; --mint-ink:   #17663f;
+  --coral:  #ffd2c9; --coral-ink:  #a5232b;
+  --good: #23a065; --bad: #e0464c;
+  --font-display: var(--font-toy), 'Arial Rounded MT Bold', sans-serif;
+  --font-main: var(--font-xmas), system-ui, sans-serif;
+  --radius: 12px;
+  --piece-shadow: drop-shadow(0 2px 0 rgba(0, 0, 0, .18)) drop-shadow(0 10px 12px rgba(5, 15, 30, .35));
+  --card-shadow: 0 2px 0 rgba(0, 0, 0, .12), 0 14px 28px -12px rgba(5, 15, 30, .6);
+  font-family: var(--font-main); font-weight: 600; color: var(--ink);
+}
+/* the mat: felt with the faint outlines of a finished puzzle pressed into it */
+:is(.stage, .phone, .qstage, .join-page)[data-theme=puzzle], .phone[data-theme=puzzle][data-mood], [data-theme=puzzle] .countdown-overlay {
+  --mat: var(--page, #23405c);
+  color: var(--felt);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath d='M0 48H38a10 10 0 1 1 20 0H96M48 0V38a10 10 0 1 0 0 20V96' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 96px 96px,
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .1), transparent 60%), var(--mat);
+}
+.phone[data-theme=puzzle][data-mood=locked] { --page: #3a4570; }
+.phone[data-theme=puzzle][data-mood=good] { --page: #1f6a4c; }
+.phone[data-theme=puzzle][data-mood=bad] { --page: #7a2f3a; }
+.phone[data-theme=puzzle]:is([data-mood=rank], [data-mood=end]) { --page: #3b3470; }
+
+[data-theme=puzzle] :is(h1, h2, h3, .bignum, .logo, .pin, .podium .m) { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; }
+[data-theme=puzzle] :is(.name, .stat b, .ring span) { font-weight: 800; }
+[data-theme=puzzle] :is(.stage-q, .qtext) { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
+[data-theme=puzzle] em, [data-theme=puzzle] .it { font: inherit; font-style: normal; letter-spacing: inherit; color: #e0464c; }
+:is(.stage, .join-page, .phone)[data-theme=puzzle] :is(h1, h2) em { color: #f5bd36; }
+[data-theme=puzzle] :is(.msg, .card, .flash) :is(h1, h2) em { color: #e0464c; }
+[data-theme=puzzle] .logo .dot { background: #f5bd36; border-radius: 3px; }
+[data-theme=puzzle] :is(.order-hint, .order-prompt > p, .bar-label, .team-note), :is(.qstage, .stage)[data-theme=puzzle] .muted:not(:is(.flash, .card, .stat, .row, .type-answer, .pinbox) .muted), .join-page[data-theme=puzzle] > :is(p, .muted) { color: #c9d3e0; }
+.join-page[data-theme=puzzle] > :not(form) a { color: var(--felt) !important; }
+
+/* cream pieces */
+[data-theme=puzzle] :is(.stage-q, .pinbox, .stat, .card, .flash, .type-prompt, .type-answer, .locked-text, .join-quiz-tag, .row, .chip, .team-bar, .team-col), .join-page[data-theme=puzzle] form.card, .phone[data-theme=puzzle] .msg {
+  background-color: var(--paper); color: var(--ink); border: 0; border-radius: var(--radius); box-shadow: var(--card-shadow);
+}
+/* the question and the big cards have a tab on top; the question also has a blank underneath */
+[data-theme=puzzle] :is(.stage-q, .pinbox, .card), .phone[data-theme=puzzle] .msg { position: relative; overflow: visible; }
+[data-theme=puzzle] :is(.stage-q, .pinbox, .card)::before, .phone[data-theme=puzzle] .msg::before {
+  content: ''; position: absolute; top: -15px; left: 50%; width: 36px; height: 34px; translate: -50% 0; border-radius: 50%; background: inherit; pointer-events: none; }
+[data-theme=puzzle] .stage-q::after { content: ''; position: absolute; bottom: -14px; left: 50%; width: 32px; height: 30px; translate: -50% 0; border-radius: 50%; background: var(--mat); pointer-events: none; }
+[data-theme=puzzle] .stage-q { padding: 24px 44px; }
+[data-theme=puzzle] .pinbox .label { color: var(--muted); }
+[data-theme=puzzle] .pinbox .pin { color: var(--ink); }
+[data-theme=puzzle] .pinbox > .sticker { display: none; }
+[data-theme=puzzle] .qr { background: #fff; border-radius: 8px; }
+[data-theme=puzzle] .join-quiz-tag { rotate: -2deg; }
+[data-theme=puzzle] :is(.stage-img, .phone-img, .reveal, .q-img) { border-radius: 10px; border: 6px solid var(--paper); box-shadow: var(--card-shadow); }
+
+/* answers: four interlocking pieces, the shape on a cream disc */
+[data-theme=puzzle] .c0 { --piece: #e0464c; }
+[data-theme=puzzle] .c1 { --piece: #3a78e0; }
+[data-theme=puzzle] .c2 { --piece: #f5bd36; }
+[data-theme=puzzle] .c3 { --piece: #23a065; }
+[data-theme=puzzle] .tile { position: relative; background: linear-gradient(160deg, rgba(255, 255, 255, .18), transparent 55%), var(--piece, var(--paper)); background-color: var(--piece, var(--paper));
+  color: #fff; border: 0; border-radius: 10px; overflow: visible; font-weight: 800; box-shadow: none; filter: var(--piece-shadow); text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+[data-theme=puzzle] .tile.c2 { color: #3a2a00; text-shadow: none; }
+[data-theme=puzzle] .answers .tile::before, [data-theme=puzzle] .answers .tile::after { content: ''; position: absolute; width: 26px; height: 26px; border-radius: 50%; pointer-events: none; }
+/* tabs (the piece's colour) poke out; blanks (the mat's colour) bite in */
+[data-theme=puzzle] .answers .tile:is(.c0, .c2)::after { right: -12px; top: calc(50% - 13px); background: var(--piece); }
+[data-theme=puzzle] .answers .tile:is(.c1, .c3)::after { left: -14px; top: calc(50% - 13px); background: var(--mat); }
+[data-theme=puzzle] .answers .tile:is(.c0, .c1)::before { bottom: -12px; left: calc(50% - 13px); background: var(--piece); }
+[data-theme=puzzle] .answers .tile:is(.c2, .c3)::before { top: -14px; left: calc(50% - 13px); background: var(--mat); }
+[data-theme=puzzle] .answers.two .tile::before { display: none; }
+[data-theme=puzzle] .tile .shape { box-sizing: border-box; width: 46px; height: 46px; padding: 12px; flex: none; border-radius: 50%; background: var(--paper); fill: var(--piece, var(--ink)); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .1); }
+[data-theme=puzzle] .answers { gap: 20px 26px; }
+.stage[data-theme=puzzle] .answers { gap: 26px 32px; }
+.stage[data-theme=puzzle] .answers .tile { min-height: 100px; }
+.stage[data-theme=puzzle] .answers .tile .shape { width: 58px; height: 58px; padding: 15px; }
+[data-theme=puzzle] .tile.right { outline: 4px solid #fff; outline-offset: 3px; }
+[data-theme=puzzle] .tile .tick { background: #fff; color: var(--good); text-shadow: none; }
+[data-theme=puzzle] .order-items .tile { --piece: var(--paper); color: var(--ink); text-shadow: none; }
+[data-theme=puzzle] .pans-tile { background: var(--piece) !important; color: #fff; border-radius: 8px; }
+[data-theme=puzzle] .pans-tile > :first-child { fill: #fff; }
+[data-theme=puzzle] .order-n, [data-theme=puzzle] .solution-order li b { background: var(--mat); color: var(--felt); border-radius: 8px; text-shadow: none; }
+[data-theme=puzzle] .order-move button { box-shadow: 0 0 0 1.5px var(--line); }
+[data-theme=puzzle] :where(.solution-order li) { background: var(--paper); color: var(--ink); border-radius: 10px; box-shadow: var(--card-shadow); }
+[data-theme=puzzle] .bars .col { border-radius: 8px 8px 0 0; color: #fff; }
+[data-theme=puzzle] .bars > div:nth-child(1) .col { background: #e0464c !important; } [data-theme=puzzle] .bars > div:nth-child(2) .col { background: #3a78e0 !important; }
+[data-theme=puzzle] .bars > div:nth-child(3) .col { background: #f5bd36 !important; } [data-theme=puzzle] .bars > div:nth-child(4) .col { background: #23a065 !important; }
+[data-theme=puzzle] .bars .shape { fill: var(--felt); }
+[data-theme=puzzle] .ans-edit label { border-radius: 10px; }
+[data-theme=puzzle] .ans-edit input[type=text] { color: var(--ink); background: #fff; border-radius: 8px; }
+
+/* the podium: three big pieces, each with a tab on top */
+[data-theme=puzzle] .chip:hover { background: var(--butter) !important; }
+[data-theme=puzzle] .podium .block { position: relative; overflow: visible; color: #fff; border-radius: 12px 12px 0 0; box-shadow: none; filter: var(--piece-shadow); background: #3a78e0 !important; }
+[data-theme=puzzle] .podium > .first .block { background: #f5bd36 !important; }
+[data-theme=puzzle] .podium > :last-child .block { background: #e0464c !important; }
+[data-theme=puzzle] .podium .block::before { content: ''; position: absolute; top: -18px; left: 50%; width: 40px; height: 38px; translate: -50% 0; border-radius: 50%; background: inherit; }
+[data-theme=puzzle] .podium .block * { color: #fff !important; }
+[data-theme=puzzle] .podium > .first .block * { color: #3a2a00 !important; }
+
+/* controls */
+[data-theme=puzzle] .pill { background: rgba(255, 255, 255, .12); color: var(--felt); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .35); border-radius: 999px; }
+[data-theme=puzzle] :is(.card, .flash, .msg, .pinbox, form, .stage-q) .pill { background: #fff; color: var(--ink); box-shadow: 0 0 0 1.5px var(--line); }
+[data-theme=puzzle] .pill.dark { background: #f5bd36; color: #3a2a00; box-shadow: none; }
+[data-theme=puzzle] .field { color: var(--ink); background: #fff !important; border: 2px solid var(--line) !important; border-radius: 10px; font-weight: 700; }
+[data-theme=puzzle] .field:focus { outline: 3px solid #f5bd36; outline-offset: 2px; }
+[data-theme=puzzle] .btn { background: #e0464c; color: #fff; border-radius: 12px; font-weight: 800; box-shadow: 0 4px 0 #a5232b; }
+[data-theme=puzzle] :is(.btn.light, .btn.ghost) { background: rgba(255, 255, 255, .1); color: var(--felt); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5); }
+[data-theme=puzzle] :is(.card, .flash, .msg, form) :is(.btn.light, .btn.ghost) { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
+[data-theme=puzzle] .btn:is(.danger, .danger-solid) { background: var(--bad); color: #fff; box-shadow: 0 4px 0 #8c1f26; }
+[data-theme=puzzle] .bar { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, .16); }
+[data-theme=puzzle] .bar > div { border-radius: 999px; background: linear-gradient(90deg, #e0464c, #f5bd36, #23a065, #3a78e0); }
+[data-theme=puzzle] .ring { background: var(--paper); color: var(--ink); box-shadow: var(--card-shadow), inset 0 0 0 4px #f5bd36; }
+[data-theme=puzzle] .avatar-pick > div { background: #f1ebdc; border-radius: 10px; }
+
+/* Classic's blobs go; a badge is a single jigsaw piece */
+[data-theme=puzzle] .shapebox > svg { display: none; }
+[data-theme=puzzle] .shapebox:has(> div) { background: linear-gradient(160deg, rgba(255, 255, 255, .25), transparent 55%), #f5bd36;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M9 18H35C29 18 29 0 50 0C71 0 71 18 65 18H91V100H65C71 100 71 82 50 82C29 82 29 100 35 100H9Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.phone[data-theme=puzzle][data-mood=good] .shapebox:has(> div) { background-color: #23a065; }
+.phone[data-theme=puzzle][data-mood=bad] .shapebox:has(> div) { background-color: #e0464c; }
+.phone[data-theme=puzzle][data-mood=locked] .shapebox:has(> div) { background-color: #3a78e0; }
+[data-theme=puzzle] .shapebox:has(> div) :is(.bignum, .result) { color: #fff; }
+.phone[data-theme=puzzle]:is([data-mood=rank], [data-mood=end]) .shapebox:has(> div) :is(.bignum, .result) { color: #3a2a00; }
+
+/* phones: each moment is a cream piece with a tab on top */
+.phone[data-theme=puzzle] .msg { margin: 20px 6px 8px; padding: 28px 16px 22px; }
+.phone[data-theme=puzzle] .msg > * { flex-shrink: 0; max-width: 100%; }
+.phone[data-theme=puzzle] .msg h1 { font-size: 34px; }
+.phone[data-theme=puzzle] .msg .tile { width: 130px; height: 120px; flex: none; padding: 14px !important; justify-content: center; }
+.phone[data-theme=puzzle] header { background: none; }
+.phone[data-theme=puzzle] footer { background: var(--paper); color: var(--ink); box-shadow: var(--card-shadow); border-radius: 12px; }
+.phone[data-theme=puzzle][data-mood=end] .msg { gap: 7px; padding-block: 22px 14px; }
+.phone[data-theme=puzzle][data-mood=end] .msg > .shapebox { zoom: .6; }
+
+/* studio preview */
+.qstage[data-theme=puzzle] { padding: 30px 24px 24px; border-radius: 16px; overflow-x: hidden; }
+[data-theme=puzzle] .flash-deck::before, [data-theme=puzzle] .flash-deck::after { border: 0; border-radius: 12px; background: #f1ebdc; box-shadow: var(--card-shadow); }
+
+/* Messages to Recipe card, the seasonal themes, Music, Sports, Cut & paste and Puzzle: the phone lobby shrinks so the avatar picker fits */
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage], [data-theme=puzzle])[data-mood=lobby] .msg { gap: 8px; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage], [data-theme=puzzle])[data-mood=lobby] .msg > .avatar { zoom: .6; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage], [data-theme=puzzle])[data-mood=lobby] .msg p { font-size: 15px; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage], [data-theme=puzzle])[data-mood=lobby] .avatar-pick { justify-items: center; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage], [data-theme=puzzle])[data-mood=lobby] .avatar-pick > div { zoom: .8; width: 340px; }
 
 /* ---------- Admin dashboard (/admin) ---------- */
 /* Series colors: validated for colorblind separation on white (dataviz validate_palette). Text never uses them. */

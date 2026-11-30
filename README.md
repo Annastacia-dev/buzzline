@@ -163,6 +163,8 @@ all side by side.
 - **Cut & paste**: a collage of paper scraps on kraft paper, held down with masking tape, set in Archivo Black and Space
   Grotesk. The question is a taped newspaper strip, answers are hand-cut construction paper at odd angles, highlighted
   words are ransom-note cut-outs and badges are jagged paper stars.
+- **Puzzle**: jigsaw pieces on a blue felt mat, set in Fredoka and Nunito. The four answers lock together, each tab
+  pointing into the next piece's blank; cards are cream pieces with a tab on top and badges are single jigsaw pieces.
 
 ### Seasonal effects
 

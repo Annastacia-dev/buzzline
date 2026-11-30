@@ -166,3 +166,11 @@
 }
 /* Sports: the sample sits on the striped pitch */
 :is(.themeStage, .screenStage)[data-theme=sports] { background: repeating-linear-gradient(90deg, #2f8f46 0 60px, #2a8240 60px 120px); }
+/* Puzzle: the sample's answers lock together like the real ones; here the blanks show the cream card, not the mat */
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles { gap: 12px 14px; --mat: var(--paper); }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile)::before,
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile)::after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; pointer-events: none; }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile):is(:global(.c0), :global(.c2))::after { right: -6px; top: calc(50% - 7px); background: var(--piece); }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile):is(:global(.c1), :global(.c3))::after { left: -8px; top: calc(50% - 7px); background: var(--mat); }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile):is(:global(.c0), :global(.c1))::before { bottom: -6px; left: calc(50% - 7px); background: var(--piece); }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile):is(:global(.c2), :global(.c3))::before { top: -8px; left: calc(50% - 7px); background: var(--mat); }

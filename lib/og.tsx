@@ -158,6 +158,11 @@ export const PALETTES: Record<ThemeId, OgPalette> = {
     blobs: ['#cdb48a', '#e0cba6'], pills: ['#fffdf7', '#fff0a8', '#d5e4fb'], deck: ['#f3ecde', '#e9dfcb'],
     tiles: [['#ff6b57', '#151412'], ['#5c9dff', '#151412'], ['#ffd23f', '#151412'], ['#4fc48b', '#151412']],
   },
+  puzzle: {
+    bg: '#23405c', paper: '#fbf6ea', ink: '#f3efe4', muted: '#c9d3e0', accent: '#f5bd36',
+    blobs: ['#2b4b6a', '#1d3850'], pills: ['#fbf6ea', '#fdeaa6', '#d6e3fb'], deck: ['#2b4b6a', '#1d3850'],
+    tiles: [['#e0464c', '#ffffff'], ['#3a78e0', '#ffffff'], ['#f5bd36', '#3a2a00'], ['#23a065', '#ffffff']],
+  },
   inkblot: {
     bg: '#f4f4f2', paper: '#ffffff', ink: '#111111', muted: '#6b6b6b', accent: '#111111',
     blobs: ['#e4e4e2', '#ececea'], pills: ['#ececea', '#e2e2e0', '#ffffff'], deck: ['#ececea', '#e2e2e0'],
