@@ -297,5 +297,15 @@ before then are deleted after 6 hours, so they can't be counted after the fact.
   (one question at a time, with a scrollable rail of all questions: drag in the rail or use the arrows). **Import spreadsheet** creates a quiz from a Kahoot-format `.xlsx`
   (header row Question, Answer 1–4, Time limit (seconds), Correct answer(s), with Kahoot's official template also accepted;
   read in the browser by `lib/spreadsheet.ts`). Rows it can't use are listed after the import.
+  The same **Import** button takes a **PowerPoint `.pptx`** (up to 60 MB, read in the browser by `lib/slides.ts`; save `.ppt`,
+  Keynote or Google Slides as `.pptx` first):
+  - **Question slides** become questions as they are. That means a title that ends in "?" (or starts "Q3"), with 2–4 answers
+    below it. The right answer is marked with ✓/✔/★ or `*`, "(correct)", bold, or an `Answer: B` / `Answer: Paris` line on
+    the slide or in the speaker notes. "30 seconds" in the notes sets the timer (20 by default). The biggest picture on the
+    slide comes along as the question's picture, through the usual upload and safety check. Other slides, like a title or
+    a thank-you slide, are ignored; question slides with no answer marked are listed as skipped.
+  - **Any other deck** (a lesson, a talk) offers **✨ Write the quiz**. Its slide text and speaker notes (up to 30,000
+    characters, `deckText`) go to `/api/generate` as `source`. Claude then writes questions only about what the slides
+    cover, with the same choice of number, time, difficulty and types as Generate with AI.
   **Download spreadsheet template** under the button gives a ready `.xlsx` with those columns and four example questions
   (built in the browser by `lib/template.ts`); a filled-in template also imports into Kahoot.

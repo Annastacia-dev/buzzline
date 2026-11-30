@@ -403,7 +403,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
       if (!Array.isArray(q.questions)) throw new Error('That file isn’t a Buzzline backup.');
       addQuiz({ title: q.title || 'Imported quiz', questions: q.questions }, 'import');
     } catch (e) {
-      ask({ title: "Couldn't restore that file", message: e instanceof SyntaxError ? 'Pick a Buzzline backup (.json). To import a spreadsheet, use Import spreadsheet.' : (e as Error).message, confirm: 'OK', cancel: null });
+      ask({ title: "Couldn't restore that file", message: e instanceof SyntaxError ? 'Pick a Buzzline backup (.json). To import a spreadsheet or slides, use Import.' : (e as Error).message, confirm: 'OK', cancel: null });
     }
   }
 
@@ -417,7 +417,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
         <Link href="/" className="logo">Buzzline<span className="dot" /></Link>
         <button className="btn small" onClick={() => addQuiz(undefined, 'blank')}>+ New quiz</button>
         <button className="btn small ai" onClick={() => setGenerating(true)}>✨ Generate with AI</button>
-        <button className="btn ghost small" onClick={() => setImporting(true)} title="Kahoot-format .xlsx: Question, Answer 1–4, Time limit, Correct answer(s)">⇪ Import spreadsheet</button>
+        <button className="btn ghost small" onClick={() => setImporting(true)} title="A Kahoot-format .xlsx spreadsheet, or a PowerPoint .pptx (question slides, or any deck for Claude to turn into a quiz)">⇪ Import</button>
         <button type="button" className="linkbtn" onClick={downloadTemplate}>Download spreadsheet template</button>
         <h3>Your quizzes</h3>
         <div className="qlist">
