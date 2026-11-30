@@ -182,3 +182,6 @@
 :is(.themeStage, .screenStage)[data-theme=diary] .liveTiles :global(.tile .shape) { width: 20px; height: 20px; padding: 3px; }
 /* Halloween: the horror lettering is for headings only; the sample question and timer stay easy to read */
 :is(.themeStage, .screenStage)[data-theme=halloween] :is(.liveQ, .liveTimer) { font-family: var(--font-main); font-weight: 800; letter-spacing: 0; }
+/* Newspaper: square-cut answers like the rest of the page, with the shapes small enough to sit beside the text */
+:is(.themeStage, .screenStage)[data-theme=newspaper] .liveTiles :global(.tile) { border-radius: 2px; }
+:is(.themeStage, .screenStage)[data-theme=newspaper] .liveTiles :global(.tile .shape) { width: 20px; height: 20px; padding: 4px; }

@@ -6,8 +6,8 @@ const COLORS = ['#d4cdf8', '#f7bddf', '#bfdc94', '#fcd5b4', '#c2ebdd', '#fbe18a'
 
 type Piece = { x: number; y: number; vx: number; vy: number; r: number; spin: number; a: number; w: number; h: number; c: string; shape: number };
 
-/** A one-off burst of pastel confetti over the whole screen. Change `fire` to launch another burst. */
-export function Confetti({ fire }: { fire: number }) {
+/** A one-off burst of confetti over the whole screen, pastel unless the theme has its own. Change `fire` to launch another burst. */
+export function Confetti({ fire, colors = COLORS }: { fire: number; colors?: readonly string[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export function Confetti({ fire }: { fire: number }) {
         const a = angle + (Math.random() - 0.5) * spread, v = speed * (0.55 + Math.random() * 0.6);
         pieces.push({
           x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * Math.PI, spin: (Math.random() - 0.5) * 0.3,
-          a: 1, w: 7 + Math.random() * 7, h: 10 + Math.random() * 10, c: COLORS[(Math.random() * COLORS.length) | 0], shape: (Math.random() * 3) | 0,
+          a: 1, w: 7 + Math.random() * 7, h: 10 + Math.random() * 10, c: colors[(Math.random() * colors.length) | 0], shape: (Math.random() * 3) | 0,
         });
       }
     };
@@ -59,7 +59,7 @@ export function Confetti({ fire }: { fire: number }) {
     };
     raf = requestAnimationFrame(frame);
     return () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); ctx.clearRect(0, 0, canvas.width, canvas.height); };
-  }, [fire]);
+  }, [fire]); // eslint-disable-line react-hooks/exhaustive-deps -- colours are read once per burst
 
   return <canvas ref={ref} className="confetti" aria-hidden />;
 }

@@ -952,7 +952,7 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .qstage[data-theme=inkblot] .flash-deck::before { background: var(--disc); }
 .qstage[data-theme=inkblot] .flash-deck::after { background: var(--paper); }
 /* themed stages paint their own paper (the page behind is Classic cream) */
-.stage[data-theme]:not([data-theme=classic], [data-theme=glass], [data-theme=toybox], [data-theme=retro], [data-theme=receipt], [data-theme=polaroid], [data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween]) { background: var(--bg); }
+.stage[data-theme]:not([data-theme=classic], [data-theme=glass], [data-theme=toybox], [data-theme=retro], [data-theme=receipt], [data-theme=polaroid], [data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper]) { background: var(--bg); }
 /* the tilted deck behind the flashcard pokes out sideways: never scroll for it */
 .qstage { overflow-x: hidden; }
 
@@ -4125,12 +4125,161 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .qstage[data-theme=halloween] { padding: 28px 24px 24px; border-radius: 16px; overflow-x: hidden; }
 [data-theme=halloween] .flash-deck::before, [data-theme=halloween] .flash-deck::after { border: 0; border-radius: 6px; background: #e6d8b8; box-shadow: var(--spooky-shadow); }
 
-/* Messages to Recipe card, the seasonal themes, Music, Sports, Diary, Puzzle and Halloween: the phone lobby shrinks so the avatar picker fits */
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween])[data-mood=lobby] .msg { gap: 8px; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween])[data-mood=lobby] .msg > .avatar { zoom: .6; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween])[data-mood=lobby] .msg p { font-size: 15px; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween])[data-mood=lobby] .avatar-pick { justify-items: center; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween])[data-mood=lobby] .avatar-pick > div { zoom: .8; width: 340px; }
+/* ---------- Newspaper: a broadsheet front page, in newsprint, black ink and a red spot colour ----------
+   Its own palette, not the pastels: newsprint (--paper) and printer's black (--ink), masthead red (--press) and the
+   salmon of the financial pages (--salmon). The background is a page of set columns; cards are clippings with heavy
+   double rules; the question is the lead headline under a red BREAKING kicker. Answers are four sections of the
+   paper: the red front page, the black opinion page, the salmon business pages and halftone-grey sport. The podium is
+   three stacks of papers and badges are red "EXTRA" rubber stamps. */
+[data-theme=newspaper] {
+  --bg: #e9e3d3; --paper: #f8f4ea; --ink: #141414; --muted: #5e5a52; --line: #cfc7b4;
+  --press: #c4161c; --salmon: #f2c4a4; --newsgrey: #d6d1c4;
+  /* the shared pastel names, re-inked as newsprint tones so nothing pastel slips through */
+  --butter: #efe6c8; --butter-ink: #5a4710;
+  --sage:   #dfe5d3; --sage-ink:   #2f4a25;
+  --olive:  #e2dccb;
+  --lilac:  #e4e0d8; --lilac-ink:  #2a2a2a;
+  --peri:   #dcdcd6; --peri-ink:   #2a2a2a;
+  --pink:   #f2d6c8; --pink-ink:   #8a1015;
+  --peach:  #f2c4a4; --peach-ink:  #6a2a08;
+  --mint:   #dde3d6; --mint-ink:   #24452a;
+  --coral:  #f0c9bd; --coral-ink:  #8a1015;
+  --good: #2f6b36; --bad: #c4161c;
+  --font-display: var(--font-news-head), 'Times New Roman', serif;
+  --font-main: var(--font-news), Georgia, serif;
+  --radius: 2px;
+  --news-shadow: 0 1px 0 rgba(0, 0, 0, .08), 0 14px 26px -14px rgba(40, 30, 10, .45);
+  font-family: var(--font-main); color: var(--ink);
+}
+:is(.stage, .phone, .qstage, .join-page)[data-theme=newspaper], .phone[data-theme=newspaper][data-mood], [data-theme=newspaper] .countdown-overlay {
+  color: var(--ink);
+  background: radial-gradient(circle, rgba(20, 20, 20, .09) 1px, transparent 1.6px) 0 0 / 7px 7px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='216'%3E%3Cpath d='M12 12h136M12 21h136M12 30h136M12 39h74M12 54h77M12 69h72M12 84h136M12 93h66M12 108h45M12 123h136M12 132h76M12 147h136M12 156h136M12 165h136M12 174h136M12 183h136M12 192h136M12 201h136M172 12h94M172 27h136M172 36h136M172 45h136M172 54h136M172 63h136M172 72h136M172 81h76M172 96h136M172 105h136M172 114h136M172 123h43M172 138h136M172 147h136M172 156h136M172 165h136M172 174h136M172 183h136M172 192h136M172 201h136' stroke='%23141414' stroke-opacity='.075' stroke-width='3'/%3E%3Cpath d='M160 0V216' stroke='%23141414' stroke-opacity='.12'/%3E%3C/svg%3E") 0 0 / 320px 216px,
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(120, 100, 60, .16)),
+    var(--page, #e9e3d3);
+}
+/* phone moods tint the newsprint: inked grey while you wait, a green-tinged good-news day, a red-letter bad one */
+.phone[data-theme=newspaper][data-mood=locked] { --page: #dedbd2; }
+.phone[data-theme=newspaper][data-mood=good] { --page: #e1e6d2; }
+.phone[data-theme=newspaper][data-mood=bad] { --page: #f0d9cf; }
+.phone[data-theme=newspaper]:is([data-mood=rank], [data-mood=end]) { --page: #f1d3bd; }
+
+/* type: a blackletter masthead, heavy serif headlines, a bookish text face and small caps for labels */
+[data-theme=newspaper] .logo { font-family: var(--font-news-mast), serif; font-weight: 400; letter-spacing: 0; }
+[data-theme=newspaper] .logo .dot { background: var(--press); border-radius: 0; rotate: 45deg; }
+[data-theme=newspaper] :is(h1, h2, .stage-q, .qtext) { font-family: var(--font-display); font-weight: 900; letter-spacing: -.01em; line-height: 1.05; }
+[data-theme=newspaper] :is(h3, .bignum, .pin, .podium .m, .ring span, .stat b) { font-family: var(--font-display); font-weight: 900; letter-spacing: 0; }
+[data-theme=newspaper] em, [data-theme=newspaper] .it { font-family: var(--font-display); font-style: italic; font-weight: 700; color: var(--press); }
+[data-theme=newspaper] :is(.label, .join-quiz-label, .pill, .btn, .chip, .order-hint, .bar-label) { font-variant: small-caps; letter-spacing: .06em; }
+[data-theme=newspaper] :is(.order-hint, .order-prompt > p, .bar-label, .team-note), :is(.qstage, .stage)[data-theme=newspaper] .muted:not(:is(.flash, .card, .stat, .row, .type-answer, .pinbox) .muted), .join-page[data-theme=newspaper] > :is(p, .muted) { color: var(--muted); }
+.join-page[data-theme=newspaper] > :not(form) a { color: var(--ink) !important; }
+
+/* clippings: newsprint with a thick-and-thin rule on top, like a page head */
+[data-theme=newspaper] :is(.stage-q, .pinbox, .stat, .card, .flash, .type-prompt, .type-answer, .locked-text, .join-quiz-tag, .row, .chip, .team-bar, .team-col), .join-page[data-theme=newspaper] form.card, .phone[data-theme=newspaper] .msg {
+  background-color: var(--paper); color: var(--ink); border: 0; border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, .14), var(--news-shadow);
+}
+[data-theme=newspaper] :is(.stage-q, .pinbox, .card, .flash, .stat, .type-prompt), .phone[data-theme=newspaper] .msg, .join-page[data-theme=newspaper] form.card {
+  border-top: 6px double var(--ink);
+}
+/* the question is the lead story: a red BREAKING kicker over a big headline */
+[data-theme=newspaper] .stage-q { position: relative; padding: 40px 44px 26px; font-size: clamp(30px, 3.6vw, 52px); }
+[data-theme=newspaper] .stage-q::before { content: 'Breaking'; position: absolute; top: 12px; left: 50%; translate: -50% 0; padding: 2px 12px;
+  background: var(--press); color: #fff; font: 700 13px/1.3 var(--font-main); letter-spacing: .2em; text-transform: uppercase; }
+.phone[data-theme=newspaper][data-mood=play] .qtext { padding: 10px 4px 12px; border-block: 3px double var(--ink); }
+[data-theme=newspaper] .pinbox .label { color: var(--muted); }
+[data-theme=newspaper] .pinbox .pin { color: var(--ink); }
+[data-theme=newspaper] .pinbox > .sticker { display: none; }
+[data-theme=newspaper] .qr { background: #fff; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(20, 20, 20, .2); }
+[data-theme=newspaper] .join-quiz-tag { border-top: 4px solid var(--press); }
+/* photographs printed on the page: a thin keyline and a grain of halftone */
+[data-theme=newspaper] :is(.stage-img, .phone-img, .reveal, .q-img) { border-radius: 0; border: 6px solid var(--paper); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2), var(--news-shadow); filter: contrast(1.05) saturate(.85); }
+
+/* answers: four sections of the paper */
+[data-theme=newspaper] .c0 { --hue: #c4161c; --on: #ffffff; }  /* front page red */
+[data-theme=newspaper] .c1 { --hue: #1b1b1b; --on: #f8f4ea; }  /* opinion, in black */
+[data-theme=newspaper] .c2 { --hue: #f2c4a4; --on: #141414; }  /* business pages, salmon */
+[data-theme=newspaper] .c3 { --hue: #d6d1c4; --on: #141414; }  /* sport, halftone grey */
+[data-theme=newspaper] .tile { background: var(--hue, var(--paper)); color: var(--on, var(--ink)); border: 0; border-radius: 2px; font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18), var(--news-shadow); }
+[data-theme=newspaper] .tile.c3 { background: radial-gradient(circle, rgba(20, 20, 20, .16) 1.1px, transparent 1.7px) 0 0 / 6px 6px, var(--hue); }
+[data-theme=newspaper] .tile.c2 { background: repeating-linear-gradient(0deg, transparent 0 22px, rgba(120, 60, 20, .12) 22px 23px), var(--hue); }
+[data-theme=newspaper] .tile .shape { box-sizing: border-box; width: 46px; height: 46px; padding: 11px; flex: none; border-radius: 50%; background: var(--on); fill: var(--hue); }
+.stage[data-theme=newspaper] .answers { gap: 14px 18px; }
+.stage[data-theme=newspaper] .answers .tile { min-height: 96px; font-size: 26px; }
+.stage[data-theme=newspaper] .answers .tile .shape { width: 58px; height: 58px; padding: 14px; }
+[data-theme=newspaper] .tile.right { box-shadow: 0 0 0 4px var(--paper), 0 0 0 7px var(--ink), var(--news-shadow); }
+[data-theme=newspaper] .tile .tick { background: var(--paper); color: var(--good); }
+[data-theme=newspaper] .order-items .tile { --hue: var(--paper); --on: var(--ink); background: var(--paper); }
+[data-theme=newspaper] .pans-tile { background: var(--hue) !important; color: var(--on); border-radius: 2px; }
+[data-theme=newspaper] .pans-tile > :first-child { fill: var(--on); }
+[data-theme=newspaper] .order-n, [data-theme=newspaper] .solution-order li b { background: var(--ink); color: var(--paper); border-radius: 0; }
+[data-theme=newspaper] .order-move button { box-shadow: 0 0 0 1.5px var(--line); }
+[data-theme=newspaper] :where(.solution-order li) { background: var(--paper); color: var(--ink); border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(20, 20, 20, .14), var(--news-shadow); }
+[data-theme=newspaper] .bars .col { border-radius: 0; color: var(--ink); }
+[data-theme=newspaper] .bars > div:nth-child(1) .col { background: #c4161c !important; color: #fff; } [data-theme=newspaper] .bars > div:nth-child(2) .col { background: #1b1b1b !important; color: #f8f4ea; }
+[data-theme=newspaper] .bars > div:nth-child(3) .col { background: #f2c4a4 !important; } [data-theme=newspaper] .bars > div:nth-child(4) .col { background: radial-gradient(circle, rgba(20, 20, 20, .16) 1.1px, transparent 1.7px) 0 0 / 6px 6px, #d6d1c4 !important; }
+[data-theme=newspaper] .bars > div .shape { fill: var(--ink); }
+[data-theme=newspaper] .ans-edit label { border-radius: 2px; }
+[data-theme=newspaper] .ans-edit input[type=text] { color: var(--ink); background: #fff; border-radius: 0; }
+
+/* the podium: three stacks of folded papers, the winner's with a red EXTRA band */
+[data-theme=newspaper] .chip[aria-expanded=true], [data-theme=newspaper] .chip:hover { background: var(--salmon) !important; }
+[data-theme=newspaper] .podium .block { color: var(--ink); border-radius: 0; border-top: 6px double var(--ink);
+  background: repeating-linear-gradient(0deg, transparent 0 7px, rgba(20, 20, 20, .09) 7px 8px) 12px 30px / calc(100% - 24px) 100% no-repeat, var(--paper) !important;
+  box-shadow: 0 6px 0 -1px #e6dfcc, 0 6px 0 0 rgba(0, 0, 0, .12), 0 12px 0 -1px #ddd5c0, 0 12px 0 0 rgba(0, 0, 0, .12), var(--news-shadow); }
+[data-theme=newspaper] .podium > .first .block { border-top-color: var(--press); }
+[data-theme=newspaper] .podium .block * { color: var(--ink) !important; }
+
+/* controls: printer's black and newsprint, red for the one thing to press */
+[data-theme=newspaper] .pill { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); border-radius: 0; font-weight: 700; }
+[data-theme=newspaper] .pill.dark { background: var(--ink); color: var(--paper); box-shadow: none; }
+[data-theme=newspaper] .field { color: var(--ink); background: #fff !important; border: 1.5px solid var(--ink) !important; border-radius: 0; font-weight: 700; }
+[data-theme=newspaper] .field:focus { outline: 3px solid var(--press); outline-offset: 2px; }
+[data-theme=newspaper] .btn { background: var(--ink); color: var(--paper); border-radius: 0; font-weight: 700; box-shadow: 4px 4px 0 var(--press); }
+[data-theme=newspaper] .btn:hover { box-shadow: 2px 2px 0 var(--press); translate: 2px 2px; }
+[data-theme=newspaper] :is(.btn.light, .btn.ghost) { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); translate: none; }
+[data-theme=newspaper] .btn:is(.danger, .danger-solid) { background: var(--press); color: #fff; box-shadow: 4px 4px 0 var(--ink); }
+[data-theme=newspaper] .bar { height: 10px; border-radius: 0; background: rgba(20, 20, 20, .12); }
+[data-theme=newspaper] .bar > div { border-radius: 0; background: var(--ink); }
+[data-theme=newspaper] .ring { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink), var(--news-shadow); }
+[data-theme=newspaper] .ring circle + circle { stroke: var(--press); }
+[data-theme=newspaper] .avatar-pick > div { background: #ece6d6; border-radius: 0; }
+[data-theme=newspaper] .ring-label, [data-theme=newspaper] :is(.calm-toggle, .read-aloud, .lock-toggle)[aria-pressed=true], [data-theme=newspaper] .lock-toggle.on { background: var(--ink); color: var(--paper); }
+
+/* Classic's blobs go; a badge is a red rubber stamp (green for good news, grey while you wait, struck through for bad) */
+[data-theme=newspaper] .shapebox > svg { display: none; }
+[data-theme=newspaper] .shapebox:has(> div) { --st: var(--press); border-radius: 50%; background: radial-gradient(circle, transparent 60%, color-mix(in srgb, var(--st), transparent 92%) 61%), #faf6ee;
+  box-shadow: inset 0 0 0 5px var(--st), inset 0 0 0 9px #faf6ee, inset 0 0 0 11px var(--st); rotate: -8deg; }
+[data-theme=newspaper] .shapebox:has(> div)::after { content: 'Extra · Extra'; position: absolute; inset: auto 16% 17%; text-align: center; white-space: nowrap;
+  font: 700 10px var(--font-main); letter-spacing: .14em; text-transform: uppercase; color: var(--st); }
+.phone[data-theme=newspaper][data-mood=good] .shapebox:has(> div) { --st: #2f6b36; }
+.phone[data-theme=newspaper][data-mood=good] .shapebox:has(> div)::after { content: 'Good news'; }
+.phone[data-theme=newspaper][data-mood=bad] .shapebox:has(> div)::after { content: 'Correction'; }
+.phone[data-theme=newspaper][data-mood=locked] .shapebox:has(> div) { --st: #4a4a4a; }
+.phone[data-theme=newspaper][data-mood=locked] .shapebox:has(> div)::after { content: 'Going to press'; }
+[data-theme=newspaper] .shapebox:has(> div) :is(.bignum, .result) { color: var(--st); translate: 0 -6%; }
+
+/* phones: each moment is a clipping with a page-head rule */
+.phone[data-theme=newspaper] .msg { margin: 10px 6px 8px; padding: 26px 16px 22px; }
+.phone[data-theme=newspaper] .msg > * { flex-shrink: 0; max-width: 100%; }
+.phone[data-theme=newspaper] .msg h1 { font-size: 38px; }
+.phone[data-theme=newspaper] .msg .tile { width: 130px; height: 120px; flex: none; padding: 14px !important; justify-content: center; }
+.phone[data-theme=newspaper] header { background: none; border-bottom: 3px double var(--ink); }
+.phone[data-theme=newspaper] footer { background: var(--ink); color: var(--paper); border-radius: 0; }
+.phone[data-theme=newspaper][data-mood=end] .msg { gap: 7px; padding-block: 22px 14px; }
+.phone[data-theme=newspaper][data-mood=end] .msg > .shapebox { zoom: .6; }
+
+/* studio preview */
+.qstage[data-theme=newspaper] { padding: 28px 24px 24px; border-radius: 4px; overflow-x: hidden; }
+[data-theme=newspaper] .flash-deck::before, [data-theme=newspaper] .flash-deck::after { border: 0; border-radius: 2px; background: #ece6d6; box-shadow: var(--news-shadow); }
+
+/* Messages to Recipe card, the seasonal themes, Music, Sports, Diary, Puzzle, Halloween and Newspaper: the phone lobby shrinks so the avatar picker fits */
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .msg { gap: 8px; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .msg > .avatar { zoom: .6; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .msg p { font-size: 15px; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .avatar-pick { justify-items: center; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .avatar-pick > div { zoom: .8; width: 340px; }
 
 /* ---------- Admin dashboard (/admin) ---------- */
 /* Series colors: validated for colorblind separation on white (dataviz validate_palette). Text never uses them. */

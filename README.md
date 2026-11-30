@@ -178,6 +178,11 @@ all side by side.
   badges are banded eggs, and spring grass grows along the question and phone cards.
 - **Valentine's**: lace doilies with scalloped edges on a pink cloth of little hearts, set in Dancing Script and
   Quicksand. Answers are pastel candy hearts printed in red, and badges are big hearts.
+- **Newspaper**: a broadsheet front page in its own newsprint palette (not the pastels): faint columns of set type
+  and halftone dots, a blackletter masthead in UnifrakturMaguntia, Playfair Display headlines and Old Standard TT text.
+  Cards are clippings under a thick-and-thin rule, and the question is the lead headline under a red BREAKING kicker.
+  Answers are sections of the paper (front-page red, black opinion, salmon business pages, halftone-grey sport), the
+  podium is stacks of papers and badges are red "EXTRA" rubber stamps.
 - **Halloween**: a moonlit night sky with bats and a cobweb in the corner, set in Creepster and Nunito. Cards are
   scorched parchment with green slime dripping over the top, answers glow as a ribbed pumpkin, witch purple, slime and a
   ghost, the podium is three tombstones and badges are pumpkins.

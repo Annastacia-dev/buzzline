@@ -15,7 +15,7 @@ import QRCode from 'qrcode';
 import { Blob, Icon, Scallop, Sticker } from '@/lib/deco';
 import Studio from './Studio';
 import { Doodle } from '@/lib/doodles';
-import { themeInk } from '@/lib/themes';
+import { CONFETTI, themeInk } from '@/lib/themes';
 import { GridReveal, clearedAt, revealSeed } from '@/lib/reveal';
 import { TEAMS } from '@/lib/teams';
 import { SeasonalEffect } from '@/lib/effects';
@@ -616,7 +616,7 @@ function Podium({ h, onLeave, onReport }: { h: Stamped<HostView>; onLeave: () =>
   ];
   return (
     <>
-      <Confetti fire={boom} />
+      <Confetti fire={boom} colors={CONFETTI[h.theme]} />
       {light !== 'off' && <div ref={spot} className={`spot ${light}`} aria-hidden />}
       {finished && h.theme !== 'classic' && <>
         <Doodle theme={h.theme} name="trophy" size={150} rotate={-10} className="float pop" style={{ top: 100, left: '7%' }} />
