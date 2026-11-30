@@ -180,3 +180,5 @@
 :is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile .shape) { width: 22px; height: 22px; padding: 3px; }
 /* Diary: show the answers' ink shapes at a readable size */
 :is(.themeStage, .screenStage)[data-theme=diary] .liveTiles :global(.tile .shape) { width: 20px; height: 20px; padding: 3px; }
+/* Halloween: the horror lettering is for headings only; the sample question and timer stay easy to read */
+:is(.themeStage, .screenStage)[data-theme=halloween] :is(.liveQ, .liveTimer) { font-family: var(--font-main); font-weight: 800; letter-spacing: 0; }
