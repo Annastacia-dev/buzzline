@@ -153,15 +153,15 @@ export const PALETTES: Record<ThemeId, OgPalette> = {
     blobs: ['#2a8240', '#3aa053'], pills: ['#ffffff', '#fff1b8', '#d6e2fb'], deck: ['#2a8240', '#3aa053'],
     tiles: [['#d7263d', '#ffffff'], ['#1b4fd8', '#ffffff'], ['#c77d00', '#ffffff'], ['#13915a', '#ffffff']],
   },
-  collage: {
-    bg: '#d6bf98', paper: '#fffdf7', ink: '#151412', muted: '#5d5548', accent: '#e8402f',
-    blobs: ['#cdb48a', '#e0cba6'], pills: ['#fffdf7', '#fff0a8', '#d5e4fb'], deck: ['#f3ecde', '#e9dfcb'],
-    tiles: [['#ff6b57', '#151412'], ['#5c9dff', '#151412'], ['#ffd23f', '#151412'], ['#4fc48b', '#151412']],
+  diary: {
+    bg: '#cf7d8a', paper: '#fbeeea', ink: '#241318', muted: '#4a2a30', accent: '#9c2445',
+    blobs: ['#c97482', '#d88894'], pills: ['#fbeeea', '#f8dbe0', '#e9dff4'], deck: ['#f6e2de', '#efd3cf'],
+    tiles: [['#f4b6c0', '#241318'], ['#cdbbe8', '#241318'], ['#f6dc94', '#241318'], ['#bcd9b5', '#241318']],
   },
   puzzle: {
-    bg: '#23405c', paper: '#fbf6ea', ink: '#f3efe4', muted: '#c9d3e0', accent: '#f5bd36',
-    blobs: ['#2b4b6a', '#1d3850'], pills: ['#fbf6ea', '#fdeaa6', '#d6e3fb'], deck: ['#2b4b6a', '#1d3850'],
-    tiles: [['#e0464c', '#ffffff'], ['#3a78e0', '#ffffff'], ['#f5bd36', '#3a2a00'], ['#23a065', '#ffffff']],
+    bg: '#f4f3ef', paper: '#fbfaf7', ink: '#111111', muted: '#6b6862', accent: '#111111',
+    blobs: ['#ebe8e1', '#e6e2da'], pills: ['#fbfaf7', '#ece9e2', '#e2ded6'], deck: ['#f0eee8', '#e8e5de'],
+    tiles: [['#fbfaf7', '#111111'], ['#fbfaf7', '#111111'], ['#fbfaf7', '#111111'], ['#111111', '#ffffff']],
   },
   inkblot: {
     bg: '#f4f4f2', paper: '#ffffff', ink: '#111111', muted: '#6b6b6b', accent: '#111111',

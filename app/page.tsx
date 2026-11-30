@@ -18,7 +18,7 @@ const steps = [
 const features: { title: string; body: string; tint: string; ink: string; icon: IconName }[] = [
   { title: 'AI writes your quiz', body: 'Pick a topic, how many questions and how hard. Claude drafts it; you tweak what you like.', tint: 'var(--lilac)', ink: 'var(--lilac-ink)', icon: 'sparkle' },
   { title: 'Free, no sign-up', body: 'Hosting and playing are free. No accounts, no app, no ads between rounds.', tint: 'var(--sage)', ink: 'var(--sage-ink)', icon: 'smile' },
-  { title: 'Twenty-four themes', body: 'From Classic pastels to Chalkboard, Music, Sports, Cut & paste and Puzzle, plus Christmas, Fall, Easter and Valentine’s for the seasons, matched across every screen.', tint: 'var(--pink)', ink: 'var(--pink-ink)', icon: 'star' },
+  { title: 'Twenty-four themes', body: 'From Classic pastels to Chalkboard, Music, Sports, Diary and Puzzle, plus Christmas, Fall, Easter and Valentine’s for the seasons, matched across every screen.', tint: 'var(--pink)', ink: 'var(--pink-ink)', icon: 'star' },
   { title: 'Speed scoring', body: '500 to 1,000 points per right answer, streak bonuses and double-points rounds.', tint: 'var(--butter)', ink: 'var(--butter-ink)', icon: 'bolt' },
   { title: 'Pictures & grid reveal', body: 'Add a picture to any question, and reveal it tile by tile as the clock runs.', tint: 'var(--peri)', ink: 'var(--peri-ink)', icon: 'cursor' },
   { title: 'Kahoot import', body: 'Bring a Kahoot-style spreadsheet, or share a quiz with a link.', tint: 'var(--peach)', ink: 'var(--peach-ink)', icon: 'flame' },
@@ -48,8 +48,8 @@ const themeSamples: Record<ThemeId, { q: string; answers: string[]; right: numbe
   valentine: { q: 'Which flower means love?', answers: ['Daisy', 'Tulip', 'Red rose', 'Lily'], right: 2, note: 'Sweet and romantic. Made for date nights, Galentine’s and February rounds.' },
   music: { q: 'How many strings does a standard guitar have?', answers: ['Four', 'Five', 'Six', 'Seven'], right: 2, note: 'Turn it up. Made for music rounds, name-that-tune nights and band practice.' },
   sports: { q: 'How many players does a football team have on the pitch?', answers: ['9', '10', '11', '12'], right: 2, note: 'Game on. Great for sports clubs, World Cup nights and half-time quizzes.' },
-  collage: { q: 'Which glue comes in a stick?', answers: ['PVA', 'Glue stick', 'Super glue', 'Wallpaper paste'], right: 1, note: 'Snip, stick, play. Made for craft clubs, classrooms and scrapbook-y quiz nights.' },
-  puzzle: { q: 'How many pieces are in the classic big-box jigsaw?', answers: ['100', '500', '1,000', '5,000'], right: 2, note: 'Every answer fits. Made for puzzle clubs, brain-teaser rounds and rainy afternoons.' },
+  diary: { q: 'Which word usually opens a diary entry?', answers: ['Hello', 'Dear', 'Today', 'Secret'], right: 1, note: 'Dear diary… Made for sleepovers, book clubs and cosy quiz nights.' },
+  puzzle: { q: 'How many pieces are in the classic big-box jigsaw?', answers: ['100', '500', '1,000', '5,000'], right: 2, note: 'Every piece fits. Made for puzzle clubs, brain-teaser rounds and rainy afternoons.' },
 };
 
 // Structured data for search engines and AI answer engines: the app itself, the site, and the FAQ below.

@@ -915,7 +915,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 .qstage[data-theme=inkblot] .flash-deck::before { background: var(--disc); }
 .qstage[data-theme=inkblot] .flash-deck::after { background: var(--paper); }
 /* themed stages paint their own paper (the page behind is Classic cream) */
-.stage[data-theme]:not([data-theme=classic], [data-theme=glass], [data-theme=toybox], [data-theme=retro], [data-theme=receipt], [data-theme=polaroid], [data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage], [data-theme=puzzle]) { background: var(--bg); }
+.stage[data-theme]:not([data-theme=classic], [data-theme=glass], [data-theme=toybox], [data-theme=retro], [data-theme=receipt], [data-theme=polaroid], [data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle]) { background: var(--bg); }
 /* the tilted deck behind the flashcard pokes out sideways: never scroll for it */
 .qstage { overflow-x: hidden; }
 
@@ -3663,298 +3663,286 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 .qstage[data-theme=sports] { padding: 26px 24px 24px; border-radius: 16px; overflow-x: hidden; }
 [data-theme=sports] .flash-deck::before, [data-theme=sports] .flash-deck::after { border: 0; border-radius: 10px; background: #eef2f7; box-shadow: var(--kit); }
 
-/* ---------- Cut & paste: a collage of paper scraps on kraft paper, held down with masking tape ----------
-   Cards are white scraps set a little crooked; --tape is a strip of masking tape for their top edge; answers are
-   hand-cut pieces of construction paper (--scrap) with uneven corners; highlighted words are ransom-note cut-outs. */
-[data-theme=collage] {
-  --bg: #d6bf98; --paper: #fffdf7; --ink: #151412; --muted: #5d5548; --line: #e3d8c4;
-  --tape-c: rgba(246, 232, 170, .82);
-  --butter: #fff0a8; --butter-ink: #5c4a00;
-  --sage:   #d3ecd9; --sage-ink:   #1d5a34;
-  --olive:  #e3e2b0;
-  --lilac:  #e4dcf6; --lilac-ink:  #4b3a8f;
-  --peri:   #d5e4fb; --peri-ink:   #1f4f9c;
-  --pink:   #fbd3d8; --pink-ink:   #a3203a;
-  --peach:  #ffdcc4; --peach-ink:  #8a3f0c;
-  --mint:   #cdeedd; --mint-ink:   #18603f;
-  --coral:  #ffcfc4; --coral-ink:  #a3203a;
-  --good: #1f8a4c; --bad: #d23a2a;
-  --font-display: var(--font-cut-display), Impact, sans-serif;
-  --font-main: var(--font-ink), system-ui, sans-serif;
+/* ---------- Diary: a pink suede diary cover with stitched edges, ink doodles and handwritten notes ----------
+   The background is the cover: dusty pink suede, a stitched border and hearts and stars doodled in pen. Cards are
+   ruled notepaper taped on with washi tape (--washi); answers are notes in four stationery colours (--note);
+   highlighted words are underlined in lipstick; badges are hearts. */
+[data-theme=diary] {
+  --bg: #cf7d8a; --paper: #fbeeea; --ink: #241318; --muted: #6e4a52; --line: #ecd3d0; --lipstick: #9c2445;
+  --butter: #f8e8b8; --butter-ink: #6a4c06;
+  --sage:   #dcebd6; --sage-ink:   #2f5a2c;
+  --olive:  #e7e6c4;
+  --lilac:  #e9dff4; --lilac-ink:  #50367a;
+  --peri:   #dde3f6; --peri-ink:   #2f427a;
+  --pink:   #f8dbe0; --pink-ink:   #9c2445;
+  --peach:  #fbe2d5; --peach-ink:  #85401c;
+  --mint:   #d8eee3; --mint-ink:   #24583c;
+  --coral:  #f9d8d6; --coral-ink:  #9c2445;
+  --good: #2f7d4f; --bad: #b3263f;
+  --font-display: var(--font-hand-display), 'Segoe Print', cursive;
+  --font-main: var(--font-post), 'Segoe Print', cursive;
+  --font-label: var(--font-recipe-display), Georgia, serif;
   --radius: 4px;
-  --cut: 3px 12px 2px 9px / 10px 3px 12px 2px;
-  --lift: 0 1px 1px rgba(60, 40, 10, .25), 0 10px 18px -8px rgba(60, 40, 10, .55);
-  --tape: linear-gradient(90deg, rgba(0, 0, 0, .05) 0 2px, transparent 2px calc(100% - 2px), rgba(0, 0, 0, .05) calc(100% - 2px)), var(--tape-c);
-  font-family: var(--font-main); font-weight: 500; color: var(--ink);
+  --note-shadow: 0 1px 1px rgba(70, 20, 30, .2), 0 12px 22px -10px rgba(70, 20, 30, .55);
+  --sketch: 6px 14px 5px 12px / 12px 5px 14px 6px;
+  --washi: repeating-linear-gradient(45deg, rgba(255, 255, 255, .5) 0 4px, rgba(255, 255, 255, .2) 4px 8px), rgba(244, 226, 230, .7);
+  font-family: var(--font-main); font-weight: 400; color: var(--ink);
 }
-:is(.stage, .phone, .qstage, .join-page)[data-theme=collage], .phone[data-theme=collage][data-mood], [data-theme=collage] .countdown-overlay {
-  background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .18) 0 1px, transparent 1.5px) 0 0 / 9px 11px,
-    radial-gradient(circle at 70% 60%, rgba(90, 60, 20, .14) 0 1px, transparent 1.5px) 0 0 / 13px 7px,
-    linear-gradient(var(--page, #d6bf98), var(--page, #d6bf98));
+/* the cover: suede, pen doodles and a stitched edge */
+:is(.stage, .phone, .qstage, .join-page)[data-theme=diary], .phone[data-theme=diary][data-mood], [data-theme=diary] .countdown-overlay {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cg fill='none' stroke='%232a1418' stroke-opacity='.32' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath transform='translate%2840 50%29 rotate%28-12%29 scale%281.2%29' d='M10 18C4 13 0 10 0 5.5C0 2 2.6 0 5.2 0C7.4 0 9 1.4 10 3.4C11 1.4 12.6 0 14.8 0C17.4 0 20 2 20 5.5C20 10 16 13 10 18Z'/%3E%3Cpath transform='translate%28250 40%29 rotate%288%29 scale%281.1%29' d='M0.0 -10.0L5.9 8.1L-9.5 -3.1L9.5 -3.1L-5.9 8.1Z'/%3E%3Cpath transform='translate%28300 200%29 rotate%2814%29 scale%280.9%29' d='M10 18C4 13 0 10 0 5.5C0 2 2.6 0 5.2 0C7.4 0 9 1.4 10 3.4C11 1.4 12.6 0 14.8 0C17.4 0 20 2 20 5.5C20 10 16 13 10 18Z'/%3E%3Cpath transform='translate%2870 230%29 rotate%28-10%29 scale%281.3%29' d='M0.0 -10.0L5.9 8.1L-9.5 -3.1L9.5 -3.1L-5.9 8.1Z'/%3E%3Cpath transform='translate%28190 300%29 rotate%286%29 scale%281.4%29' d='M10 18C4 13 0 10 0 5.5C0 2 2.6 0 5.2 0C7.4 0 9 1.4 10 3.4C11 1.4 12.6 0 14.8 0C17.4 0 20 2 20 5.5C20 10 16 13 10 18Z'/%3E%3Cpath transform='translate%28320 320%29 rotate%2820%29 scale%280.8%29' d='M0.0 -10.0L5.9 8.1L-9.5 -3.1L9.5 -3.1L-5.9 8.1Z'/%3E%3Cpath transform='translate%28150 140%29 rotate%28-20%29 scale%280.7%29' d='M10 18C4 13 0 10 0 5.5C0 2 2.6 0 5.2 0C7.4 0 9 1.4 10 3.4C11 1.4 12.6 0 14.8 0C17.4 0 20 2 20 5.5C20 10 16 13 10 18Z'/%3E%3Cpath transform='translate%28200 90%29 rotate%280%29 scale%280.7%29' d='M0.0 -10.0L5.9 8.1L-9.5 -3.1L9.5 -3.1L-5.9 8.1Z'/%3E%3Cpath d='M20 330q30.0 -5 60 -1M26 336q30.0 -4 56 0'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 360px 360px,
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, .07) 0 1px, transparent 1.5px) 0 0 / 5px 5px,
+    radial-gradient(circle at 60% 70%, rgba(80, 20, 35, .07) 0 1px, transparent 1.5px) 0 0 / 7px 6px,
+    radial-gradient(ellipse at 40% 20%, rgba(255, 255, 255, .16), transparent 65%), var(--page, #cf7d8a);
+  outline: 2px dashed rgba(255, 236, 240, .5); outline-offset: -10px;
 }
-.phone[data-theme=collage][data-mood=locked] { --page: #c9cbd6; }
-.phone[data-theme=collage][data-mood=good] { --page: #bfd6a8; }
-.phone[data-theme=collage][data-mood=bad] { --page: #e3b3a4; }
-.phone[data-theme=collage]:is([data-mood=rank], [data-mood=end]) { --page: #e6cf8a; }
+.phone[data-theme=diary][data-mood=locked] { --page: #b98aa6; }
+.phone[data-theme=diary][data-mood=good] { --page: #9fb59a; }
+.phone[data-theme=diary][data-mood=bad] { --page: #c2606f; }
+.phone[data-theme=diary]:is([data-mood=rank], [data-mood=end]) { --page: #d79a86; }
 
-[data-theme=collage] :is(h1, h2, h3, .bignum, .logo, .pin, .podium .m) { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
-[data-theme=collage] :is(.name, .stat b, .ring span) { font-weight: 700; }
-[data-theme=collage] :is(.stage-q, .qtext) { font-family: var(--font-main); font-weight: 700; letter-spacing: -.01em; }
-/* a highlighted word is cut out of a magazine and pasted on */
-[data-theme=collage] em, [data-theme=collage] .it { font: inherit; font-style: normal; letter-spacing: inherit; color: #fff; background: #151412; padding: 0 .18em; border-radius: 2px; display: inline-block; rotate: -2deg; box-shadow: 2px 2px 0 rgba(0, 0, 0, .15); }
-[data-theme=collage] :is(h1, h2) em { background: #e8402f; }
-[data-theme=collage] .logo .dot { background: #e8402f; border-radius: 1px; rotate: 12deg; }
+/* type: a scrawled marker hand for headings, neat handwriting for the rest, spaced serif capitals for labels */
+[data-theme=diary] :is(h1, h2, h3, .bignum, .logo, .pin, .podium .m) { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
+[data-theme=diary] :is(.name, .stat b, .ring span) { font-weight: 700; }
+[data-theme=diary] :is(.stage-q, .qtext) { font-family: var(--font-main); font-weight: 700; letter-spacing: 0; }
+[data-theme=diary] em, [data-theme=diary] .it { font: inherit; font-style: normal; letter-spacing: inherit; color: var(--lipstick);
+  background: linear-gradient(176deg, transparent 72%, rgba(156, 36, 69, .3) 72% 84%, transparent 84%) no-repeat; padding-inline: .05em; }
+[data-theme=diary] .logo .dot { width: .42em; height: .52em; border-radius: 3px; background: linear-gradient(150deg, #e9cf8a, #a8812f 60%, #7a5a1c); box-shadow: inset 0 0 0 1px rgba(80, 50, 10, .5); }
+[data-theme=diary] .pill { font-family: var(--font-label); font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 11px; background: rgba(255, 240, 242, .35); color: var(--ink); box-shadow: none; border-radius: 3px; }
+[data-theme=diary] :is(.card, .flash, .msg, .pinbox, form, .stage-q) .pill { background: rgba(156, 36, 69, .08); }
+[data-theme=diary] .pill.dark { background: var(--ink); color: var(--paper); }
+[data-theme=diary] :is(.order-hint, .order-prompt > p, .bar-label, .team-note) { color: #3d1f26; }
 
-/* white paper scraps, a little crooked */
-[data-theme=collage] :is(.stage-q, .pinbox, .stat, .card, .flash, .type-prompt, .type-answer, .locked-text, .join-quiz-tag, .row, .chip, .team-bar, .team-col), .join-page[data-theme=collage] form.card, .phone[data-theme=collage] .msg {
-  background-color: var(--paper); color: var(--ink); border: 0; border-radius: var(--cut); box-shadow: var(--lift);
+/* notes: ruled pink notepaper with a red margin, a little crooked, taped on */
+[data-theme=diary] :is(.stage-q, .pinbox, .stat, .card, .flash, .type-prompt, .type-answer, .locked-text, .join-quiz-tag, .row, .chip, .team-bar, .team-col), .join-page[data-theme=diary] form.card, .phone[data-theme=diary] .msg {
+  background-color: var(--paper); color: var(--ink); border: 0; border-radius: 3px; box-shadow: var(--note-shadow);
 }
-[data-theme=collage] :is(.pinbox, .card, .flash, .row:nth-child(odd), .stat) { rotate: -.6deg; }
-[data-theme=collage] :is(.row:nth-child(even), .chip:nth-child(even)) { rotate: .7deg; }
-[data-theme=collage] .chip:nth-child(odd) { rotate: -.8deg; }
-/* the question is a strip cut from a newspaper, taped at both ends */
-[data-theme=collage] .stage-q { position: relative; rotate: -.8deg; padding: 22px 44px; overflow: visible;
-  background: repeating-linear-gradient(transparent 0 23px, rgba(0, 0, 0, .035) 23px 24px), #f7f3e8; }
-[data-theme=collage] .stage-q::before, [data-theme=collage] .stage-q::after { content: ''; position: absolute; top: -8px; width: 84px; height: 26px; background: var(--tape); }
-[data-theme=collage] .stage-q::before { left: -18px; rotate: -14deg; }
-[data-theme=collage] .stage-q::after { right: -18px; rotate: 12deg; }
-[data-theme=collage] :is(.pinbox, .card) { position: relative; }
-[data-theme=collage] :is(.pinbox, .card)::before { content: ''; position: absolute; top: -12px; left: 50%; width: 110px; height: 26px; translate: -50% 0; rotate: -3deg; background: var(--tape); z-index: 1; pointer-events: none; }
-[data-theme=collage] .pinbox .label { color: var(--muted); }
-[data-theme=collage] .pinbox .pin { color: var(--ink); }
-[data-theme=collage] .pinbox > .sticker { display: none; }
-[data-theme=collage] .qr { background: #fff; border-radius: 2px; }
-[data-theme=collage] .join-quiz-tag { rotate: -3deg; }
-[data-theme=collage] :is(.stage-img, .phone-img, .reveal, .q-img) { border-radius: 2px; border: 8px solid #fff; border-bottom-width: 26px; box-shadow: var(--lift); rotate: 1deg; }
+[data-theme=diary] :is(.stage-q, .card, .flash, .pinbox), .phone[data-theme=diary] .msg {
+  background-image: linear-gradient(90deg, transparent 22px, rgba(196, 70, 90, .35) 22px 23.5px, transparent 23.5px), repeating-linear-gradient(transparent 0 27px, rgba(150, 90, 110, .2) 27px 28px);
+}
+[data-theme=diary] :is(.pinbox, .card, .flash, .row:nth-child(odd)) { rotate: -.5deg; }
+[data-theme=diary] .row:nth-child(even) { rotate: .5deg; }
+[data-theme=diary] :is(.stage-q, .pinbox, .card), .phone[data-theme=diary] .msg { position: relative; overflow: visible; }
+[data-theme=diary] :is(.stage-q, .pinbox, .card)::before, .phone[data-theme=diary] .msg::before {
+  content: ''; position: absolute; top: 2px; left: -16px; width: 96px; height: 24px; rotate: -32deg; background: var(--washi); box-shadow: 0 1px 1px rgba(80, 30, 40, .12); pointer-events: none; z-index: 1; }
+[data-theme=diary] .stage-q { rotate: -.6deg; padding: 24px 46px; }
+[data-theme=diary] .pinbox .label { font-family: var(--font-label); text-transform: uppercase; letter-spacing: .14em; font-size: 12px; color: var(--muted); }
+[data-theme=diary] .pinbox .pin { color: var(--ink); }
+[data-theme=diary] .pinbox > .sticker { display: none; }
+[data-theme=diary] .qr { background: #fff; border-radius: 2px; }
+[data-theme=diary] .join-quiz-tag { rotate: -3deg; }
+[data-theme=diary] :is(.stage-img, .phone-img, .reveal, .q-img) { border-radius: 2px; border: 8px solid #fff; border-bottom-width: 24px; box-shadow: var(--note-shadow); rotate: -1deg; }
 
-/* answers: hand-cut construction paper, each at its own angle, the shape on a white cut-out circle */
-[data-theme=collage] .c0 { --scrap: #ff6b57; }
-[data-theme=collage] .c1 { --scrap: #5c9dff; }
-[data-theme=collage] .c2 { --scrap: #ffd23f; }
-[data-theme=collage] .c3 { --scrap: #4fc48b; }
-[data-theme=collage] .tile { background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .16), transparent 60%), var(--scrap, var(--paper)); color: var(--ink); border: 0; border-radius: var(--cut); overflow: visible; font-weight: 700; box-shadow: var(--lift); }
-[data-theme=collage] .tile.c1 { border-radius: 11px 2px 9px 3px / 3px 12px 2px 10px; }
-[data-theme=collage] .tile.c2 { border-radius: 2px 9px 4px 12px / 12px 2px 9px 3px; }
-[data-theme=collage] .tile.c3 { border-radius: 10px 3px 12px 2px / 2px 10px 3px 12px; }
-[data-theme=collage] .answers .tile:nth-child(4n+1) { rotate: -1.2deg; }
-[data-theme=collage] .answers .tile:nth-child(4n+2) { rotate: .9deg; }
-[data-theme=collage] .answers .tile:nth-child(4n+3) { rotate: .6deg; }
-[data-theme=collage] .answers .tile:nth-child(4n+4) { rotate: -.8deg; }
-[data-theme=collage] .tile .shape { box-sizing: border-box; width: 46px; height: 46px; padding: 12px; flex: none; fill: var(--ink); background: #fff; border-radius: 48% 52% 50% 46% / 52% 46% 54% 48%; box-shadow: 1px 2px 0 rgba(0, 0, 0, .18); rotate: -6deg; }
-.stage[data-theme=collage] .answers { gap: 18px 24px; }
-.stage[data-theme=collage] .answers .tile { min-height: 100px; }
-.stage[data-theme=collage] .answers .tile .shape { width: 58px; height: 58px; padding: 15px; }
-[data-theme=collage] .tile.right { box-shadow: 0 0 0 5px #fff, 0 0 0 8px var(--ink), var(--lift); }
-[data-theme=collage] .tile .tick { background: var(--ink); color: #fff; }
-[data-theme=collage] .order-items .tile { --scrap: var(--paper); }
-[data-theme=collage] .pans-tile { background: var(--scrap) !important; color: var(--ink); border-radius: var(--cut); }
-[data-theme=collage] .pans-tile > :first-child { fill: var(--ink); }
-[data-theme=collage] .order-n, [data-theme=collage] .solution-order li b { background: var(--ink); color: #fff; border-radius: 3px; rotate: -4deg; }
-[data-theme=collage] .order-move button { box-shadow: 0 0 0 1.5px var(--line); }
-[data-theme=collage] :where(.solution-order li) { background: var(--paper); border-radius: var(--cut); box-shadow: var(--lift); }
-[data-theme=collage] .bars .col { border-radius: 3px 3px 0 0; color: var(--ink); box-shadow: var(--lift); }
-[data-theme=collage] .bars > div:nth-child(1) .col { background: #ff6b57 !important; } [data-theme=collage] .bars > div:nth-child(2) .col { background: #5c9dff !important; }
-[data-theme=collage] .bars > div:nth-child(3) .col { background: #ffd23f !important; } [data-theme=collage] .bars > div:nth-child(4) .col { background: #4fc48b !important; }
-[data-theme=collage] .bars .shape { fill: var(--ink); }
-[data-theme=collage] .ans-edit label { border-radius: var(--cut); }
-[data-theme=collage] .ans-edit input[type=text] { color: var(--ink); background: #fff; border-radius: 3px; }
+/* answers: notes in four stationery colours, outlined in pen, each at its own angle */
+[data-theme=diary] .c0 { --note: #f4b6c0; }
+[data-theme=diary] .c1 { --note: #cdbbe8; }
+[data-theme=diary] .c2 { --note: #f6dc94; }
+[data-theme=diary] .c3 { --note: #bcd9b5; }
+[data-theme=diary] .tile { background: radial-gradient(circle at 25% 15%, rgba(255, 255, 255, .3), transparent 60%), var(--note, var(--paper)); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--sketch); overflow: visible; font-weight: 700; box-shadow: 3px 4px 0 rgba(60, 15, 25, .22); }
+[data-theme=diary] .answers .tile:nth-child(4n+1) { rotate: -1deg; }
+[data-theme=diary] .answers .tile:nth-child(4n+2) { rotate: .8deg; }
+[data-theme=diary] .answers .tile:nth-child(4n+3) { rotate: .6deg; }
+[data-theme=diary] .answers .tile:nth-child(4n+4) { rotate: -.7deg; }
+[data-theme=diary] .tile .shape { box-sizing: border-box; width: 44px; height: 44px; padding: 9px; flex: none; fill: var(--ink); background: none; }
+.stage[data-theme=diary] .answers { gap: 18px 24px; }
+.stage[data-theme=diary] .answers .tile { min-height: 100px; }
+.stage[data-theme=diary] .answers .tile .shape { width: 56px; height: 56px; padding: 11px; }
+[data-theme=diary] .tile.right { box-shadow: 0 0 0 5px var(--paper), 0 0 0 7.5px var(--lipstick), 3px 4px 0 rgba(60, 15, 25, .22); }
+[data-theme=diary] .tile .tick { background: var(--lipstick); color: #fff; }
+[data-theme=diary] .order-items .tile { --note: var(--paper); }
+[data-theme=diary] .pans-tile { background: var(--note) !important; color: var(--ink); border-radius: var(--sketch); box-shadow: inset 0 0 0 2px var(--ink); }
+[data-theme=diary] .pans-tile > :first-child { fill: var(--ink); }
+[data-theme=diary] .order-n, [data-theme=diary] .solution-order li b { background: var(--lipstick); color: #fff; border-radius: 50%; }
+[data-theme=diary] .order-move button { box-shadow: 0 0 0 1.5px var(--line); }
+[data-theme=diary] :where(.solution-order li) { background: var(--paper); border-radius: 3px; box-shadow: var(--note-shadow); }
+[data-theme=diary] .bars .col { border-radius: 4px 4px 0 0; color: var(--ink); border: 2px solid var(--ink); border-bottom: 0; }
+[data-theme=diary] .bars > div:nth-child(1) .col { background: #f4b6c0 !important; } [data-theme=diary] .bars > div:nth-child(2) .col { background: #cdbbe8 !important; }
+[data-theme=diary] .bars > div:nth-child(3) .col { background: #f6dc94 !important; } [data-theme=diary] .bars > div:nth-child(4) .col { background: #bcd9b5 !important; }
+[data-theme=diary] .bars .shape { fill: var(--ink); }
+[data-theme=diary] .ans-edit label { border-radius: var(--sketch); }
+[data-theme=diary] .ans-edit input[type=text] { color: var(--ink); background: #fff; border-radius: 3px; }
 
-/* the podium is three stacked scraps of coloured card, taped on top */
-[data-theme=collage] .chip:hover { background: var(--butter) !important; }
-[data-theme=collage] .podium .block { position: relative; color: var(--ink); border-radius: 3px 10px 0 0 / 10px 3px 0 0; box-shadow: var(--lift); background: #5c9dff !important; overflow: visible; }
-[data-theme=collage] .podium > .first .block { background: #ffd23f !important; }
-[data-theme=collage] .podium > :last-child .block { background: #ff6b57 !important; }
-[data-theme=collage] .podium .block::before { content: ''; position: absolute; top: -10px; left: 50%; width: 70px; height: 22px; translate: -50% 0; rotate: -4deg; background: var(--tape); }
-[data-theme=collage] .podium .block * { color: var(--ink) !important; }
+/* the podium: three taped notes */
+[data-theme=diary] .chip:hover { background: var(--butter) !important; }
+[data-theme=diary] .podium .block { position: relative; overflow: visible; color: var(--ink); border-radius: 3px 3px 0 0; border: 2px solid var(--ink); border-bottom: 0; box-shadow: var(--note-shadow); background: #cdbbe8 !important; }
+[data-theme=diary] .podium > .first .block { background: #f4b6c0 !important; }
+[data-theme=diary] .podium > :last-child .block { background: #f6dc94 !important; }
+[data-theme=diary] .podium .block::before { content: ''; position: absolute; top: -11px; left: 50%; width: 76px; height: 22px; translate: -50% 0; rotate: -5deg; background: var(--washi); }
+[data-theme=diary] .podium .block * { color: var(--ink) !important; }
 
-/* controls: black card buttons, a little crooked */
-[data-theme=collage] .pill { background: #fff; color: var(--ink); box-shadow: 1px 2px 0 rgba(0, 0, 0, .2); border-radius: 3px; }
-[data-theme=collage] .pill.dark { background: var(--ink); color: #fff; }
-[data-theme=collage] .field { color: var(--ink); background: #fff !important; border: 2px solid var(--ink) !important; border-radius: 3px; font-weight: 600; }
-[data-theme=collage] .field:focus { outline: 3px solid #e8402f; outline-offset: 2px; }
-[data-theme=collage] .btn { background: var(--ink); color: #fff; border-radius: 4px 10px 3px 8px / 8px 3px 10px 4px; font-weight: 700; rotate: -1deg; box-shadow: 3px 3px 0 #e8402f; }
-[data-theme=collage] :is(.btn.light, .btn.ghost) { background: #fff; color: var(--ink); box-shadow: 2px 2px 0 rgba(0, 0, 0, .25); rotate: .8deg; }
-[data-theme=collage] .btn:is(.danger, .danger-solid) { background: var(--bad); color: #fff; box-shadow: 3px 3px 0 var(--ink); }
-[data-theme=collage] .bar { height: 12px; border-radius: 2px; background: rgba(21, 20, 18, .14); }
-[data-theme=collage] .bar > div { border-radius: 2px; background: repeating-linear-gradient(90deg, #ff6b57 0 25%, #ffd23f 25% 50%, #4fc48b 50% 75%, #5c9dff 75% 100%); background-size: 120px 100%; }
-[data-theme=collage] .ring { background: #fff; box-shadow: var(--lift), inset 0 0 0 4px var(--ink); }
-[data-theme=collage] .avatar-pick > div { background: #f3ecde; border-radius: 3px; }
+/* controls: berry suede with white stitching */
+[data-theme=diary] .field { color: var(--ink); background: #fff !important; border: 2px solid var(--ink) !important; border-radius: 4px; font-weight: 700; }
+[data-theme=diary] .field:focus { outline: 3px solid var(--lipstick); outline-offset: 2px; }
+[data-theme=diary] .btn { background: #8e2a45; color: #fff; border-radius: 6px; font-weight: 700; box-shadow: 0 3px 0 #5e1a2d; outline: 1.5px dashed rgba(255, 255, 255, .55); outline-offset: -6px; }
+[data-theme=diary] :is(.btn.light, .btn.ghost) { background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 rgba(60, 15, 25, .25); outline-color: rgba(156, 36, 69, .4); }
+[data-theme=diary] .btn:is(.danger, .danger-solid) { background: var(--bad); color: #fff; }
+[data-theme=diary] .bar { height: 10px; border-radius: 999px; background: rgba(60, 15, 25, .15); }
+[data-theme=diary] .bar > div { border-radius: 999px; background: var(--lipstick); }
+[data-theme=diary] .ring { background: var(--paper); color: var(--ink); box-shadow: var(--note-shadow), inset 0 0 0 3px var(--ink); }
+[data-theme=diary] .avatar-pick > div { background: #f6e2de; border-radius: 4px; }
 
-/* Classic's blobs go; a badge is a jagged star cut from coloured card */
-[data-theme=collage] .shapebox > svg { display: none; }
-[data-theme=collage] .shapebox:has(> div) { background: #ffd23f; filter: drop-shadow(0 6px 6px rgba(60, 40, 10, .35));
-  clip-path: polygon(50% 0%, 61% 13%, 78% 6%, 80% 23%, 97% 25%, 89% 41%, 100% 54%, 85% 63%, 90% 80%, 72% 80%, 64% 97%, 50% 86%, 35% 98%, 28% 81%, 10% 82%, 14% 64%, 0% 55%, 11% 41%, 3% 25%, 20% 22%, 23% 5%, 39% 13%); }
-.phone[data-theme=collage][data-mood=good] .shapebox:has(> div) { background: #4fc48b; }
-.phone[data-theme=collage][data-mood=bad] .shapebox:has(> div) { background: #ff6b57; }
-.phone[data-theme=collage][data-mood=locked] .shapebox:has(> div) { background: #5c9dff; }
-[data-theme=collage] .shapebox:has(> div) :is(.bignum, .result) { color: var(--ink); }
+/* Classic's blobs go; a badge is a big lipstick heart */
+[data-theme=diary] .shapebox > svg { display: none; }
+[data-theme=diary] .shapebox:has(> div) { --heart: #b3304f;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .35), transparent 40%), linear-gradient(160deg, color-mix(in srgb, var(--heart), #fff 15%), color-mix(in srgb, var(--heart), #000 18%));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 94C22 72 2 56 2 31C2 14 14 4 28 4C38 4 46 10 50 19C54 10 62 4 72 4C86 4 98 14 98 31C98 56 78 72 50 94Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.phone[data-theme=diary][data-mood=good] .shapebox:has(> div) { --heart: #3f8a5a; }
+.phone[data-theme=diary][data-mood=locked] .shapebox:has(> div) { --heart: #7b5aa6; }
+[data-theme=diary] .shapebox:has(> div) :is(.bignum, .result) { color: #fff; }
 
-/* phones: each moment is a scrap taped to the page */
-.phone[data-theme=collage] .msg { position: relative; margin: 18px 8px 8px; padding: 26px 16px 22px; rotate: -.5deg; overflow: visible; }
-.phone[data-theme=collage] .msg::before { content: ''; position: absolute; top: -12px; left: 50%; width: 110px; height: 26px; translate: -50% 0; rotate: -3deg; background: var(--tape); z-index: 1; }
-.phone[data-theme=collage] .msg > * { flex-shrink: 0; max-width: 100%; }
-.phone[data-theme=collage] .msg h1 { font-size: 34px; }
-.phone[data-theme=collage] .msg .tile { width: 130px; height: 120px; flex: none; padding: 14px !important; justify-content: center; }
-.phone[data-theme=collage] header { background: none; }
-.phone[data-theme=collage] footer { background: var(--paper); color: var(--ink); box-shadow: var(--lift); border-radius: var(--cut); rotate: .4deg; }
-.phone[data-theme=collage][data-mood=end] .msg { gap: 7px; padding-block: 20px 14px; }
-.phone[data-theme=collage][data-mood=end] .msg > .shapebox { zoom: .6; }
+/* phones: each moment is a taped note */
+.phone[data-theme=diary] .msg { margin: 18px 10px 8px; padding: 26px 16px 22px 30px; rotate: -.5deg; }
+.phone[data-theme=diary] .msg > * { flex-shrink: 0; max-width: 100%; }
+.phone[data-theme=diary] .msg h1 { font-size: 40px; }
+.phone[data-theme=diary] .msg .tile { width: 130px; height: 120px; flex: none; padding: 14px !important; justify-content: center; }
+.phone[data-theme=diary] header { background: none; }
+.phone[data-theme=diary] footer { background: var(--paper); color: var(--ink); box-shadow: var(--note-shadow); border-radius: 3px; rotate: .4deg; }
+.phone[data-theme=diary][data-mood=end] .msg { gap: 7px; padding-block: 20px 14px; }
+.phone[data-theme=diary][data-mood=end] .msg > .shapebox { zoom: .6; }
 
 /* studio preview */
-.qstage[data-theme=collage] { padding: 26px 24px 24px; border-radius: 16px; overflow-x: hidden; }
-[data-theme=collage] .flash-deck::before, [data-theme=collage] .flash-deck::after { border: 0; border-radius: var(--cut); background: #f3ecde; box-shadow: var(--lift); }
+.qstage[data-theme=diary] { padding: 28px 26px 24px; border-radius: 16px; overflow-x: hidden; outline-offset: -8px; }
+[data-theme=diary] .flash-deck::before, [data-theme=diary] .flash-deck::after { border: 0; border-radius: 3px; background: #f6e2de; box-shadow: var(--note-shadow); }
 
-/* ---------- Puzzle: jigsaw pieces on a blue felt puzzle mat ----------
-   The four answers are pieces that fit together: red and yellow have tabs on their right edge that point into blue and
-   green's blanks, and the top row's bottom tabs point into the bottom row's blanks. A blank is a circle in the mat's
-   colour (--mat); a tab is a circle in the piece's own colour (--piece). Cards are cream pieces with a tab on top. */
+/* ---------- Puzzle: a plain white jigsaw, set in black type ----------
+   The whole screen is one white puzzle: faint cut lines run across the background, and every card is a piece with a
+   thin cut line (--cut) round its edge and a tab on top. The four answers are pieces that fit together with no gap:
+   each tab is a white circle drawn over the neighbouring piece, with only its outer arc of cut line showing.
+   The one piece of colour is the badge, a missing piece with a photo-dark hole underneath. */
 [data-theme=puzzle] {
-  --bg: #23405c; --mat: #23405c; --paper: #fbf6ea; --ink: #1d2a3a; --muted: #66707e; --line: #e6dfcf; --felt: #f3efe4;
-  --butter: #fdeaa6; --butter-ink: #6b5000;
-  --sage:   #d2eedd; --sage-ink:   #1a6a42;
-  --olive:  #e3e6b8;
-  --lilac:  #e3ddf7; --lilac-ink:  #4b3a96;
-  --peri:   #d6e3fb; --peri-ink:   #1f55c2;
-  --pink:   #fbd5d6; --pink-ink:   #a5232b;
-  --peach:  #ffdfc9; --peach-ink:  #94400f;
-  --mint:   #cdeedd; --mint-ink:   #17663f;
-  --coral:  #ffd2c9; --coral-ink:  #a5232b;
-  --good: #23a065; --bad: #e0464c;
-  --font-display: var(--font-toy), 'Arial Rounded MT Bold', sans-serif;
-  --font-main: var(--font-xmas), system-ui, sans-serif;
-  --radius: 12px;
-  --piece-shadow: drop-shadow(0 2px 0 rgba(0, 0, 0, .18)) drop-shadow(0 10px 12px rgba(5, 15, 30, .35));
-  --card-shadow: 0 2px 0 rgba(0, 0, 0, .12), 0 14px 28px -12px rgba(5, 15, 30, .6);
-  font-family: var(--font-main); font-weight: 600; color: var(--ink);
+  --bg: #f4f3ef; --paper: #fbfaf7; --ink: #111111; --muted: #6b6862; --line: #e2ded6; --cut: #cbc6bd;
+  --butter: #f3eed8; --butter-ink: #5a4a12;
+  --sage:   #e4eee2; --sage-ink:   #2d5a2a;
+  --olive:  #ebeadb;
+  --lilac:  #ebe7f2; --lilac-ink:  #45386e;
+  --peri:   #e4e8f2; --peri-ink:   #2f4270;
+  --pink:   #f4e4e2; --pink-ink:   #8a2d2a;
+  --peach:  #f5e7dc; --peach-ink:  #7a3d17;
+  --mint:   #e1eee7; --mint-ink:   #24583c;
+  --coral:  #f5e2dc; --coral-ink:  #8a2d2a;
+  --good: #2e7d4f; --bad: #c0392b;
+  --font-display: var(--font-chat), 'Helvetica Neue', Arial, sans-serif;
+  --font-main: var(--font-chat), 'Helvetica Neue', Arial, sans-serif;
+  --radius: 0px;
+  --piece: inset 0 0 0 1.4px var(--cut), inset 1px 1px 0 2px rgba(255, 255, 255, .9), 0 1px 2px rgba(60, 50, 30, .08);
+  /* a tab: a white disc with a cut line round it; each rule clips it to the part outside its piece */
+  --tab: radial-gradient(circle closest-side, var(--paper) calc(100% - 1.6px), var(--cut) calc(100% - 1.4px), var(--cut) calc(100% - .2px), transparent 100%);
+  /* a blank: the same circle in the table's colour, clipped to the part inside its piece */
+  --blank: radial-gradient(circle closest-side, color-mix(in srgb, var(--page, var(--bg)), #8a8270 12%) calc(100% - 1.6px), var(--cut) calc(100% - 1.4px), var(--cut) calc(100% - .2px), transparent 100%);
+  font-family: var(--font-main); font-weight: 500; color: var(--ink);
 }
-/* the mat: felt with the faint outlines of a finished puzzle pressed into it */
 :is(.stage, .phone, .qstage, .join-page)[data-theme=puzzle], .phone[data-theme=puzzle][data-mood], [data-theme=puzzle] .countdown-overlay {
-  --mat: var(--page, #23405c);
-  color: var(--felt);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath d='M0 48H38a10 10 0 1 1 20 0H96M48 0V38a10 10 0 1 0 0 20V96' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 96px 96px,
-    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .1), transparent 60%), var(--mat);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cpath d='M0 0H48C42 0 44 18 60 18C76 18 78 0 72 0H120M120 0H168C162 0 164 18 180 18C196 18 198 0 192 0H240M0 240H48C42 240 44 258 60 258C76 258 78 240 72 240H120M120 240H168C162 240 164 258 180 258C196 258 198 240 192 240H240M0 120H48C42 120 44 102 60 102C76 102 78 120 72 120H120M120 120H168C162 120 164 138 180 138C196 138 198 120 192 120H240M0 0V48C0 42 18 44 18 60C18 76 0 78 0 72V120M0 120V168C0 162 18 164 18 180C18 196 0 198 0 192V240M240 0V48C240 42 258 44 258 60C258 76 240 78 240 72V120M240 120V168C240 162 258 164 258 180C258 196 240 198 240 192V240M120 0V48C120 42 102 44 102 60C102 76 120 78 120 72V120M120 120V168C120 162 138 164 138 180C138 196 120 198 120 192V240' fill='none' stroke='%23fff' stroke-width='2' transform='translate%281 1%29'/%3E%3Cpath d='M0 0H48C42 0 44 18 60 18C76 18 78 0 72 0H120M120 0H168C162 0 164 18 180 18C196 18 198 0 192 0H240M0 240H48C42 240 44 258 60 258C76 258 78 240 72 240H120M120 240H168C162 240 164 258 180 258C196 258 198 240 192 240H240M0 120H48C42 120 44 102 60 102C76 102 78 120 72 120H120M120 120H168C162 120 164 138 180 138C196 138 198 120 192 120H240M0 0V48C0 42 18 44 18 60C18 76 0 78 0 72V120M0 120V168C0 162 18 164 18 180C18 196 0 198 0 192V240M240 0V48C240 42 258 44 258 60C258 76 240 78 240 72V120M240 120V168C240 162 258 164 258 180C258 196 240 198 240 192V240M120 0V48C120 42 102 44 102 60C102 76 120 78 120 72V120M120 120V168C120 162 138 164 138 180C138 196 120 198 120 192V240' fill='none' stroke='%23cbc6bd' stroke-width='1.4'/%3E%3C/svg%3E") 0 0 / 240px 240px, radial-gradient(ellipse at 30% 10%, #ffffff, transparent 70%), var(--page, #f4f3ef);
 }
-.phone[data-theme=puzzle][data-mood=locked] { --page: #3a4570; }
-.phone[data-theme=puzzle][data-mood=good] { --page: #1f6a4c; }
-.phone[data-theme=puzzle][data-mood=bad] { --page: #7a2f3a; }
-.phone[data-theme=puzzle]:is([data-mood=rank], [data-mood=end]) { --page: #3b3470; }
+.phone[data-theme=puzzle][data-mood=locked] { --page: #e8eaf0; }
+.phone[data-theme=puzzle][data-mood=good] { --page: #e3eee0; }
+.phone[data-theme=puzzle][data-mood=bad] { --page: #f3e2df; }
+.phone[data-theme=puzzle]:is([data-mood=rank], [data-mood=end]) { --page: #f1ead8; }
 
-[data-theme=puzzle] :is(h1, h2, h3, .bignum, .logo, .pin, .podium .m) { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; }
-[data-theme=puzzle] :is(.name, .stat b, .ring span) { font-weight: 800; }
-[data-theme=puzzle] :is(.stage-q, .qtext) { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
-[data-theme=puzzle] em, [data-theme=puzzle] .it { font: inherit; font-style: normal; letter-spacing: inherit; color: #e0464c; }
-:is(.stage, .join-page, .phone)[data-theme=puzzle] :is(h1, h2) em { color: #f5bd36; }
-[data-theme=puzzle] :is(.msg, .card, .flash) :is(h1, h2) em { color: #e0464c; }
-[data-theme=puzzle] .logo .dot { background: #f5bd36; border-radius: 3px; }
-[data-theme=puzzle] :is(.order-hint, .order-prompt > p, .bar-label, .team-note), :is(.qstage, .stage)[data-theme=puzzle] .muted:not(:is(.flash, .card, .stat, .row, .type-answer, .pinbox) .muted), .join-page[data-theme=puzzle] > :is(p, .muted) { color: #c9d3e0; }
-.join-page[data-theme=puzzle] > :not(form) a { color: var(--felt) !important; }
+/* type: tight grotesque capitals for headings, small spaced capitals for labels, a script word for emphasis */
+[data-theme=puzzle] :is(h1, h2, h3, .bignum, .pin, .podium .m) { font-family: var(--font-display); font-weight: 600; letter-spacing: -.02em; text-transform: uppercase; line-height: 1.02; }
+[data-theme=puzzle] .logo { font-family: var(--font-display); font-weight: 600; letter-spacing: -.02em; }
+[data-theme=puzzle] :is(.name, .stat b, .ring span) { font-weight: 600; }
+[data-theme=puzzle] :is(.stage-q, .qtext) { font-family: var(--font-display); font-weight: 600; letter-spacing: -.015em; }
+[data-theme=puzzle] em, [data-theme=puzzle] .it { font-family: var(--font-love-display), cursive; font-style: normal; font-weight: 700; text-transform: none; letter-spacing: 0; color: inherit; font-size: 1.08em; }
+[data-theme=puzzle] .logo .dot { background: var(--ink); border-radius: 0; }
+[data-theme=puzzle] .pill { background: none; color: var(--ink); box-shadow: none; border-radius: 0; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; font-weight: 600; }
+[data-theme=puzzle] .pill.dark { background: var(--ink); color: #fff; padding-inline: 10px; }
 
-/* cream pieces */
+/* every card is a white piece with a blank cut into its top edge */
 [data-theme=puzzle] :is(.stage-q, .pinbox, .stat, .card, .flash, .type-prompt, .type-answer, .locked-text, .join-quiz-tag, .row, .chip, .team-bar, .team-col), .join-page[data-theme=puzzle] form.card, .phone[data-theme=puzzle] .msg {
-  background-color: var(--paper); color: var(--ink); border: 0; border-radius: var(--radius); box-shadow: var(--card-shadow);
+  background-color: var(--paper); color: var(--ink); border: 0; border-radius: 0; box-shadow: var(--piece);
 }
-/* the question and the big cards have a tab on top; the question also has a blank underneath */
 [data-theme=puzzle] :is(.stage-q, .pinbox, .card), .phone[data-theme=puzzle] .msg { position: relative; overflow: visible; }
 [data-theme=puzzle] :is(.stage-q, .pinbox, .card)::before, .phone[data-theme=puzzle] .msg::before {
-  content: ''; position: absolute; top: -15px; left: 50%; width: 36px; height: 34px; translate: -50% 0; border-radius: 50%; background: inherit; pointer-events: none; }
-[data-theme=puzzle] .stage-q::after { content: ''; position: absolute; bottom: -14px; left: 50%; width: 32px; height: 30px; translate: -50% 0; border-radius: 50%; background: var(--mat); pointer-events: none; }
-[data-theme=puzzle] .stage-q { padding: 24px 44px; }
-[data-theme=puzzle] .pinbox .label { color: var(--muted); }
+  content: ''; position: absolute; top: -19px; left: 50%; width: 38px; height: 38px; translate: -50% 0; background: var(--blank); clip-path: inset(18px 0 0 0); pointer-events: none; }
+[data-theme=puzzle] .stage-q { padding: 26px 44px; }
+[data-theme=puzzle] .pinbox .label { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
 [data-theme=puzzle] .pinbox .pin { color: var(--ink); }
 [data-theme=puzzle] .pinbox > .sticker { display: none; }
-[data-theme=puzzle] .qr { background: #fff; border-radius: 8px; }
-[data-theme=puzzle] .join-quiz-tag { rotate: -2deg; }
-[data-theme=puzzle] :is(.stage-img, .phone-img, .reveal, .q-img) { border-radius: 10px; border: 6px solid var(--paper); box-shadow: var(--card-shadow); }
+[data-theme=puzzle] .qr { background: #fff; border-radius: 0; }
+[data-theme=puzzle] :is(.stage-img, .phone-img, .reveal, .q-img) { border-radius: 0; box-shadow: var(--piece); border: 8px solid var(--paper); }
+[data-theme=puzzle] :is(.order-hint, .order-prompt > p, .bar-label, .team-note) { color: var(--muted); }
 
-/* answers: four interlocking pieces, the shape on a cream disc */
-[data-theme=puzzle] .c0 { --piece: #e0464c; }
-[data-theme=puzzle] .c1 { --piece: #3a78e0; }
-[data-theme=puzzle] .c2 { --piece: #f5bd36; }
-[data-theme=puzzle] .c3 { --piece: #23a065; }
-[data-theme=puzzle] .tile { position: relative; background: linear-gradient(160deg, rgba(255, 255, 255, .18), transparent 55%), var(--piece, var(--paper)); background-color: var(--piece, var(--paper));
-  color: #fff; border: 0; border-radius: 10px; overflow: visible; font-weight: 800; box-shadow: none; filter: var(--piece-shadow); text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
-[data-theme=puzzle] .tile.c2 { color: #3a2a00; text-shadow: none; }
-[data-theme=puzzle] .answers .tile::before, [data-theme=puzzle] .answers .tile::after { content: ''; position: absolute; width: 26px; height: 26px; border-radius: 50%; pointer-events: none; }
-/* tabs (the piece's colour) poke out; blanks (the mat's colour) bite in */
-[data-theme=puzzle] .answers .tile:is(.c0, .c2)::after { right: -12px; top: calc(50% - 13px); background: var(--piece); }
-[data-theme=puzzle] .answers .tile:is(.c1, .c3)::after { left: -14px; top: calc(50% - 13px); background: var(--mat); }
-[data-theme=puzzle] .answers .tile:is(.c0, .c1)::before { bottom: -12px; left: calc(50% - 13px); background: var(--piece); }
-[data-theme=puzzle] .answers .tile:is(.c2, .c3)::before { top: -14px; left: calc(50% - 13px); background: var(--mat); }
-[data-theme=puzzle] .answers.two .tile::before { display: none; }
-[data-theme=puzzle] .tile .shape { box-sizing: border-box; width: 46px; height: 46px; padding: 12px; flex: none; border-radius: 50%; background: var(--paper); fill: var(--piece, var(--ink)); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .1); }
-[data-theme=puzzle] .answers { gap: 20px 26px; }
-.stage[data-theme=puzzle] .answers { gap: 26px 32px; }
-.stage[data-theme=puzzle] .answers .tile { min-height: 100px; }
-.stage[data-theme=puzzle] .answers .tile .shape { width: 58px; height: 58px; padding: 15px; }
-[data-theme=puzzle] .tile.right { outline: 4px solid #fff; outline-offset: 3px; }
-[data-theme=puzzle] .tile .tick { background: #fff; color: var(--good); text-shadow: none; }
-[data-theme=puzzle] .order-items .tile { --piece: var(--paper); color: var(--ink); text-shadow: none; }
-[data-theme=puzzle] .pans-tile { background: var(--piece) !important; color: #fff; border-radius: 8px; }
-[data-theme=puzzle] .pans-tile > :first-child { fill: #fff; }
-[data-theme=puzzle] .order-n, [data-theme=puzzle] .solution-order li b { background: var(--mat); color: var(--felt); border-radius: 8px; text-shadow: none; }
-[data-theme=puzzle] .order-move button { box-shadow: 0 0 0 1.5px var(--line); }
-[data-theme=puzzle] :where(.solution-order li) { background: var(--paper); color: var(--ink); border-radius: 10px; box-shadow: var(--card-shadow); }
-[data-theme=puzzle] .bars .col { border-radius: 8px 8px 0 0; color: #fff; }
-[data-theme=puzzle] .bars > div:nth-child(1) .col { background: #e0464c !important; } [data-theme=puzzle] .bars > div:nth-child(2) .col { background: #3a78e0 !important; }
-[data-theme=puzzle] .bars > div:nth-child(3) .col { background: #f5bd36 !important; } [data-theme=puzzle] .bars > div:nth-child(4) .col { background: #23a065 !important; }
-[data-theme=puzzle] .bars .shape { fill: var(--felt); }
-[data-theme=puzzle] .ans-edit label { border-radius: 10px; }
-[data-theme=puzzle] .ans-edit input[type=text] { color: var(--ink); background: #fff; border-radius: 8px; }
+/* answers: four white pieces that fit together, told apart by their black shapes */
+[data-theme=puzzle] .tile { position: relative; background: var(--paper); color: var(--ink); border: 0; border-radius: 0; overflow: visible; font-weight: 600; box-shadow: var(--piece); text-shadow: none; }
+[data-theme=puzzle] .tile .shape { box-sizing: border-box; width: 40px; height: 40px; padding: 7px; flex: none; fill: var(--ink); background: none; }
+[data-theme=puzzle] .answers { gap: 0; }
+[data-theme=puzzle] .answers .tile.c0 { z-index: 4; } [data-theme=puzzle] .answers .tile:is(.c1, .c2) { z-index: 3; } [data-theme=puzzle] .answers .tile.c3 { z-index: 1; }
+[data-theme=puzzle] .answers .tile::before, [data-theme=puzzle] .answers .tile::after { content: ''; position: absolute; width: 30px; height: 30px; background: var(--tab); pointer-events: none; }
+/* red's tabs reach right and down, blue's down, yellow's right */
+[data-theme=puzzle] .answers .tile:is(.c0, .c2)::after { right: -15px; top: calc(50% - 15px); clip-path: inset(0 0 0 13px); }
+[data-theme=puzzle] .answers .tile:is(.c0, .c1)::before { bottom: -15px; left: calc(50% - 15px); clip-path: inset(13px 0 0 0); }
+[data-theme=puzzle] .answers .tile.c1::after, [data-theme=puzzle] .answers .tile.c3::after, [data-theme=puzzle] .answers .tile:is(.c2, .c3)::before, [data-theme=puzzle] .answers.two .tile::before { display: none; }
+.stage[data-theme=puzzle] .answers .tile { min-height: 108px; padding-inline: 34px; }
+.stage[data-theme=puzzle] .answers .tile::before, .stage[data-theme=puzzle] .answers .tile::after { width: 44px; height: 44px; }
+.stage[data-theme=puzzle] .answers .tile:is(.c0, .c2)::after { right: -22px; top: calc(50% - 22px); clip-path: inset(0 0 0 20px); }
+.stage[data-theme=puzzle] .answers .tile:is(.c0, .c1)::before { bottom: -22px; left: calc(50% - 22px); clip-path: inset(20px 0 0 0); }
+.stage[data-theme=puzzle] .answers .tile .shape { width: 50px; height: 50px; padding: 8px; }
+.phone[data-theme=puzzle] .answers { padding: 6px 2px; }
+[data-theme=puzzle] .tile.right { background: var(--ink); color: #fff; }
+[data-theme=puzzle] .tile.right .shape { fill: #fff; }
+[data-theme=puzzle] .tile .tick { background: #fff; color: var(--ink); }
+[data-theme=puzzle] .pans-tile { background: var(--paper) !important; color: var(--ink); border-radius: 0; box-shadow: var(--piece); }
+[data-theme=puzzle] .pans-tile > :first-child { fill: var(--ink); }
+[data-theme=puzzle] .order-n, [data-theme=puzzle] .solution-order li b { background: var(--ink); color: #fff; border-radius: 0; }
+[data-theme=puzzle] .order-move button { box-shadow: inset 0 0 0 1.4px var(--cut); border-radius: 0; }
+[data-theme=puzzle] :where(.solution-order li) { background: var(--paper); border-radius: 0; box-shadow: var(--piece); }
+[data-theme=puzzle] .bars .col { border-radius: 0; color: #fff; background: var(--ink) !important; }
+[data-theme=puzzle] .bars .shape { fill: var(--ink); }
+[data-theme=puzzle] .ans-edit label { border-radius: 0; }
+[data-theme=puzzle] .ans-edit input[type=text] { color: var(--ink); background: #fff; border-radius: 0; }
 
-/* the podium: three big pieces, each with a tab on top */
+/* the podium: three white pieces with tabs on top */
 [data-theme=puzzle] .chip:hover { background: var(--butter) !important; }
-[data-theme=puzzle] .podium .block { position: relative; overflow: visible; color: #fff; border-radius: 12px 12px 0 0; box-shadow: none; filter: var(--piece-shadow); background: #3a78e0 !important; }
-[data-theme=puzzle] .podium > .first .block { background: #f5bd36 !important; }
-[data-theme=puzzle] .podium > :last-child .block { background: #e0464c !important; }
-[data-theme=puzzle] .podium .block::before { content: ''; position: absolute; top: -18px; left: 50%; width: 40px; height: 38px; translate: -50% 0; border-radius: 50%; background: inherit; }
-[data-theme=puzzle] .podium .block * { color: #fff !important; }
-[data-theme=puzzle] .podium > .first .block * { color: #3a2a00 !important; }
+[data-theme=puzzle] .podium .block { position: relative; overflow: visible; color: var(--ink); border-radius: 0; box-shadow: var(--piece); background: var(--paper) !important; }
+[data-theme=puzzle] .podium > .first .block { background: var(--ink) !important; box-shadow: none; }
+[data-theme=puzzle] .podium .block::before { content: ''; position: absolute; top: -19px; left: 50%; width: 40px; height: 40px; translate: -50% 0; background: var(--tab); clip-path: inset(0 0 19px 0); }
+[data-theme=puzzle] .podium > .first .block::before { background: radial-gradient(circle closest-side, var(--ink) 99%, transparent 100%); }
+[data-theme=puzzle] .podium .block * { color: var(--ink) !important; }
+[data-theme=puzzle] .podium > .first .block * { color: #fff !important; }
 
-/* controls */
-[data-theme=puzzle] .pill { background: rgba(255, 255, 255, .12); color: var(--felt); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .35); border-radius: 999px; }
-[data-theme=puzzle] :is(.card, .flash, .msg, .pinbox, form, .stage-q) .pill { background: #fff; color: var(--ink); box-shadow: 0 0 0 1.5px var(--line); }
-[data-theme=puzzle] .pill.dark { background: #f5bd36; color: #3a2a00; box-shadow: none; }
-[data-theme=puzzle] .field { color: var(--ink); background: #fff !important; border: 2px solid var(--line) !important; border-radius: 10px; font-weight: 700; }
-[data-theme=puzzle] .field:focus { outline: 3px solid #f5bd36; outline-offset: 2px; }
-[data-theme=puzzle] .btn { background: #e0464c; color: #fff; border-radius: 12px; font-weight: 800; box-shadow: 0 4px 0 #a5232b; }
-[data-theme=puzzle] :is(.btn.light, .btn.ghost) { background: rgba(255, 255, 255, .1); color: var(--felt); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5); }
-[data-theme=puzzle] :is(.card, .flash, .msg, form) :is(.btn.light, .btn.ghost) { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
-[data-theme=puzzle] .btn:is(.danger, .danger-solid) { background: var(--bad); color: #fff; box-shadow: 0 4px 0 #8c1f26; }
-[data-theme=puzzle] .bar { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, .16); }
-[data-theme=puzzle] .bar > div { border-radius: 999px; background: linear-gradient(90deg, #e0464c, #f5bd36, #23a065, #3a78e0); }
-[data-theme=puzzle] .ring { background: var(--paper); color: var(--ink); box-shadow: var(--card-shadow), inset 0 0 0 4px #f5bd36; }
-[data-theme=puzzle] .avatar-pick > div { background: #f1ebdc; border-radius: 10px; }
+/* controls: black and square */
+[data-theme=puzzle] .field { color: var(--ink); background: #fff !important; border: 1.4px solid var(--cut) !important; border-radius: 0; font-weight: 500; }
+[data-theme=puzzle] .field:focus { outline: 2px solid var(--ink); outline-offset: 2px; }
+[data-theme=puzzle] .btn { background: var(--ink); color: #fff; border-radius: 0; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; box-shadow: none; }
+[data-theme=puzzle] :is(.btn.light, .btn.ghost) { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.4px var(--cut); }
+[data-theme=puzzle] .btn:is(.danger, .danger-solid) { background: var(--bad); color: #fff; }
+[data-theme=puzzle] .bar { height: 6px; border-radius: 0; background: var(--line); }
+[data-theme=puzzle] .bar > div { border-radius: 0; background: var(--ink); }
+[data-theme=puzzle] .ring { background: var(--paper); color: var(--ink); box-shadow: var(--piece), inset 0 0 0 4px var(--ink); }
+[data-theme=puzzle] .avatar-pick > div { background: #f0eee8; border-radius: 0; }
 
-/* Classic's blobs go; a badge is a single jigsaw piece */
+/* a badge is the missing piece: a piece-shaped hole onto a dark photo */
 [data-theme=puzzle] .shapebox > svg { display: none; }
-[data-theme=puzzle] .shapebox:has(> div) { background: linear-gradient(160deg, rgba(255, 255, 255, .25), transparent 55%), #f5bd36;
+[data-theme=puzzle] .shapebox:has(> div) { --hole: #3a3f4a;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 230, 200, .35), transparent 45%), radial-gradient(circle at 75% 80%, rgba(0, 0, 0, .35), transparent 50%), linear-gradient(160deg, color-mix(in srgb, var(--hole), #c9a27a 35%), var(--hole));
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M9 18H35C29 18 29 0 50 0C71 0 71 18 65 18H91V100H65C71 100 71 82 50 82C29 82 29 100 35 100H9Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
-.phone[data-theme=puzzle][data-mood=good] .shapebox:has(> div) { background-color: #23a065; }
-.phone[data-theme=puzzle][data-mood=bad] .shapebox:has(> div) { background-color: #e0464c; }
-.phone[data-theme=puzzle][data-mood=locked] .shapebox:has(> div) { background-color: #3a78e0; }
+.phone[data-theme=puzzle][data-mood=good] .shapebox:has(> div) { --hole: #2e6b47; }
+.phone[data-theme=puzzle][data-mood=bad] .shapebox:has(> div) { --hole: #8a3a32; }
+.phone[data-theme=puzzle][data-mood=locked] .shapebox:has(> div) { --hole: #3c4a70; }
 [data-theme=puzzle] .shapebox:has(> div) :is(.bignum, .result) { color: #fff; }
-.phone[data-theme=puzzle]:is([data-mood=rank], [data-mood=end]) .shapebox:has(> div) :is(.bignum, .result) { color: #3a2a00; }
 
-/* phones: each moment is a cream piece with a tab on top */
+/* phones */
 .phone[data-theme=puzzle] .msg { margin: 20px 6px 8px; padding: 28px 16px 22px; }
 .phone[data-theme=puzzle] .msg > * { flex-shrink: 0; max-width: 100%; }
-.phone[data-theme=puzzle] .msg h1 { font-size: 34px; }
+.phone[data-theme=puzzle] .msg h1 { font-size: 32px; }
 .phone[data-theme=puzzle] .msg .tile { width: 130px; height: 120px; flex: none; padding: 14px !important; justify-content: center; }
 .phone[data-theme=puzzle] header { background: none; }
-.phone[data-theme=puzzle] footer { background: var(--paper); color: var(--ink); box-shadow: var(--card-shadow); border-radius: 12px; }
+.phone[data-theme=puzzle] footer { background: var(--paper); color: var(--ink); box-shadow: var(--piece); border-radius: 0; }
 .phone[data-theme=puzzle][data-mood=end] .msg { gap: 7px; padding-block: 22px 14px; }
 .phone[data-theme=puzzle][data-mood=end] .msg > .shapebox { zoom: .6; }
 
 /* studio preview */
 .qstage[data-theme=puzzle] { padding: 30px 24px 24px; border-radius: 16px; overflow-x: hidden; }
-[data-theme=puzzle] .flash-deck::before, [data-theme=puzzle] .flash-deck::after { border: 0; border-radius: 12px; background: #f1ebdc; box-shadow: var(--card-shadow); }
+[data-theme=puzzle] .flash-deck::before, [data-theme=puzzle] .flash-deck::after { border: 0; border-radius: 0; background: #f0eee8; box-shadow: var(--piece); }
 
-/* Messages to Recipe card, the seasonal themes, Music, Sports, Cut & paste and Puzzle: the phone lobby shrinks so the avatar picker fits */
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage], [data-theme=puzzle])[data-mood=lobby] .msg { gap: 8px; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage], [data-theme=puzzle])[data-mood=lobby] .msg > .avatar { zoom: .6; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage], [data-theme=puzzle])[data-mood=lobby] .msg p { font-size: 15px; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage], [data-theme=puzzle])[data-mood=lobby] .avatar-pick { justify-items: center; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=collage], [data-theme=puzzle])[data-mood=lobby] .avatar-pick > div { zoom: .8; width: 340px; }
+/* Messages to Recipe card, the seasonal themes, Music, Sports, Diary and Puzzle: the phone lobby shrinks so the avatar picker fits */
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle])[data-mood=lobby] .msg { gap: 8px; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle])[data-mood=lobby] .msg > .avatar { zoom: .6; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle])[data-mood=lobby] .msg p { font-size: 15px; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle])[data-mood=lobby] .avatar-pick { justify-items: center; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle])[data-mood=lobby] .avatar-pick > div { zoom: .8; width: 340px; }
 
 /* ---------- Admin dashboard (/admin) ---------- */
 /* Series colors: validated for colorblind separation on white (dataviz validate_palette). Text never uses them. */

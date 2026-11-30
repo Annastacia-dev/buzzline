@@ -3,7 +3,7 @@
 // database table and keep working after the game is cleaned up.
 import crypto from 'crypto';
 import { GameError } from './game';
-import { THEMES, themeOf, type ThemeId } from './themes';
+import { themeOf, type ThemeId } from './themes';
 
 export type Result = { name: string; avatar: number; rank: number; players: number; score: number; title: string; theme: ThemeId };
 
@@ -37,7 +37,7 @@ export function decodeResult(code: string): Result | null {
     const int = (n: unknown, max: number) => (Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max ? (n as number) : null);
     const rank = int(p.r, 10000), players = int(p.p, 10000), score = int(p.s, 10_000_000), avatar = int(p.a, 1000);
     if (rank === null || players === null || score === null || avatar === null || typeof p.n !== 'string' || typeof p.t !== 'string') return null;
-    const theme = THEMES.some(t => t.id === p.h) ? (p.h as ThemeId) : themeOf(null);
+    const theme = themeOf(p.h);
     return { name: p.n.slice(0, 40), avatar, rank, players, score, title: p.t.slice(0, 120), theme };
   } catch { return null; }
 }

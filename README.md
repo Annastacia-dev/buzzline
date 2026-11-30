@@ -160,11 +160,13 @@ all side by side.
   note across the top, each answer's shape sits on a vinyl record, the answer bars are an equaliser and badges are records.
 - **Sports**: a mowed, striped pitch with chalk lines, set in Graduate and Barlow Condensed. The question is an LED
   scoreboard, answers are team jerseys with a sash, badges are match balls and the podium is gold, silver and bronze.
-- **Cut & paste**: a collage of paper scraps on kraft paper, held down with masking tape, set in Archivo Black and Space
-  Grotesk. The question is a taped newspaper strip, answers are hand-cut construction paper at odd angles, highlighted
-  words are ransom-note cut-outs and badges are jagged paper stars.
-- **Puzzle**: jigsaw pieces on a blue felt mat, set in Fredoka and Nunito. The four answers lock together, each tab
-  pointing into the next piece's blank; cards are cream pieces with a tab on top and badges are single jigsaw pieces.
+- **Diary**: a dusty pink suede diary cover with a stitched edge and hearts and stars doodled in pen, set in Caveat Brush
+  and Kalam. Cards are ruled notepaper taped on with washi tape, answers are pen-outlined notes in four stationery
+  colours, highlighted words are underlined in lipstick and badges are hearts. (Its id was `collage` when it was called
+  Cut & paste; quizzes saved with that id open in Diary.)
+- **Puzzle**: a plain white jigsaw set in black Inter capitals, with a script word for emphasis. Faint cut lines run across
+  the background, every card is a piece with a tab on top, the four answers fit together with no gap and are told apart
+  by their black shapes, and badges are the missing piece: a piece-shaped hole onto a dark photo.
 
 ### Seasonal effects
 

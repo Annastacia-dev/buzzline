@@ -166,11 +166,17 @@
 }
 /* Sports: the sample sits on the striped pitch */
 :is(.themeStage, .screenStage)[data-theme=sports] { background: repeating-linear-gradient(90deg, #2f8f46 0 60px, #2a8240 60px 120px); }
-/* Puzzle: the sample's answers lock together like the real ones; here the blanks show the cream card, not the mat */
-:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles { gap: 12px 14px; --mat: var(--paper); }
+/* Puzzle: the sample's answers fit together like the real ones, with smaller tabs */
 :is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile)::before,
-:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile)::after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; pointer-events: none; }
-:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile):is(:global(.c0), :global(.c2))::after { right: -6px; top: calc(50% - 7px); background: var(--piece); }
-:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile):is(:global(.c1), :global(.c3))::after { left: -8px; top: calc(50% - 7px); background: var(--mat); }
-:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile):is(:global(.c0), :global(.c1))::before { bottom: -6px; left: calc(50% - 7px); background: var(--piece); }
-:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile):is(:global(.c2), :global(.c3))::before { top: -8px; left: calc(50% - 7px); background: var(--mat); }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile)::after { content: ''; position: absolute; width: 18px; height: 18px; background: var(--tab); pointer-events: none; }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile):is(:global(.c0), :global(.c2))::after { right: -9px; top: calc(50% - 9px); clip-path: inset(0 0 0 7px); }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile):is(:global(.c0), :global(.c1))::before { bottom: -9px; left: calc(50% - 9px); clip-path: inset(7px 0 0 0); }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile):is(:global(.c1), :global(.c3))::after,
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile):is(:global(.c2), :global(.c3))::before { display: none; }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles { gap: 0; }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.c0) { z-index: 4; }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(:is(.c1, .c2)) { z-index: 3; }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile) { border-radius: 0; padding-left: 12px; }
+:is(.themeStage, .screenStage)[data-theme=puzzle] .liveTiles :global(.tile .shape) { width: 22px; height: 22px; padding: 3px; }
+/* Diary: show the answers' ink shapes at a readable size */
+:is(.themeStage, .screenStage)[data-theme=diary] .liveTiles :global(.tile .shape) { width: 20px; height: 20px; padding: 3px; }

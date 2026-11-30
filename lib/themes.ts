@@ -24,18 +24,22 @@ export const THEMES = [
   { id: 'valentine', name: "Valentine's", blurb: 'Lace doilies and pastel candy hearts on a pink cloth scattered with little hearts', swatch: ['#ffe1e9', '#e23d6d', '#ffc2d4', '#fffafb'] },
   { id: 'music', name: 'Music', blurb: 'Album sleeves on a dark record-shop wall, with a stave across the question and every answer on vinyl', swatch: ['#1d1828', '#fbf3e4', '#e8553d', '#f2b43a'] },
   { id: 'sports', name: 'Sports', blurb: 'A striped pitch with chalk lines, an LED scoreboard for the question and team jerseys for answers', swatch: ['#2f8f46', '#13213c', '#ffd23f', '#d7263d'] },
-  { id: 'collage', name: 'Cut & paste', blurb: 'Paper scraps taped to kraft paper: a newspaper strip for the question, hand-cut card answers and ransom-note words', swatch: ['#d6bf98', '#fffdf7', '#ff6b57', '#5c9dff'] },
-  { id: 'puzzle', name: 'Puzzle', blurb: 'Jigsaw pieces on a blue felt mat: the four answers lock together with tabs and blanks, and badges are puzzle pieces', swatch: ['#23405c', '#fbf6ea', '#e0464c', '#f5bd36'] },
+  { id: 'diary', name: 'Diary', blurb: 'A pink suede diary with stitched edges and pen doodles: notes taped in with washi tape, and badges are hearts', swatch: ['#cf7d8a', '#fbeeea', '#9c2445', '#241318'] },
+  { id: 'puzzle', name: 'Puzzle', blurb: 'A plain white jigsaw in black type: every card is a piece, the answers fit together and badges are the missing piece', swatch: ['#f4f3ef', '#fbfaf7', '#cbc6bd', '#111111'] },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]['id'];
 export const DEFAULT_THEME: ThemeId = 'classic';
 
+/** Ids a theme used to have; quizzes saved under the old id get the theme it became. */
+const RENAMED: Record<string, ThemeId> = { collage: 'diary' };
+
 /** Any stored or posted value → a known theme id (unknown or missing means the default). */
-export const themeOf = (v: unknown): ThemeId => (THEMES.some(t => t.id === v) ? (v as ThemeId) : DEFAULT_THEME);
+export const themeOf = (v: unknown): ThemeId =>
+  THEMES.some(t => t.id === v) ? (v as ThemeId) : (typeof v === 'string' && RENAMED[v]) || DEFAULT_THEME;
 
 /** The ink colour for things drawn outside CSS, such as the lobby QR code. */
-export const themeInk = (t: ThemeId) => (t === 'doodlebug' ? '#1f3fb9' : t === 'inkblot' ? '#111111' : t === 'glass' ? '#2c1d63' : t === 'music' ? '#241c2e' : t === 'sports' ? '#13213c' : t === 'collage' ? '#151412' : t === 'puzzle' ? '#1d2a3a' : t === 'christmas' ? '#2a1a14' : t === 'fall' ? '#3b2416' : t === 'easter' ? '#3c3350' : t === 'valentine' ? '#5a1530' : t === 'typewriter' ? '#26221d' : t === 'ticket' ? '#1d1530' : t === 'recipe' ? '#2b2420' : t === 'chalkboard' ? '#1f3a2c' : t === 'postcard' ? '#24324f' : t === 'messages' ? '#111114' : t === 'comic' ? '#14110f' : t === 'tarot' ? '#2b1c46' : t === 'polaroid' ? '#35291f' : t === 'receipt' ? '#27282b' : t === 'retro' ? '#14161f' : t === 'toybox' ? '#3a3d6b' : '#161616');
+export const themeInk = (t: ThemeId) => (t === 'doodlebug' ? '#1f3fb9' : t === 'inkblot' ? '#111111' : t === 'glass' ? '#2c1d63' : t === 'music' ? '#241c2e' : t === 'sports' ? '#13213c' : t === 'diary' ? '#241318' : t === 'puzzle' ? '#111111' : t === 'christmas' ? '#2a1a14' : t === 'fall' ? '#3b2416' : t === 'easter' ? '#3c3350' : t === 'valentine' ? '#5a1530' : t === 'typewriter' ? '#26221d' : t === 'ticket' ? '#1d1530' : t === 'recipe' ? '#2b2420' : t === 'chalkboard' ? '#1f3a2c' : t === 'postcard' ? '#24324f' : t === 'messages' ? '#111114' : t === 'comic' ? '#14110f' : t === 'tarot' ? '#2b1c46' : t === 'polaroid' ? '#35291f' : t === 'receipt' ? '#27282b' : t === 'retro' ? '#14161f' : t === 'toybox' ? '#3a3d6b' : '#161616');
 
 /** Themes with their own drawings in lib/doodles.tsx (the others decorate with shapes or colour). */
 export const hasDoodles = (t: ThemeId) => t === 'doodlebug' || t === 'inkblot' || t === 'retro';
