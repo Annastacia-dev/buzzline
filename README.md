@@ -160,6 +160,9 @@ all side by side.
   note across the top, each answer's shape sits on a vinyl record, the answer bars are an equaliser and badges are records.
 - **Sports**: a mowed, striped pitch with chalk lines, set in Graduate and Barlow Condensed. The question is an LED
   scoreboard, answers are team jerseys with a sash, badges are match balls and the podium is gold, silver and bronze.
+- **Cut & paste**: a collage of paper scraps on kraft paper, held down with masking tape, set in Archivo Black and Space
+  Grotesk. The question is a taped newspaper strip, answers are hand-cut construction paper at odd angles, highlighted
+  words are ransom-note cut-outs and badges are jagged paper stars.
 
 ### Seasonal effects
 

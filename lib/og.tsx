@@ -153,6 +153,11 @@ export const PALETTES: Record<ThemeId, OgPalette> = {
     blobs: ['#2a8240', '#3aa053'], pills: ['#ffffff', '#fff1b8', '#d6e2fb'], deck: ['#2a8240', '#3aa053'],
     tiles: [['#d7263d', '#ffffff'], ['#1b4fd8', '#ffffff'], ['#c77d00', '#ffffff'], ['#13915a', '#ffffff']],
   },
+  collage: {
+    bg: '#d6bf98', paper: '#fffdf7', ink: '#151412', muted: '#5d5548', accent: '#e8402f',
+    blobs: ['#cdb48a', '#e0cba6'], pills: ['#fffdf7', '#fff0a8', '#d5e4fb'], deck: ['#f3ecde', '#e9dfcb'],
+    tiles: [['#ff6b57', '#151412'], ['#5c9dff', '#151412'], ['#ffd23f', '#151412'], ['#4fc48b', '#151412']],
+  },
   inkblot: {
     bg: '#f4f4f2', paper: '#ffffff', ink: '#111111', muted: '#6b6b6b', accent: '#111111',
     blobs: ['#e4e4e2', '#ececea'], pills: ['#ececea', '#e2e2e0', '#ffffff'], deck: ['#ececea', '#e2e2e0'],
