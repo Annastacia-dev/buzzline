@@ -30,9 +30,13 @@ export interface TeamScore { team: number; name: string; emoji: string; score: n
 
 export interface HostView {
   role: 'host'; state: State; pin: string; title: string; theme: ThemeId; effect?: EffectId; fall?: FallId; qIndex: number; total: number;
-  players: { id: string; name: string; avatar: number; score: number }[];
+  players: { id: string; name: string; avatar: number; score: number; extra?: boolean }[];
+  /** Nobody else can join; players get random names instead of choosing their own. */
+  locked: boolean; randomNames: boolean;
   question?: { q: string; answers: string[]; time: number; double?: boolean; image?: string; reveal?: boolean; kind?: QuestionKind };
   answered?: number; remaining?: number; startsIn?: number;
+  /** Time left for players with extra time, once the normal time has run out. */
+  extraLeft?: number;
   /** The next question's picture, so the screen can download it before it is needed. */
   nextImage?: string;
   /** At the reveal. For type and order questions `distribution` is [right, wrong] and `solution` the accepted answers or the right order. */
@@ -47,6 +51,8 @@ export interface PlayerView {
   score: number; rank: number; playerCount: number; qIndex: number; total: number;
   question?: { q: string; answers: string[]; double?: boolean; kind?: QuestionKind; image?: string; reveal?: boolean };
   remaining?: number; startsIn?: number; myAnswer?: number | null;
+  /** This player has extra time (1.5x); `remaining` already includes it. */
+  extra?: boolean;
   /** The next question's picture, so the phone can download it before it is needed. */
   nextImage?: string;
   last?: { correct: boolean; points: number; bonus: number; missed?: boolean; poll?: boolean } | null;

@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, refreshGame, Shape, useGameStream, useNow, usePreload, type Stamped } from '@/lib/client';
 import { Music, Sound, SoundToggle } from '@/lib/sound';
+import { CalmToggle } from '@/lib/calm';
 import { Avatar } from '@/lib/avatars';
 import { Confetti } from '@/lib/confetti';
 import { podiumTimeline } from '@/lib/podium';
@@ -113,6 +114,13 @@ function Stage({ session, onLeave }: { session: HostSession; onLeave: () => void
             <QuizSelect size="sm" icon="⏱" className="auto-secs" label="Seconds before auto mode moves on" value={autoSecs}
               onChange={setAutoSecs} options={AUTO_CHOICES.map(n => ({ value: n, label: `${n}s` }))} />
           )}
+          {h.state !== 'end' && (
+            <button type="button" className={`pill lock-toggle ${h.locked ? 'on' : ''}`} aria-pressed={h.locked} onClick={() => act('lock')}
+              title={h.locked ? 'Locked: nobody else can join. Click to unlock' : 'Lock the game so nobody else can join'}>
+              <span aria-hidden>{h.locked ? '🔒' : '🔓'}</span>{h.locked ? 'Locked' : 'Lock'}
+            </button>
+          )}
+          <CalmToggle />
           <SoundToggle />
           {/* On the podium the game is over: no "End game", the report instead. */}
           {h.state === 'end'
@@ -220,6 +228,10 @@ function Lobby({ h, act, busy }: ScreenProps) {
       <div style={{ textAlign: 'center', position: 'relative' }}><h2 style={{ fontSize: 40 }}>{h.title}</h2></div>
       <div className="stage-top" style={{ maxWidth: 1100, width: '100%', margin: '0 auto', position: 'relative' }}>
         <div className="stat"><b>{h.players.length}</b><span>player{h.players.length === 1 ? '' : 's'}</span></div>
+        <button type="button" className={`pill auto-toggle names-toggle ${h.randomNames ? 'on' : ''}`} aria-pressed={h.randomNames} onClick={() => act('names')}
+          title="Give everyone who joins from now on a random, friendly nickname instead of choosing their own">
+          <span className="switch" aria-hidden />🎲 Random names
+        </button>
         <button className="btn" onClick={() => act('start')} disabled={!h.players.length} aria-busy={busy === 'start'} style={{ fontSize: 22, padding: '18px 44px' }}>Start game <span aria-hidden>→</span></button>
       </div>
       {h.teams ? (
@@ -230,11 +242,7 @@ function Lobby({ h, act, busy }: ScreenProps) {
               <div key={ti} className="team-col" style={{ background: t.color }}>
                 <h3><span aria-hidden>{t.emoji}</span> Team {t.name} <small>{ps.length}</small></h3>
                 <div className="chips">
-                  {ps.map(p => (
-                    <button key={p.id} className="chip pop" title="Click to remove" onClick={() => act('kick', { playerId: p.id })}>
-                      <Avatar i={p.avatar} size={30} />{p.name}
-                    </button>
-                  ))}
+                  {ps.map(p => <PlayerChip key={p.id} p={p} size={30} act={act} />)}
                 </div>
               </div>
             );
@@ -243,21 +251,49 @@ function Lobby({ h, act, busy }: ScreenProps) {
       ) : (
         <div className="chips" style={{ flex: 1, position: 'relative' }}>
           {h.players.length === 0 && <p className="muted">Waiting for players…</p>}
-          {h.players.map(p => (
-            <button key={p.id} className="chip pop" title="Click to remove" onClick={() => act('kick', { playerId: p.id })}>
-              <Avatar i={p.avatar} size={36} />{p.name}
-            </button>
-          ))}
+          {h.players.map(p => <PlayerChip key={p.id} p={p} size={36} act={act} />)}
         </div>
       )}
     </>
   );
 }
 
-function Ring({ left, total }: { left: number; total: number }) {
+/** A player in the lobby. Click for a menu: give them extra time, or remove them. */
+function PlayerChip({ p, size, act }: { p: HostView['players'][number]; size: number; act: ScreenProps['act'] }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  return (
+    <div className="chip-wrap" ref={box}>
+      <button className="chip pop" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}
+        title={`${p.name}${p.extra ? ' · extra time' : ''}`}>
+        <Avatar i={p.avatar} size={size} />{p.name}
+        {p.extra && <span className="chip-extra" aria-label="has extra time">⏱</span>}
+      </button>
+      {open && (
+        <div className="chip-menu" role="menu">
+          <button role="menuitemcheckbox" aria-checked={!!p.extra} onClick={() => { act('extra', { playerId: p.id }); setOpen(false); }}>
+            ⏱ {p.extra ? 'Remove extra time' : 'Give extra time (1.5×)'}
+          </button>
+          <button role="menuitem" className="danger" onClick={() => { act('kick', { playerId: p.id }); setOpen(false); }}>✕ Remove from game</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Ring({ left, total, label }: { left: number; total: number; label?: string }) {
   const r = 58, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, left / total));
   return (
-    <div className="ring">
+    <div className={`ring ${label ? 'ring-extra' : ''}`}>
+      {label && <small className="ring-label">{label}</small>}
       <svg width="140" height="140">
         <circle cx="70" cy="70" r={r} stroke="var(--line)" strokeWidth="12" fill="none" />
         <circle cx="70" cy="70" r={r} stroke={f < 0.25 ? 'var(--bad)' : 'var(--ink)'} strokeWidth="12" fill="none"
@@ -274,6 +310,8 @@ function QuestionScreen({ h, act, busy }: ScreenProps) {
   const elapsed = now - h.at;
   const startsIn = (h.startsIn ?? 0) - elapsed;
   const left = Math.max(0, (h.remaining ?? 0) - elapsed);
+  // Players with extra time may still be answering after the normal buzzer.
+  const extraLeft = Math.max(0, (h.extraLeft ?? 0) - elapsed);
   const secs = Math.ceil(left / 1000);
   const lastTick = useRef(0);
   const ready = Math.ceil(startsIn / 1000);
@@ -344,7 +382,9 @@ function QuestionScreen({ h, act, busy }: ScreenProps) {
     <>
       <div className="stage-q">{q.q}</div>
       <div className="stage-mid">
-        <Ring left={left} total={q.time * 1000} />
+        {left <= 0 && extraLeft > 0
+          ? <Ring left={extraLeft} total={q.time * 500} label="Extra time" />
+          : <Ring left={left} total={q.time * 1000} />}
         {q.image && q.reveal
           ? <GridReveal src={q.image} size="stage" seed={revealSeed(h.pin, h.qIndex)} cleared={clearedAt(1 - left / (q.time * 1000))} />
           : q.image

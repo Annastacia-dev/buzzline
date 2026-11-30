@@ -11,19 +11,22 @@ import { effectsOf } from './effect-ids';
 import { validImage } from './images';
 import { answersShown, checkedKinds, choiceFor, kindError, kindOf, shuffleSeed, type Submission } from './kinds';
 import { smallestTeam, teamBoard, validTeams } from './teams';
+import { nameProblem, randomName } from './names';
 
 interface GameRow {
   pin: string; host_token: string; quiz: Quiz; state: State; q_index: number; q_start: string | null; updated_at: string; teams: number;
+  locked: boolean; random_names: boolean;
 }
 interface PlayerRow {
   id: string; pin: string; token: string; name: string; avatar: number; score: number; streak: number; rank: number; prev_rank: number;
   answer: { q: number; choice: number; ms: number } | null;
   last: { correct: boolean; points: number; bonus: number; missed?: boolean } | null;
   history: { q: number; choice: number | null; ms: number | null; correct: boolean; points: number }[];
-  joined_at: string; team: number | null;
+  joined_at: string; team: number | null; extra: boolean;
 }
 
 const GRACE_MS = 300;   // network slack after the buzzer
+const EXTRA = 1.5;      // time multiplier for players given extra time (also in buzz_answer / buzz_end_question)
 const MAX_PLAYERS = 200;
 
 export class GameError extends Error { constructor(msg: string, public status = 409) { super(msg); } }
@@ -69,6 +72,11 @@ const nextImage = (g: GameRow): string | undefined =>
 const openAt = (g: GameRow) => (g.q_start ? Date.parse(g.q_start) : 0);
 const deadline = (g: GameRow) => openAt(g) + currentQ(g).time * 1000;
 const answeredNow = (g: GameRow, p: PlayerRow) => !!p.answer && p.answer.q === g.q_index;
+/** One player's buzzer: later with extra time. */
+const deadlineFor = (g: GameRow, p: PlayerRow) => openAt(g) + currentQ(g).time * 1000 * (p.extra ? EXTRA : 1);
+/** When the round ends on time: the normal buzzer, or later while someone with extra time is still answering. */
+const roundDeadline = (g: GameRow, ps: PlayerRow[]) =>
+  ps.some(p => p.extra && !answeredNow(g, p)) ? openAt(g) + currentQ(g).time * 1000 * EXTRA : deadline(g);
 const ranked = (ps: PlayerRow[]) => [...ps].sort((a, b) => b.score - a.score || Date.parse(a.joined_at) - Date.parse(b.joined_at));
 
 // ---------- transitions ----------
@@ -92,8 +100,8 @@ async function endQuestion(pin: string, q: number) {
 }
 
 /** Ends the question if its timer has run out. Called whenever anyone reads the game, so no server timer is needed. */
-async function expireIfDue(g: GameRow) {
-  if (g.state === 'question' && Date.now() > deadline(g) + GRACE_MS) {
+async function expireIfDue(g: GameRow, ps: PlayerRow[]) {
+  if (g.state === 'question' && Date.now() > roundDeadline(g, ps) + GRACE_MS) {
     await endQuestion(g.pin, g.q_index);
     return true;
   }
@@ -106,11 +114,12 @@ async function expireIfDue(g: GameRow) {
 export async function gameTitle(pinIn: unknown) {
   const pin = String(pinIn ?? '').trim();
   if (!/^\d{6}$/.test(pin)) throw new GameError('Enter the 6-digit PIN', 400);
-  const { data, error } = await db().from('buzz_games').select('quiz->>title, quiz->>theme, quiz->>effect, quiz->>fall, state').eq('pin', pin).maybeSingle();
+  const { data, error } = await db().from('buzz_games').select('quiz->>title, quiz->>theme, quiz->>effect, quiz->>fall, state, locked, random_names').eq('pin', pin).maybeSingle();
   fail(error);
-  const g = data as { title: string | null; theme: string | null; effect: string | null; fall: string | null; state: State } | null;
+  const g = data as { title: string | null; theme: string | null; effect: string | null; fall: string | null; state: State; locked: boolean; random_names: boolean } | null;
   if (!g) throw new GameError('No game with that PIN', 404);
-  return { title: g.title || 'Untitled quiz', theme: themeOf(g.theme), ...effectsOf(g), started: g.state !== 'lobby' };
+  return { title: g.title || 'Untitled quiz', theme: themeOf(g.theme), ...effectsOf(g),
+    started: g.state !== 'lobby', ended: g.state === 'end', locked: g.locked, randomNames: g.random_names };
 }
 
 /** A player's own final result, for a share link. Only that player (by token), and only once the game is over. */
@@ -168,9 +177,15 @@ export async function createGame(quiz: Quiz, teamsIn?: unknown) {
 
 export async function join(pinIn: unknown, nameIn: unknown) {
   const g = await mustGame(pinIn);
-  if (g.state !== 'lobby') throw new GameError('That game has already started');
-  const name = String(nameIn ?? '').trim().replace(/\s+/g, ' ').slice(0, 16);
-  if (!name) throw new GameError('Pick a nickname', 400);
+  // Players can join late, any time before the game is over (they start on 0 and play from the next question they see).
+  if (g.state === 'end') throw new GameError('That game has finished');
+  if (g.locked) throw new GameError('This game is locked');
+  let name = String(nameIn ?? '').trim().replace(/\s+/g, ' ').slice(0, 16);
+  if (!g.random_names) {
+    if (!name) throw new GameError('Pick a nickname', 400);
+    const bad = nameProblem(name);
+    if (bad) throw new GameError(bad, 400);
+  }
 
   const { data: taken, error: cErr } = await db().from('buzz_players').select('avatar, team').eq('pin', g.pin);
   fail(cErr);
@@ -185,12 +200,22 @@ export async function join(pinIn: unknown, nameIn: unknown) {
 
   const tok = token();
   const team = g.teams ? smallestTeam(g.teams, taken ?? []) : null;
-  const { data, error } = await db().from('buzz_players').insert({ pin: g.pin, token: tok, name, avatar, team }).select('id').single();
-  if (error?.code === '23505') throw new GameError('That nickname is taken');
-  fail(error);
+  // A late joiner goes to the bottom of the standings until the next question is scored.
+  const rank = g.state === 'lobby' ? 0 : count + 1;
+  let id: string | undefined;
+  for (let attempt = 0; !id; attempt++) {
+    if (g.random_names) name = randomName();
+    const { data, error } = await db().from('buzz_players').insert({ pin: g.pin, token: tok, name, avatar, team, rank, prev_rank: rank }).select('id').single();
+    if (error?.code === '23505') {
+      if (!g.random_names || attempt >= 8) throw new GameError('That nickname is taken');
+      continue;
+    }
+    fail(error);
+    id = data!.id as string;
+  }
   // Host refetches; lobby phones just update their player count from the ping (no refetch storm).
   await notify(g.pin, { to: 'host', players: count + 1 });
-  return { id: data!.id as string, token: tok, pin: g.pin, avatar };
+  return { id, token: tok, pin: g.pin, avatar, name };
 }
 
 export async function setAvatar(pin: unknown, id: unknown, tok: unknown, avatar: unknown) {
@@ -273,6 +298,24 @@ export async function hostAction(pin: unknown, tok: unknown, action: unknown, pl
       fail(error);
       return notify(g.pin, { to: 'all' });
     }
+    case 'lock':
+    case 'names': {
+      // Toggles: lock the game (any time), or random names (in the lobby, for people who join from then on).
+      if (action === 'names' && g.state !== 'lobby') throw new GameError('Random names can only be changed in the lobby');
+      const patch = action === 'lock' ? { locked: !g.locked } : { random_names: !g.random_names };
+      const { error } = await db().from('buzz_games').update(patch).eq('pin', g.pin);
+      fail(error);
+      return notify(g.pin, { to: 'host' });
+    }
+    case 'extra': {
+      // Toggles extra time for one player. Takes effect from the next question.
+      const { data, error } = await db().from('buzz_players').select('extra').eq('id', String(playerId)).eq('pin', g.pin).maybeSingle();
+      fail(error);
+      if (!data) throw new GameError('No such player', 404);
+      const { error: uErr } = await db().from('buzz_players').update({ extra: !data.extra }).eq('id', String(playerId)).eq('pin', g.pin);
+      fail(uErr);
+      return notify(g.pin, { to: 'all' });
+    }
     case 'end': {
       const { error } = await db().from('buzz_games').delete().eq('pin', g.pin);
       fail(error);
@@ -288,7 +331,8 @@ function hostView(g: GameRow, ps: PlayerRow[]): HostView {
   const v: HostView = {
     role: 'host', state: g.state, pin: g.pin, title: g.quiz.title, theme: themeOf(g.quiz.theme), ...effectsOf(g.quiz),
     qIndex: g.q_index, total: g.quiz.questions.length,
-    players: ps.map(p => ({ id: p.id, name: p.name, avatar: p.avatar, score: p.score })),
+    players: ps.map(p => ({ id: p.id, name: p.name, avatar: p.avatar, score: p.score, ...(p.extra ? { extra: true } : {}) })),
+    locked: !!g.locked, randomNames: !!g.random_names,
     nextImage: nextImage(g),
   };
   if (g.teams) {
@@ -305,6 +349,7 @@ function hostView(g: GameRow, ps: PlayerRow[]): HostView {
   if (g.state === 'question') {
     v.remaining = Math.max(0, deadline(g) - Date.now());
     v.startsIn = Math.max(0, openAt(g) - Date.now());
+    if (ps.some(p => p.extra)) v.extraLeft = Math.max(0, roundDeadline(g, ps) - Date.now());
   }
   if (g.state === 'reveal') {
     const q = currentQ(g);
@@ -340,8 +385,9 @@ function playerView(g: GameRow, ps: PlayerRow[], p: PlayerRow): PlayerView {
       q: q.q, answers: answersShown(q, shuffleSeed(g.pin, g.q_index)), double: q.double, ...(kind !== 'choice' ? { kind } : {}),
       ...(q.image ? { image: q.image, ...(q.reveal ? { reveal: true } : {}) } : {}),
     };
-    v.remaining = Math.max(0, deadline(g) - Date.now());
+    v.remaining = Math.max(0, deadlineFor(g, p) - Date.now());
     v.startsIn = Math.max(0, openAt(g) - Date.now());
+    if (p.extra) v.extra = true;
     // Typed answers and orders are already marked right or wrong: keep that for the reveal.
     v.myAnswer = answeredNow(g, p) ? (checkedKinds.includes(kind) ? -1 : p.answer!.choice) : null;
   }
@@ -369,7 +415,7 @@ export async function getView(params: URLSearchParams): Promise<HostView | Playe
   const isHost = params.get('role') === 'host';
   if (isHost && params.get('token') !== g.host_token) return { state: 'closed' };
 
-  if (await expireIfDue(g)) [g, ps] = await Promise.all([loadGame(pin), loadPlayers(pin)]);
+  if (await expireIfDue(g, ps)) [g, ps] = await Promise.all([loadGame(pin), loadPlayers(pin)]);
   if (!g) return { state: 'closed' };
   if (isHost) return hostView(g, ps);
 

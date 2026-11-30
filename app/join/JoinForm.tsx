@@ -16,7 +16,7 @@ export default function JoinForm() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   // The quiz behind a complete PIN, so players can see what they're joining.
-  const [game, setGame] = useState<{ pin: string; title?: string; theme?: ThemeId; effect?: EffectId; fall?: FallId; started?: boolean; missing?: boolean } | null>(null);
+  const [game, setGame] = useState<{ pin: string; title?: string; theme?: ThemeId; effect?: EffectId; fall?: FallId; started?: boolean; ended?: boolean; locked?: boolean; randomNames?: boolean; missing?: boolean } | null>(null);
 
   // A PIN from the link (/join?pin=…) is looked up at once, so the page takes on the game's theme quickly.
   const linkPin = useRef<string | null>(null);
@@ -35,7 +35,7 @@ export default function JoinForm() {
           if (r.status === 404) return setGame({ pin, missing: true });
           if (!r.ok) return setGame(null);
           const j = await r.json();
-          setGame({ pin, title: j.title, theme: themeOf(j.theme), ...effectsOf(j), started: j.started });
+          setGame({ pin, title: j.title, theme: themeOf(j.theme), ...effectsOf(j), started: j.started, ended: j.ended, locked: j.locked, randomNames: j.randomNames });
         })
         .catch(() => {});
     }, pin === linkPin.current ? 0 : 250);
@@ -49,7 +49,7 @@ export default function JoinForm() {
     setErr(''); setBusy(true);
     try {
       const r = await api<{ id: string; token: string; pin: string }>('/api/join', { pin: pin.trim(), name: name.trim() });
-      localStorage.setItem('bz.lastName', name.trim());
+      if (!shown?.randomNames) localStorage.setItem('bz.lastName', name.trim());
       sessionStorage.setItem('bz.player', JSON.stringify(r));
       router.push('/play');
     } catch (e) {
@@ -72,7 +72,9 @@ export default function JoinForm() {
       <div className="join-quiz" aria-live="polite">
         {shown?.title && (
           <span className="join-quiz-tag pop" key={shown.pin}>
-            <span className="join-quiz-label">{shown.started ? 'Game in progress' : "You're joining"}</span>
+            <span className="join-quiz-label">
+              {shown.ended ? 'This game has finished' : shown.locked ? 'This game is locked' : shown.started ? 'Game in progress · you can still join' : "You're joining"}
+            </span>
             <b>{shown.title}</b>
           </span>
         )}
@@ -83,8 +85,10 @@ export default function JoinForm() {
         <input className="field" value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))} inputMode="numeric" maxLength={6}
           placeholder="Game PIN" required autoFocus
           style={{ textAlign: 'center', letterSpacing: '.18em', fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 28, border: 0 }} />
-        <input className="field" value={name} onChange={e => setName(e.target.value)} maxLength={16}
-          placeholder="Nickname" required style={{ textAlign: 'center', fontWeight: 700, fontSize: 18, border: 0 }} />
+        {shown?.randomNames
+          ? <div className="join-random">🎲 You&rsquo;ll get a random nickname</div>
+          : <input className="field" value={name} onChange={e => setName(e.target.value)} maxLength={16}
+              placeholder="Nickname" required style={{ textAlign: 'center', fontWeight: 700, fontSize: 18, border: 0 }} />}
         <button className="btn" type="submit" disabled={busy} style={{ padding: 17 }}>{busy ? 'Joining…' : <>Join game <span aria-hidden>→</span></>}</button>
         {err && <div className="error" style={{ color: 'var(--coral-ink)' }}>{err}</div>}
       </form>

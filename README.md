@@ -34,6 +34,28 @@ seconds each of those screens stays up (3 by default).
 Scoring: a correct answer is worth 500–1000 points (faster is more), ×2 on double-points questions,
 plus a streak bonus of +100 for each answer in a row (up to +500). A round ends early once everyone has answered.
 
+**Joining late**: players can join any time until the podium. A late joiner starts on 0 at the bottom of the
+standings and plays from the question on screen (or, during a reveal or scoreboard, from the next one).
+
+**Keeping it friendly** (`lib/names.ts`):
+- Nicknames go through a word filter, for live games and challenges. It sees through leetspeak, spacing and repeated
+  letters ("F u u u ck", "B1tch"). Short words that hide inside real names (ass, tit, dick…) only count as whole words,
+  so Cassidy, Titus and Dickens are fine.
+- **Lock** (top bar) stops anyone else joining, at any point in the game.
+- **🎲 Random names** (lobby) gives everyone who joins from then on a friendly "Adjective Animal" name instead of
+  letting them type one.
+- Clicking a player in the lobby opens a menu: give them extra time, or remove them.
+
+**Accessibility**:
+- **Extra time**: a player given extra time gets 1.5× every question's time, and their points are measured against
+  their own, longer window. The round stays open after the normal buzzer only while someone with extra time still has to
+  answer; the big screen then shows an "Extra time" countdown. The database enforces and scores it (`buzz_answer`,
+  `buzz_end_question`).
+- **Read aloud**: a button on the phone (live games and challenges) reads the question and its answers out, with
+  each answer's shape. It uses the browser's own voice.
+- **Calm mode**: the wavy-lines button on phones and on the big screen turns off animation, falling effects and
+  confetti on that device. It starts on when the system asks for reduced motion (`lib/calm.tsx`).
+
 **Sharing a result**: when the game ends, each phone offers **Share your win** (or **Share my result**), **Play again**
 and a link to host a quiz of their own. Sharing uses the phone's share sheet, or copies the link where there isn't one.
 The link, `/r/<code>`, carries the player's name, avatar, place, score, the quiz title and theme, signed with a key

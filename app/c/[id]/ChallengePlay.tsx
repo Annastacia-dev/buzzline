@@ -9,6 +9,8 @@ import { AnswerPad, Solution } from '@/lib/answer-pad';
 import type { Submission } from '@/lib/kinds';
 import type { ChallengeInfo, RunView } from '@/lib/challenge';
 import { SeasonalEffect } from '@/lib/effects';
+import { CalmToggle } from '@/lib/calm';
+import { ReadAloud } from '@/lib/read-aloud';
 
 type Run = { run: string; token: string };
 const keyFor = (id: string) => `bz.challenge.${id}`;
@@ -160,6 +162,7 @@ export default function ChallengePlay({ id }: { id: string }) {
       <header>
         <Link href="/" className="logo" style={{ fontSize: 20 }}>Buzzline<span className="dot" /></Link>
         <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <CalmToggle />
           <SoundToggle />
           {v && v.phase !== 'finished' && <span className="pill">Q {Math.min(v.qIndex + 1, v.total)} / {v.total}</span>}
         </span>
@@ -208,6 +211,7 @@ function QuestionView({ v, answered, err, onSubmit, onTimeUp }: {
   return (
     <>
       <div className="bar"><div style={{ width: `${Math.max(0, left / total) * 100}%` }} /></div>
+      <div className="q-tools"><ReadAloud q={q} /></div>
       <div className="qtext">{q.q}</div>
       {q.image && <img className="challenge-img" src={q.image} alt="" decoding="async" fetchPriority="high" />}
       {q.kind === 'poll' && <div style={{ textAlign: 'center' }}><span className="pill">📊 Poll · no wrong answers</span></div>}

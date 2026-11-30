@@ -10,6 +10,7 @@ import { answersShown, checkedKinds, choiceFor, kindOf, points, shuffleSeed, typ
 import { avatarCount } from './avatars';
 import { themeOf, type ThemeId } from './themes';
 import { effectsOf, type EffectId, type FallId } from './effect-ids';
+import { nameProblem } from './names';
 
 const GRACE_MS = 300;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
@@ -101,6 +102,8 @@ export async function startRun(idIn: unknown, nameIn: unknown) {
   const c = await loadChallenge(idIn);
   const name = String(nameIn ?? '').trim().replace(/\s+/g, ' ').slice(0, 16);
   if (!name) throw new GameError('Pick a nickname', 400);
+  const bad = nameProblem(name);
+  if (bad) throw new GameError(bad, 400);
   const token = crypto.randomBytes(12).toString('hex');
   const { data, error } = await db().from('buzz_challenge_runs').insert({
     challenge_id: c.id, token, name, avatar: crypto.randomInt(avatarCount), q_start: new Date(Date.now() + READY_MS).toISOString(),

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { reducedMotion } from './calm';
 
 const COLORS = ['#d4cdf8', '#f7bddf', '#bfdc94', '#fcd5b4', '#c2ebdd', '#fbe18a', '#f8aea6', '#161616'];
 
@@ -10,7 +11,7 @@ export function Confetti({ fire }: { fire: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!fire || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!fire || reducedMotion()) return;
     const canvas = ref.current!, ctx = canvas.getContext('2d')!;
     const dpr = Math.min(2, devicePixelRatio || 1);
     const resize = () => { canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr; };

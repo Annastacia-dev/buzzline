@@ -169,11 +169,11 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 .pinbox .url { font-family: var(--font-display); font-size: 24px; font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-content: flex-start; }
 .chip { padding: 10px 20px; border-radius: 14px; font-weight: 700; font-size: 20px; background: var(--paper); transition: transform .15s; }
-.chip:nth-child(5n+1) { background: var(--lilac); } .chip:nth-child(5n+2) { background: var(--pink); }
-.chip:nth-child(5n+3) { background: var(--sage); } .chip:nth-child(5n+4) { background: var(--peach); }
-.chip:nth-child(5n+5) { background: var(--mint); }
-.chip:nth-child(odd) { rotate: -2deg; } .chip:nth-child(even) { rotate: 2deg; }
-.chip:hover { text-decoration: line-through; background: var(--coral); }
+.chip-wrap:nth-child(5n+1) > .chip { background: var(--lilac); } .chip-wrap:nth-child(5n+2) > .chip { background: var(--pink); }
+.chip-wrap:nth-child(5n+3) > .chip { background: var(--sage); } .chip-wrap:nth-child(5n+4) > .chip { background: var(--peach); }
+.chip-wrap:nth-child(5n+5) > .chip { background: var(--mint); }
+.chip-wrap:nth-child(odd) > .chip { rotate: -2deg; } .chip-wrap:nth-child(even) > .chip { rotate: 2deg; }
+.chip:hover, .chip[aria-expanded=true] { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 .board { width: min(780px, 100%); margin: 0 auto; display: grid; gap: 10px; }
 .row { display: flex; align-items: center; gap: 16px; background: var(--paper); padding: 14px 22px 14px 14px; border-radius: 999px; font-size: 22px; font-weight: 700; }
@@ -295,6 +295,32 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 .auto-toggle .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(22, 22, 22, .3); transition: transform .2s; }
 .auto-toggle.on .switch { background: var(--good); }
 .auto-toggle.on .switch::after { transform: translateX(12px); }
+/* Lobby chips open a small menu: extra time, or remove. */
+.chip-wrap { position: relative; display: inline-flex; }
+.chip { cursor: pointer; border: 0; font: inherit; font-weight: 700; color: var(--ink); }
+.chip-extra { font-size: .8em; margin-left: -2px; }
+.chip-menu { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; z-index: 20; display: grid; min-width: 220px; padding: 6px;
+  background: #fff; color: #161616; border-radius: 14px; box-shadow: 0 10px 30px rgba(22, 22, 22, .22), 0 0 0 2px #161616; }
+.chip-menu button { border: 0; background: none; font: inherit; font-size: 16px; font-weight: 700; text-align: left; padding: 10px 12px; border-radius: 10px; cursor: pointer; color: inherit; white-space: nowrap; }
+.chip-menu button:hover, .chip-menu button:focus-visible { background: #f1eee6; }
+.chip-menu .danger { color: #b3261e; }
+/* Lock and random-name toggles. */
+.lock-toggle { display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; color: var(--ink); font: inherit; font-weight: 700; }
+.lock-toggle.on { background: var(--ink); color: var(--paper); }
+.join-random { text-align: center; font-weight: 700; font-size: 17px; padding: 14px; border-radius: 14px; background: var(--paper); color: var(--ink); }
+/* Extra time: the big screen keeps counting for players who have it; the phone says so. */
+.ring-label { position: absolute; left: 50%; top: -14px; translate: -50% 0; z-index: 1; white-space: nowrap; padding: 3px 10px; border-radius: 999px;
+  background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.q-tools { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.read-aloud { display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); }
+.read-aloud[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.extra-pill { font-size: 14px; }
+/* Calm mode (toggle on the phone and big screen, or the system's reduce-motion setting): no animation. */
+html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;
+  transition-duration: .001ms !important; scroll-behavior: auto !important;
+}
+.calm-toggle[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 .btn.auto-next { position: relative; overflow: hidden; isolation: isolate; }
 .btn.auto-next .auto-fill { position: absolute; inset: 0; z-index: -1; background: rgba(255, 255, 255, .26); transform-origin: left; animation: autofill var(--auto) linear forwards; }
 @keyframes autofill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -862,7 +888,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=inkblot] :is(.qr, .ring) { box-shadow: 0 0 0 2px var(--ink); }
 [data-theme=inkblot] .pinbox { background: var(--paper); }
 [data-theme=inkblot] .chip { background: var(--paper) !important; rotate: 0deg !important; }
-[data-theme=inkblot] .chip:hover { background: var(--ink) !important; color: var(--paper); }
+[data-theme=inkblot] .chip[aria-expanded=true], [data-theme=inkblot] .chip:hover { background: var(--ink) !important; color: var(--paper); }
 [data-theme=inkblot] .row .r { background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }
 [data-theme=inkblot] .row:nth-child(1) .r { background: var(--ink); color: var(--paper); }
 [data-theme=inkblot] .row .g { background: var(--ink); color: var(--paper); }
@@ -1277,8 +1303,8 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=toybox] .pinbox .label { color: var(--butter-ink); }
 [data-theme=toybox] .pill.dark, [data-theme=toybox] .qthumb-n, [data-theme=toybox] .qcard-head .qnum { --shade: rgba(90, 100, 190, .4); background: #8a98e2; color: #fff; box-shadow: var(--clay-flat); }
 [data-theme=toybox] .chip { rotate: 0deg !important; }
-[data-theme=toybox] .chip:nth-child(4n+1) { --tone: #d9cef5; } [data-theme=toybox] .chip:nth-child(4n+2) { --tone: #f9cdd7; }
-[data-theme=toybox] .chip:nth-child(4n+3) { --tone: #bfe8dc; } [data-theme=toybox] .chip:nth-child(4n+4) { --tone: #fbe3a2; }
+[data-theme=toybox] .chip-wrap:nth-child(4n+1) > .chip { --tone: #d9cef5; } [data-theme=toybox] .chip-wrap:nth-child(4n+2) > .chip { --tone: #f9cdd7; }
+[data-theme=toybox] .chip-wrap:nth-child(4n+3) > .chip { --tone: #bfe8dc; } [data-theme=toybox] .chip-wrap:nth-child(4n+4) > .chip { --tone: #fbe3a2; }
 /* fields and tab tracks are pressed into the clay */
 [data-theme=toybox] :is(.field, .tabs) { border: 0; background: #f3ecf2; box-shadow: var(--press); }
 [data-theme=toybox] .field:focus { box-shadow: var(--press), 0 0 0 2.5px #a99cf0; }
@@ -1430,7 +1456,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=retro] :is(.qthumb-n, .qcard-head .qnum) { background: var(--title); color: #fff; }
 /* a tooltip for each player */
 [data-theme=retro] .chip { background: #ffe79a !important; border: 2px solid var(--ink); rotate: 0deg !important; }
-[data-theme=retro] .chip:hover { background: #f5b5b9 !important; }
+[data-theme=retro] .chip[aria-expanded=true], [data-theme=retro] .chip:hover { background: #f5b5b9 !important; }
 [data-theme=retro] :is(.field, .tabs) { border: 2px solid var(--ink) !important; background: #fff; box-shadow: inset 2px 2px 0 rgba(20, 22, 31, .18); }
 [data-theme=retro] .field:focus { outline: 2px dotted var(--title); outline-offset: 3px; }
 [data-theme=retro] .tabs button.on { background: var(--title); color: #fff; }
@@ -1598,7 +1624,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=receipt] .pill { box-shadow: inset 0 0 0 1.5px var(--ink); font-size: 13px; }
 [data-theme=receipt] .pill.dark { background: var(--ink); color: #fff; }
 [data-theme=receipt] .chip { background: var(--paper) !important; border-left: 2px dashed #8f9297; rotate: 0deg !important; box-shadow: 0 4px 8px -3px rgba(30, 32, 36, .35); }
-[data-theme=receipt] .chip:hover { background: #f3bfc2 !important; }
+[data-theme=receipt] .chip[aria-expanded=true], [data-theme=receipt] .chip:hover { background: #f3bfc2 !important; }
 [data-theme=receipt] :is(.field, .tabs) { border: 0 !important; border-bottom: 2px dashed var(--ink) !important; background: rgba(255, 255, 255, .7); box-shadow: none; }
 [data-theme=receipt] .field:focus { outline: 2px solid var(--ink); outline-offset: 2px; }
 [data-theme=receipt] .qstage-nav .btn.ghost { background: var(--paper); }
@@ -1761,7 +1787,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=polaroid] .stage .chips .chip, .stage[data-theme=polaroid] > .chips .chip { display: grid; justify-items: center; gap: 6px; padding: 8px 10px 10px; font-size: 19px; min-width: 84px; }
 .stage[data-theme=polaroid] > .chips .chip .avatar { zoom: 1.5; }
 .stage[data-theme=polaroid] > .chips { gap: 18px; padding-top: 6px; }
-[data-theme=polaroid] .chip:hover { background: #efb9ab !important; }
+[data-theme=polaroid] .chip[aria-expanded=true], [data-theme=polaroid] .chip:hover { background: #efb9ab !important; }
 [data-theme=polaroid] .row { font-weight: 400; }
 [data-theme=polaroid] .row:nth-child(odd) { rotate: -.4deg; } [data-theme=polaroid] .row:nth-child(even) { rotate: .4deg; }
 [data-theme=polaroid] .podium .who { background: var(--paper); padding: 12px 12px 10px; box-shadow: var(--frame); position: relative; }
@@ -1876,7 +1902,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=messages] :is(.row, .stat, .ring, .type-prompt, .type-answer, .team-bar) { background: #fff; box-shadow: 0 0 0 1px var(--line), 0 8px 20px -10px rgba(20, 25, 50, .25); }
 [data-theme=messages] .row { border-radius: 24px; }
 [data-theme=messages] .chip { rotate: none !important; border-radius: 999px; background: var(--grey) !important; font-weight: 600; }
-[data-theme=messages] .chip:hover { background: var(--coral) !important; }
+[data-theme=messages] .chip[aria-expanded=true], [data-theme=messages] .chip:hover { background: var(--coral) !important; }
 [data-theme=messages] .chip .avatar { box-shadow: 0 0 0 2px #fff; }
 [data-theme=messages] .podium .block { border-radius: 30px 30px 0 0; background: var(--grey) !important; }
 [data-theme=messages] .podium > .first .block { background: var(--blue) !important; color: #fff !important; }
@@ -2024,7 +2050,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=comic] .ans-edit input[type=text] { color: var(--ink); background: #fff; border-radius: 4px; }
 [data-theme=comic] .ans-edit .ans-tag { color: inherit; }
 
-[data-theme=comic] .chip:hover { background: var(--coral); }
+[data-theme=comic] .chip[aria-expanded=true], [data-theme=comic] .chip:hover { background: var(--coral); }
 [data-theme=comic] .chip { box-shadow: 4px 4px 0 var(--ink); }
 [data-theme=comic] :is(.avatar, .ring, .row .r) { box-shadow: 0 0 0 3px var(--ink); }
 [data-theme=comic] .podium .block { border: 4px solid var(--ink); border-bottom: 0; border-radius: 6px 6px 0 0; }
@@ -2164,7 +2190,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 /* players are little cards */
 .stage[data-theme=tarot] > .chips .chip { display: grid; justify-items: center; gap: 6px; padding: 14px 14px 12px; min-width: 88px; font-size: 19px; border-radius: 8px; }
 .stage[data-theme=tarot] > .chips .chip .avatar { zoom: 1.4; }
-[data-theme=tarot] .chip:hover { background: var(--coral) !important; }
+[data-theme=tarot] .chip[aria-expanded=true], [data-theme=tarot] .chip:hover { background: var(--coral) !important; }
 [data-theme=tarot] .avatar { box-shadow: 0 0 0 2px var(--gold); }
 [data-theme=tarot] .podium .block { background: var(--paper) !important; color: var(--ink); border-radius: 90px 90px 0 0; box-shadow: inset 0 0 0 5px var(--paper), inset 0 0 0 7px var(--gold); padding-top: 32px; }
 [data-theme=tarot] .podium > .first .block { background: var(--rays), #e9c568 !important; box-shadow: inset 0 0 0 5px #e9c568, inset 0 0 0 7px #7a5210, 0 0 50px rgba(255, 214, 110, .45); }
@@ -2301,7 +2327,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 
 /* players are little postcards; the scoreboard is a row of them */
 [data-theme=postcard] .chip { border-radius: 4px; border-top: 5px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--airmail) border-box !important; }
-[data-theme=postcard] .chip:hover { background: var(--coral) !important; }
+[data-theme=postcard] .chip[aria-expanded=true], [data-theme=postcard] .chip:hover { background: var(--coral) !important; }
 [data-theme=postcard] .row { border-radius: 6px; border-left: 10px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--airmail) border-box; }
 [data-theme=postcard] .row:nth-child(odd) { rotate: -.3deg; } [data-theme=postcard] .row:nth-child(even) { rotate: .3deg; }
 [data-theme=postcard] .podium .block { border-radius: 6px 6px 0 0; background: var(--paper) !important; box-shadow: var(--card); border: 10px solid transparent; border-bottom: 0; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--airmail) border-box !important; }
@@ -2440,7 +2466,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=chalkboard] .ans-edit .ans-tag { color: var(--ink); }
 
 /* players and the scoreboard */
-[data-theme=chalkboard] .chip:hover { background: rgba(243, 155, 176, .2); }
+[data-theme=chalkboard] .chip[aria-expanded=true], [data-theme=chalkboard] .chip:hover { background: rgba(243, 155, 176, .2); }
 [data-theme=chalkboard] .row:nth-child(odd) { rotate: -.3deg; } [data-theme=chalkboard] .row:nth-child(even) { rotate: .3deg; }
 [data-theme=chalkboard] .row:first-child { border-color: var(--yellow); }
 [data-theme=chalkboard] .podium .block { background: rgba(255, 255, 255, .04) !important; color: var(--ink); box-shadow: none; border: 3px solid rgba(243, 241, 231, .82); border-bottom: 0; border-radius: 14px 14px 0 0; }
@@ -2578,7 +2604,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 
 /* players are typed name tags; the scoreboard is a typed list */
 [data-theme=typewriter] :is(.chip, .row) { background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 2px; box-shadow: none; }
-[data-theme=typewriter] .chip:hover { background: var(--pink) !important; }
+[data-theme=typewriter] .chip[aria-expanded=true], [data-theme=typewriter] .chip:hover { background: var(--pink) !important; }
 [data-theme=typewriter] .row:first-child { box-shadow: 4px 4px 0 rgba(179, 38, 30, .25); border-color: var(--red); }
 [data-theme=typewriter] .podium .block { background: var(--paper) !important; color: var(--ink); border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 0; box-shadow: var(--card); }
 [data-theme=typewriter] .podium > .first .block { background: #f5e6b4 !important; }
@@ -2709,9 +2735,9 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 
 /* players are little tickets; the scoreboard is a strip of them */
 [data-theme=ticket] .chip { color: var(--ink); border: 0; border-radius: 6px; box-shadow: none; background: linear-gradient(90deg, var(--hot) 0 8px, var(--paper) 8px) !important; }
-[data-theme=ticket] .chip:nth-child(4n+2) { background: linear-gradient(90deg, var(--volt) 0 8px, var(--paper) 8px) !important; }
-[data-theme=ticket] .chip:nth-child(4n+3) { background: linear-gradient(90deg, var(--lime) 0 8px, var(--paper) 8px) !important; }
-[data-theme=ticket] .chip:nth-child(4n+4) { background: linear-gradient(90deg, var(--amber) 0 8px, var(--paper) 8px) !important; }
+[data-theme=ticket] .chip-wrap:nth-child(4n+2) > .chip { background: linear-gradient(90deg, var(--volt) 0 8px, var(--paper) 8px) !important; }
+[data-theme=ticket] .chip-wrap:nth-child(4n+3) > .chip { background: linear-gradient(90deg, var(--lime) 0 8px, var(--paper) 8px) !important; }
+[data-theme=ticket] .chip-wrap:nth-child(4n+4) > .chip { background: linear-gradient(90deg, var(--amber) 0 8px, var(--paper) 8px) !important; }
 [data-theme=ticket] .row { color: var(--ink); border: 0; border-radius: 8px; box-shadow: 0 10px 22px -12px rgba(0, 0, 0, .7); background: radial-gradient(circle at 0 var(--ny, 50%), var(--hole) 12px, transparent 12.5px), radial-gradient(circle at 100% var(--ny, 50%), var(--hole) 12px, transparent 12.5px), var(--perf) 64px 0 / 2px 100% no-repeat, linear-gradient(90deg, var(--volt) 0 64px, var(--paper) 64px); }
 [data-theme=ticket] .row:first-child { background: radial-gradient(circle at 0 var(--ny, 50%), var(--hole) 12px, transparent 12.5px), radial-gradient(circle at 100% var(--ny, 50%), var(--hole) 12px, transparent 12.5px), var(--perf) 64px 0 / 2px 100% no-repeat, linear-gradient(90deg, var(--amber) 0 64px, var(--paper) 64px); }
 [data-theme=ticket] .podium .block { background: var(--paper) !important; color: var(--ink); border-radius: 8px 8px 0 0; box-shadow: 0 0 0 0 transparent; border-top: 14px solid var(--volt); }
@@ -2846,7 +2872,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 
 /* players and the scoreboard: little cards with the red rule along the top */
 [data-theme=recipe] :is(.chip, .row) { color: var(--ink); border: 0; border-radius: 4px; box-shadow: var(--card); background: linear-gradient(var(--rule), var(--rule)) 0 0 / 100% 3px no-repeat, var(--paper) !important; }
-[data-theme=recipe] .chip:hover { background: var(--pink) !important; }
+[data-theme=recipe] .chip[aria-expanded=true], [data-theme=recipe] .chip:hover { background: var(--pink) !important; }
 [data-theme=recipe] .row:nth-child(odd) { rotate: -.3deg; } [data-theme=recipe] .row:nth-child(even) { rotate: .3deg; }
 [data-theme=recipe] .podium .block { --head: 18px; background: linear-gradient(var(--rule), var(--rule)) 0 var(--head) / 100% 2px no-repeat, repeating-linear-gradient(transparent 0 calc(var(--lh) - 1.5px), var(--ruled) calc(var(--lh) - 1.5px) var(--lh)) 0 calc(var(--head) + 2px) / 100% calc(100% - var(--head) - 2px) no-repeat, var(--paper) !important; color: var(--ink); border-radius: 4px 4px 0 0; box-shadow: var(--card); }
 [data-theme=recipe] .podium > .first .block { background: linear-gradient(var(--rule), var(--rule)) 0 var(--head) / 100% 2px no-repeat, repeating-linear-gradient(transparent 0 calc(var(--lh) - 1.5px), var(--ruled) calc(var(--lh) - 1.5px) var(--lh)) 0 calc(var(--head) + 2px) / 100% calc(100% - var(--head) - 2px) no-repeat, #fff4d0 !important; }
@@ -2975,7 +3001,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 
 /* players are gift tags; the podium is a stack of presents */
 [data-theme=christmas] .chip { box-shadow: inset 0 0 0 2px #d9a326, 0 6px 14px -8px rgba(30, 0, 0, .6); }
-[data-theme=christmas] .chip:hover { background: var(--pink) !important; }
+[data-theme=christmas] .chip[aria-expanded=true], [data-theme=christmas] .chip:hover { background: var(--pink) !important; }
 [data-theme=christmas] .row { border-left: 10px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--cane) border-box; box-shadow: 0 10px 22px -12px rgba(30, 0, 0, .7); }
 [data-theme=christmas] .podium .block { color: #fff; border-radius: 8px 8px 0 0; box-shadow: 0 12px 24px -12px rgba(30, 0, 0, .7);
   background: linear-gradient(90deg, transparent calc(50% - 8px), #f2cd5c calc(50% - 8px) calc(50% + 8px), transparent calc(50% + 8px)), linear-gradient(transparent calc(100% - 44px), #f2cd5c calc(100% - 44px) calc(100% - 30px), transparent calc(100% - 30px)), linear-gradient(#1f6b3a, #1f6b3a) !important; }
@@ -3096,7 +3122,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=fall] .ans-edit input[type=text] { color: var(--ink); background: #fffaf0; border-radius: 8px; }
 
 /* the podium is three stitched patches */
-[data-theme=fall] .chip:hover { background: var(--peach) !important; }
+[data-theme=fall] .chip[aria-expanded=true], [data-theme=fall] .chip:hover { background: var(--peach) !important; }
 [data-theme=fall] .podium .block { color: #fff; border-radius: 14px 14px 0 0; box-shadow: var(--card); outline: 2px dashed rgba(255, 244, 220, .7); outline-offset: -8px; background: var(--rust) !important; }
 [data-theme=fall] .podium > .first .block { background: var(--mustard) !important; }
 [data-theme=fall] .podium > :last-child .block { background: var(--olive) !important; }
@@ -3215,10 +3241,10 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 
 /* the podium is three pastel eggs' colours */
 [data-theme=easter] .chip { box-shadow: var(--card), inset 0 0 0 2px #f7c6d5; }
-[data-theme=easter] .chip:nth-child(4n+2) { box-shadow: var(--card), inset 0 0 0 2px #bcd9f6; }
-[data-theme=easter] .chip:nth-child(4n+3) { box-shadow: var(--card), inset 0 0 0 2px #c9e9b8; }
-[data-theme=easter] .chip:nth-child(4n+4) { box-shadow: var(--card), inset 0 0 0 2px #ffe08a; }
-[data-theme=easter] .chip:hover { background: var(--pink) !important; }
+[data-theme=easter] .chip-wrap:nth-child(4n+2) > .chip { box-shadow: var(--card), inset 0 0 0 2px #bcd9f6; }
+[data-theme=easter] .chip-wrap:nth-child(4n+3) > .chip { box-shadow: var(--card), inset 0 0 0 2px #c9e9b8; }
+[data-theme=easter] .chip-wrap:nth-child(4n+4) > .chip { box-shadow: var(--card), inset 0 0 0 2px #ffe08a; }
+[data-theme=easter] .chip[aria-expanded=true], [data-theme=easter] .chip:hover { background: var(--pink) !important; }
 [data-theme=easter] .podium .block { color: var(--ink); border-radius: 22px 22px 0 0; box-shadow: var(--card);
   background: linear-gradient(to top, transparent 16px, rgba(255, 255, 255, .65) 16px 24px, transparent 24px 34px, rgba(255, 255, 255, .65) 34px 42px, transparent 42px), linear-gradient(#9fc8f2, #9fc8f2) !important; }
 [data-theme=easter] .podium > .first .block { background: linear-gradient(to top, transparent 16px, rgba(255, 255, 255, .65) 16px 24px, transparent 24px 34px, rgba(255, 255, 255, .65) 34px 42px, transparent 42px), linear-gradient(#ffd76a, #ffd76a) !important; }
@@ -3344,7 +3370,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=valentine] :is(.chip, .row) { background: var(--paper); color: var(--ink); border: 0; border-radius: 999px; box-shadow: var(--card); }
 [data-theme=valentine] .row { border-radius: 20px; }
 [data-theme=valentine] .row:first-child { box-shadow: 0 0 0 3px var(--rose), var(--card); }
-[data-theme=valentine] .chip:hover { background: var(--pink) !important; }
+[data-theme=valentine] .chip[aria-expanded=true], [data-theme=valentine] .chip:hover { background: var(--pink) !important; }
 [data-theme=valentine] .podium .block { color: var(--berry); border-radius: 20px 20px 0 0; box-shadow: var(--card); background: #ffd3df !important; }
 [data-theme=valentine] .podium > .first .block { background: linear-gradient(var(--rose), var(--berry)) !important; }
 [data-theme=valentine] .podium > .first .block * { color: #fff !important; }
@@ -3474,10 +3500,10 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 
 /* players are backstage passes; the podium is a gold, a platinum and a bronze record */
 [data-theme=music] .chip { box-shadow: inset 4px 0 0 var(--hot), var(--sleeve-shadow); }
-[data-theme=music] .chip:nth-child(4n+2) { box-shadow: inset 4px 0 0 #2f7fd1, var(--sleeve-shadow); }
-[data-theme=music] .chip:nth-child(4n+3) { box-shadow: inset 4px 0 0 #e3a21c, var(--sleeve-shadow); }
-[data-theme=music] .chip:nth-child(4n+4) { box-shadow: inset 4px 0 0 #2f9a6a, var(--sleeve-shadow); }
-[data-theme=music] .chip:hover { background: var(--butter) !important; }
+[data-theme=music] .chip-wrap:nth-child(4n+2) > .chip { box-shadow: inset 4px 0 0 #2f7fd1, var(--sleeve-shadow); }
+[data-theme=music] .chip-wrap:nth-child(4n+3) > .chip { box-shadow: inset 4px 0 0 #e3a21c, var(--sleeve-shadow); }
+[data-theme=music] .chip-wrap:nth-child(4n+4) > .chip { box-shadow: inset 4px 0 0 #2f9a6a, var(--sleeve-shadow); }
+[data-theme=music] .chip[aria-expanded=true], [data-theme=music] .chip:hover { background: var(--butter) !important; }
 [data-theme=music] .podium .block { color: var(--ink); border-radius: 8px 8px 0 0; box-shadow: var(--sleeve-shadow);
   background: radial-gradient(circle at 50% 100%, rgba(0, 0, 0, .14) 0 42px, transparent 43px), repeating-radial-gradient(circle at 50% 100%, transparent 0 5px, rgba(0, 0, 0, .07) 5px 6px), linear-gradient(160deg, #f1f3f6, #b8c0cc) !important; }
 [data-theme=music] .podium > .first .block { background: radial-gradient(circle at 50% 100%, rgba(0, 0, 0, .14) 0 42px, transparent 43px), repeating-radial-gradient(circle at 50% 100%, transparent 0 5px, rgba(0, 0, 0, .07) 5px 6px), linear-gradient(160deg, #ffe08a, #e3a21c) !important; }
@@ -3614,7 +3640,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 
 /* players wear numbered bibs; the podium is gold, silver and bronze */
 [data-theme=sports] .chip { box-shadow: inset 0 4px 0 var(--whistle), var(--kit); }
-[data-theme=sports] .chip:hover { background: var(--butter) !important; }
+[data-theme=sports] .chip[aria-expanded=true], [data-theme=sports] .chip:hover { background: var(--butter) !important; }
 [data-theme=sports] .row { box-shadow: inset 6px 0 0 var(--navy), var(--kit); }
 [data-theme=sports] .podium .block { color: var(--ink); border-radius: 8px 8px 0 0; box-shadow: var(--kit);
   background: linear-gradient(transparent 10px, rgba(255, 255, 255, .55) 10px 14px, transparent 14px), linear-gradient(160deg, #f4f6f9, #aab4c2) !important; }
@@ -3763,7 +3789,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=diary] .ans-edit input[type=text] { color: var(--ink); background: #fff; border-radius: 3px; }
 
 /* the podium: three taped notes */
-[data-theme=diary] .chip:hover { background: var(--butter) !important; }
+[data-theme=diary] .chip[aria-expanded=true], [data-theme=diary] .chip:hover { background: var(--butter) !important; }
 [data-theme=diary] .podium .block { position: relative; overflow: visible; color: var(--ink); border-radius: 3px 3px 0 0; border: 2px solid var(--ink); border-bottom: 0; box-shadow: var(--note-shadow); background: #cdbbe8 !important; }
 [data-theme=diary] .podium > .first .block { background: #f4b6c0 !important; }
 [data-theme=diary] .podium > :last-child .block { background: #f6dc94 !important; }
@@ -3894,7 +3920,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=puzzle] .ans-edit input[type=text] { color: var(--ink); background: #fff; border-radius: 0; }
 
 /* the podium: three white pieces with tabs on top */
-[data-theme=puzzle] .chip:hover { background: var(--butter) !important; }
+[data-theme=puzzle] .chip[aria-expanded=true], [data-theme=puzzle] .chip:hover { background: var(--butter) !important; }
 [data-theme=puzzle] .podium .block { position: relative; overflow: visible; color: var(--ink); border-radius: 0; box-shadow: var(--piece); background: var(--paper) !important; }
 [data-theme=puzzle] .podium > .first .block { background: var(--ink) !important; box-shadow: none; }
 [data-theme=puzzle] .podium .block::before { content: ''; position: absolute; top: -19px; left: 50%; width: 40px; height: 40px; translate: -50% 0; background: var(--tab); clip-path: inset(0 0 19px 0); }
@@ -4041,7 +4067,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 [data-theme=halloween] .ans-edit input[type=text] { color: var(--ink); background: #fff; border-radius: 6px; }
 
 /* the podium: three tombstones, the winner's lit by a pumpkin glow */
-[data-theme=halloween] .chip:hover { background: var(--butter) !important; }
+[data-theme=halloween] .chip[aria-expanded=true], [data-theme=halloween] .chip:hover { background: var(--butter) !important; }
 [data-theme=halloween] .podium .block { color: var(--ink); border-radius: 50% 50% 0 0 / 46px 46px 0 0; padding-top: 18px;
   background: radial-gradient(circle at 30% 40%, rgba(0, 0, 0, .08) 0 3px, transparent 4px) 0 0 / 23px 19px, linear-gradient(160deg, #b9b3c4, #77708a) !important;
   box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .15), inset 0 8px 0 rgba(255, 255, 255, .18), var(--spooky-shadow); }

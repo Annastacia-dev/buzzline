@@ -14,6 +14,8 @@ import { AnswerPad, Solution } from '@/lib/answer-pad';
 import type { Submission } from '@/lib/kinds';
 import { TEAMS } from '@/lib/teams';
 import { SeasonalEffect } from '@/lib/effects';
+import { CalmToggle } from '@/lib/calm';
+import { ReadAloud } from '@/lib/read-aloud';
 
 /** Doodlebug theme: the illustration in the corner of each phone screen. */
 const MOOD_DOODLE: Record<string, DoodleName> = { lobby: 'mascot', ready: 'stopwatch', locked: 'sparkles', good: 'star', bad: 'cloud', rank: 'trophy', end: 'trophy' };
@@ -142,7 +144,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
   // Feedback sounds once per screen change.
   useEffect(() => {
     if (v.state === 'lobby') Sound.pop();
-    if (v.state === 'reveal') v.last?.correct ? Sound.good() : Sound.bad();
+    if (v.state === 'reveal' && v.last) v.last.correct ? Sound.good() : Sound.bad();
     if (v.state === 'end') sessionStorage.removeItem('bz.player');
     setErr('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -255,6 +257,10 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
         body = (
           <>
             <div className="bar"><div style={{ width: `${Math.max(0, left / total) * 100}%` }} /></div>
+            <div className="q-tools">
+              <ReadAloud q={q} />
+              {v.extra && <span className="pill extra-pill">⏱ Extra time</span>}
+            </div>
             <div className="qtext">{q.q}</div>
             {q.image && (q.reveal
               // The same tiles, clearing in the same order and at the same pace as on the big screen.
@@ -272,6 +278,19 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
     case 'reveal': {
       const l = v.last;
       mood = l?.correct ? 'good' : 'bad';
+      if (!l) {
+        // Joined after this question was asked: nothing to score yet.
+        mood = 'ready';
+        body = (
+          <div className="msg">
+            <Scallop color="var(--paper)" size={130} className="pop"><span className="result">👋</span></Scallop>
+            <h1>You&apos;re <em>in!</em></h1>
+            <p>The next question is coming. Eyes on the big screen.</p>
+            {v.team && <TeamPill t={v.team} />}
+          </div>
+        );
+        break;
+      }
       if (l?.poll) {
         mood = 'good';
         body = (
@@ -352,6 +371,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
       <header>
         <span className="logo" style={{ fontSize: 20 }}>Buzzline<span className="dot" /></span>
         <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <CalmToggle />
           <SoundToggle />
           <span className="pill">{v.qIndex >= 0 ? `Q ${Math.min(v.qIndex + 1, v.total)} / ${v.total}` : `PIN ${v.pin}`}</span>
         </span>

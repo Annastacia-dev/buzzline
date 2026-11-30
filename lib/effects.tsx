@@ -4,6 +4,7 @@
 // rising hearts). One canvas, no images, never in the way of a tap. With "reduce motion" on, only the lights
 // show, and they hold still.
 import { useEffect, useRef } from 'react';
+import { useCalm } from './calm';
 import type { EffectId, FallId } from './effect-ids';
 
 export { EFFECTS, FALLS, effectOf, fallOf, effectsOf, type EffectId, type FallId } from './effect-ids';
@@ -93,12 +94,13 @@ export function SeasonalEffect({ effect, fall, contained = false }: { effect?: E
   const ref = useRef<HTMLCanvasElement>(null);
   const deco = effect && effect !== 'none' ? effect : null;
   const drop = fall && fall !== 'none' ? fall : null;
+  const calm = useCalm();
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || (!deco && !drop)) return;
     const ctx = canvas.getContext('2d')!;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = calm;
     let w = 0, h = 0, raf = 0, last = performance.now(), nextBurst = 600;
     let ps: P[] = [];     // falling things
     let sparks: P[] = []; // fireworks
@@ -227,7 +229,7 @@ export function SeasonalEffect({ effect, fall, contained = false }: { effect?: E
     };
     document.addEventListener('visibilitychange', onVis);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', onVis); ctx.clearRect(0, 0, w, h); };
-  }, [deco, drop, contained]);
+  }, [deco, drop, contained, calm]);
 
   if (!deco && !drop) return null;
   return <canvas ref={ref} className={`fx ${contained ? 'fx-contained' : ''}`} aria-hidden data-effect={deco ?? 'none'} data-fall={drop ?? 'none'} />;
