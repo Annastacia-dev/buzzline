@@ -304,6 +304,15 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 .chip-menu button { border: 0; background: none; font: inherit; font-size: 16px; font-weight: 700; text-align: left; padding: 10px 12px; border-radius: 10px; cursor: pointer; color: inherit; white-space: nowrap; }
 .chip-menu button:hover, .chip-menu button:focus-visible { background: #f1eee6; }
 .chip-menu .danger { color: #b3261e; }
+.chip-menu.below { bottom: auto; top: calc(100% + 8px); }
+.chip-menu.start { left: 0; translate: none; } .chip-menu.end { left: auto; right: 0; translate: none; }
+/* More than 60 players: compact chips in a box that scrolls and fills the rest of the screen, so the PIN and Start
+   button stay in view. Very short screens get a taller page instead of a sliver of chips. */
+.stage:has(.chips.crowd) { height: max(100vh, 820px); }
+.chips.crowd { flex: 1 1 0; min-height: 0; gap: 6px 8px; overflow-y: auto; padding: 6px 6px 12px; scrollbar-width: thin; }
+.chips.crowd .chip-wrap > .chip { font-size: 15px; padding: 3px 12px 3px 4px; gap: 6px; border-radius: 10px; rotate: none; }
+.stage:has(.chips.crowd) .team-lobby { flex: 1 1 0; min-height: 0; overflow-y: auto; grid-auto-rows: minmax(260px, 1fr); }
+.team-col:has(.chips.crowd) { display: flex; flex-direction: column; min-height: 0; }
 /* Lock and random-name toggles. */
 .lock-toggle { display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; color: var(--ink); font: inherit; font-weight: 700; }
 .lock-toggle.on { background: var(--ink); color: var(--paper); }

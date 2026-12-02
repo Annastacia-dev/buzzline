@@ -173,6 +173,7 @@ function NextButton({ label, act, busy, auto, secs }: { label: string; act: Scre
 
 function Lobby({ h, act, busy }: ScreenProps) {
   const [urls, setUrls] = useState<string[] | null>(null);
+  const crowd = h.players.length > 60; // a big class or hall: smaller chips in a scrolling box
   const [qr, setQr] = useState('');
   useEffect(() => { Music.play('lobby'); }, []);
   // Pop for every new player.
@@ -241,17 +242,17 @@ function Lobby({ h, act, busy }: ScreenProps) {
             return (
               <div key={ti} className="team-col" style={{ background: t.color }}>
                 <h3><span aria-hidden>{t.emoji}</span> Team {t.name} <small>{ps.length}</small></h3>
-                <div className="chips">
-                  {ps.map(p => <PlayerChip key={p.id} p={p} size={30} act={act} />)}
+                <div className={`chips ${crowd ? 'crowd' : ''}`}>
+                  {ps.map(p => <PlayerChip key={p.id} p={p} size={crowd ? 20 : 30} act={act} />)}
                 </div>
               </div>
             );
           })}
         </div>
       ) : (
-        <div className="chips" style={{ flex: 1, position: 'relative' }}>
+        <div className={`chips ${crowd ? 'crowd' : ''}`} style={{ flex: 1, position: 'relative' }}>
           {h.players.length === 0 && <p className="muted">Waiting for players…</p>}
-          {h.players.map(p => <PlayerChip key={p.id} p={p} size={36} act={act} />)}
+          {h.players.map(p => <PlayerChip key={p.id} p={p} size={crowd ? 22 : 36} act={act} />)}
         </div>
       )}
     </>
@@ -261,7 +262,19 @@ function Lobby({ h, act, busy }: ScreenProps) {
 /** A player in the lobby. Click for a menu: give them extra time, or remove them. */
 function PlayerChip({ p, size, act }: { p: HostView['players'][number]; size: number; act: ScreenProps['act'] }) {
   const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState('');
   const box = useRef<HTMLDivElement>(null);
+  // In a scrolling crowd of chips, a menu on the top row would be cut off above: open it downward there, and line it
+  // up with the box's edge at either end of a row.
+  const toggle = () => {
+    const el = box.current, list = el?.closest('.chips');
+    if (el && list) {
+      const a = el.getBoundingClientRect(), b = list.getBoundingClientRect();
+      setPlace([a.top - b.top < 120 && list.scrollHeight > list.clientHeight ? 'below' : '',
+        a.left + a.width / 2 - b.left < 120 ? 'start' : b.right - (a.left + a.width / 2) < 120 ? 'end' : ''].join(' '));
+    }
+    setOpen(!open);
+  };
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
@@ -272,13 +285,13 @@ function PlayerChip({ p, size, act }: { p: HostView['players'][number]; size: nu
   }, [open]);
   return (
     <div className="chip-wrap" ref={box}>
-      <button className="chip pop" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}
+      <button className="chip pop" aria-haspopup="menu" aria-expanded={open} onClick={toggle}
         title={`${p.name}${p.extra ? ' · extra time' : ''}`}>
         <Avatar i={p.avatar} size={size} />{p.name}
         {p.extra && <span className="chip-extra" aria-label="has extra time">⏱</span>}
       </button>
       {open && (
-        <div className="chip-menu" role="menu">
+        <div className={`chip-menu ${place}`} role="menu">
           <button role="menuitemcheckbox" aria-checked={!!p.extra} onClick={() => { act('extra', { playerId: p.id }); setOpen(false); }}>
             ⏱ {p.extra ? 'Remove extra time' : 'Give extra time (1.5×)'}
           </button>

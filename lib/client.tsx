@@ -35,13 +35,16 @@ export function useGameStream<T extends { state: string }>(params: Record<string
     const p = new URLSearchParams(key);
     const isHost = p.get('role') === 'host';
     let alive = true, inflight = false, again = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined, soon: ReturnType<typeof setTimeout> | undefined;
+    let poll: ReturnType<typeof setTimeout> | undefined, live = false, stamp = '';
+    // Phones spread their fetches over a moment, so 500 of them don't hit the server in the same millisecond.
+    const spread = (ms: number) => { if (isHost) return load(); clearTimeout(soon); soon = setTimeout(load, Math.random() * ms); };
 
     const schedule = (v: { state: string; remaining?: number }) => {
       clearTimeout(timer);
       if (v.state === 'closed' || v.state === 'kicked') return;
       // Just after the buzzer the server ends the question on read, so ask again then.
-      let wait = v.state === 'question' ? (v.remaining ?? 0) + 600 : 15000;
+      let wait = v.state === 'question' ? (v.remaining ?? 0) + 600 + (isHost ? 0 : Math.random() * 500) : 15000;
       // The big screen also checks every 2.5s in the lobby and during questions, so a dropped
       // realtime message can never leave "0 of 3 answered" or a missing player on screen.
       if (isHost && (v.state === 'question' || v.state === 'lobby')) wait = Math.min(wait, 2500);
@@ -64,26 +67,50 @@ export function useGameStream<T extends { state: string }>(params: Record<string
       }
     }
 
+    // Without a live connection (refused when a big game passes the Realtime plan's connection limit, or a network
+    // that blocks websockets), a phone checks a tiny cached status every ~1.5s and fetches its view only on a change.
+    let checking = false;
+    async function check() {
+      clearTimeout(poll);
+      if (!alive || live || checking) return;
+      checking = true;
+      try {
+        const res = await fetch('/api/stamp?pin=' + p.get('pin'));
+        const s = await res.json();
+        const next = JSON.stringify(s);
+        if (alive && res.ok && stamp && next !== stamp) spread(300);
+        if (res.ok) stamp = next;
+      } catch { /* try again next time */ }
+      checking = false;
+      if (alive && !live) poll = setTimeout(check, 1200 + Math.random() * 600);
+    }
+
     const sb = browserDb();
-    const channel = sb.channel(`buzzline:game:${p.get("pin")}`)
+    const pin = p.get('pin');
+    const channels = [sb.channel(`buzzline:game:${pin}`), ...(isHost ? [sb.channel(`buzzline:game:${pin}:host`)] : [])].map(c => c
       .on('broadcast', { event: 'update' }, ({ payload }) => {
         const ping = payload as { to?: string; players?: number };
         if (!isHost && typeof ping.players === 'number')
           setView(v => (v && v.state === 'lobby' ? { ...v, playerCount: ping.players } : v));
-        if (isHost || ping.to === 'all') load();
+        if (isHost) { if (ping.to !== 'count') load(); }
+        else if (ping.to === 'all') spread(300);
       })
-      .subscribe(status => { if (status === 'SUBSCRIBED') load(); }); // catch anything missed while connecting
+      .subscribe(status => {
+        if (status === 'SUBSCRIBED') { live = true; clearTimeout(poll); load(); } // catch anything missed while connecting
+        else { live = false; if (!isHost && !checking) check(); }
+      }));
 
     load();
     window.addEventListener(REFRESH, load);
     const onVisible = () => { if (document.visibilityState === 'visible') load(); };
     document.addEventListener('visibilitychange', onVisible);
+    if (!isHost) poll = setTimeout(check, 4000); // still not connected after a few seconds: start checking
     return () => {
       alive = false;
-      clearTimeout(timer);
+      clearTimeout(timer); clearTimeout(soon); clearTimeout(poll);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener(REFRESH, load);
-      sb.removeChannel(channel);
+      channels.forEach(c => sb.removeChannel(c));
     };
   }, [key]);
 

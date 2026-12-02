@@ -22,7 +22,7 @@ export const FEATURES = [
   'Live hosting: questions on a shared screen, answers from any phone browser',
   'Join with a 6-digit game PIN or QR code and a nickname: no app, no account',
   'Speed scoring (500 to 1,000 points per right answer), streak bonuses up to +500 and 2× double-points questions',
-  'Up to 200 players per game',
+  'Up to 500 players per game',
   'Live answer chart, leaderboard after each question and a podium at the end',
   'AI quiz generator: type a topic and get up to 20 questions',
   'Import Kahoot-format spreadsheets (.xlsx) and download a ready-made template',
@@ -49,7 +49,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'How many people can play at once?',
-    a: 'Up to 200 players can join a single game.',
+    a: 'Up to 500 players can join a single game, enough for a whole school assembly or conference hall.',
   },
   {
     q: 'How does scoring work?',

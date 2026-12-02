@@ -10,7 +10,7 @@ import { themeOf } from './themes';
 import { effectsOf } from './effect-ids';
 import { validImage } from './images';
 import { answersShown, checkedKinds, choiceFor, kindError, kindOf, shuffleSeed, type Submission } from './kinds';
-import { smallestTeam, teamBoard, validTeams } from './teams';
+import { smallestTeam, teamBoard, teamBoardFrom, validTeams } from './teams';
 import { nameProblem, randomName } from './names';
 
 interface GameRow {
@@ -27,7 +27,9 @@ interface PlayerRow {
 
 const GRACE_MS = 300;   // network slack after the buzzer
 const EXTRA = 1.5;      // time multiplier for players given extra time (also in buzz_answer / buzz_end_question)
-const MAX_PLAYERS = 200;
+export const MAX_PLAYERS = 500;
+// Screens only need these columns; `history` (every past answer) is left out, as it grows with each question.
+const VIEW_COLUMNS = 'id, pin, token, name, avatar, score, streak, rank, prev_rank, answer, last, joined_at, team, extra';
 
 export class GameError extends Error { constructor(msg: string, public status = 409) { super(msg); } }
 
@@ -59,10 +61,11 @@ async function mustGame(pin: unknown) {
   return g;
 }
 
-async function loadPlayers(pin: string): Promise<PlayerRow[]> {
-  const { data, error } = await db().from('buzz_players').select('*').eq('pin', pin).order('joined_at');
+/** A game's players, oldest first. `full` includes each player's answer history (for results and analytics). */
+async function loadPlayers(pin: string, full = false): Promise<PlayerRow[]> {
+  const { data, error } = await db().from('buzz_players').select(full ? '*' : VIEW_COLUMNS).eq('pin', pin).order('joined_at');
   fail(error);
-  return (data ?? []) as PlayerRow[];
+  return (data ?? []) as unknown as PlayerRow[];
 }
 
 const currentQ = (g: GameRow): Question => g.quiz.questions[g.q_index];
@@ -120,6 +123,15 @@ export async function gameTitle(pinIn: unknown) {
   if (!g) throw new GameError('No game with that PIN', 404);
   return { title: g.title || 'Untitled quiz', theme: themeOf(g.theme), ...effectsOf(g),
     started: g.state !== 'lobby', ended: g.state === 'end', locked: g.locked, randomNames: g.random_names };
+}
+
+/** What changes when a game moves on: its state, question and last update. For phones polling without Realtime. */
+export async function gameStamp(pinIn: unknown) {
+  const pin = String(pinIn ?? '').trim();
+  if (!/^\d{6}$/.test(pin)) return { s: 'closed' };
+  const { data, error } = await db().from('buzz_games').select('state, q_index, updated_at').eq('pin', pin).maybeSingle();
+  fail(error);
+  return data ? { s: data.state as string, q: data.q_index as number, u: data.updated_at as string } : { s: 'closed' };
 }
 
 /** A player's own final result, for a share link. Only that player (by token), and only once the game is over. */
@@ -367,41 +379,57 @@ function hostView(g: GameRow, ps: PlayerRow[]): HostView {
   return v;
 }
 
-function playerView(g: GameRow, ps: PlayerRow[], p: PlayerRow): PlayerView {
+/** What buzz_player_view() returns: one phone's screen, without the rest of the quiz or the other players. */
+interface LeanView {
+  closed?: true; kicked?: true;
+  game: { pin: string; state: State; q_index: number; q_start: string | null; teams: number; title: string | null; theme: string | null;
+    effect: string | null; fall: string | null; total: number; question: Question | null; next_image: string | null };
+  me: Omit<PlayerRow, 'pin' | 'token' | 'prev_rank' | 'history'>;
+  count: number; behind: { name: string; score: number } | null;
+  teams: { team: number; total: number; n: number }[] | null; extra_waiting: boolean;
+}
+
+async function loadLean(pin: string, id: string, tok: string): Promise<LeanView> {
+  const { data, error } = await db().rpc('buzz_player_view', { p_pin: pin, p_id: id, p_token: tok });
+  fail(error);
+  return data as LeanView;
+}
+
+function playerView(l: LeanView): PlayerView {
+  const g = l.game, p = l.me, q = g.question;
+  const open = g.q_start ? Date.parse(g.q_start) : 0;
+  const answered = !!p.answer && p.answer.q === g.q_index;
   const v: PlayerView = {
-    role: 'player', state: g.state, pin: g.pin, title: g.quiz.title, theme: themeOf(g.quiz.theme), ...effectsOf(g.quiz), name: p.name, avatar: p.avatar,
-    score: p.score, rank: p.rank, playerCount: ps.length,
-    qIndex: g.q_index, total: g.quiz.questions.length, nextImage: nextImage(g),
+    role: 'player', state: g.state, pin: g.pin, title: g.title ?? '', theme: themeOf(g.theme), ...effectsOf(g), name: p.name, avatar: p.avatar,
+    score: p.score, rank: p.rank, playerCount: Number(l.count),
+    qIndex: g.q_index, total: g.total, nextImage: g.next_image ?? undefined,
   };
-  if (g.teams && p.team != null) {
-    const board = teamBoard(g.teams, ps);
+  if (g.teams && p.team != null && l.teams) {
+    const board = teamBoardFrom(g.teams, l.teams);
     const i = board.findIndex(t => t.team === p.team);
     if (i >= 0) v.team = { ...board[i], rank: i + 1, of: board.length };
   }
-  if (g.state === 'question') {
-    const q = currentQ(g);
+  if (g.state === 'question' && q) {
     const kind = kindOf(q);
     v.question = {
       q: q.q, answers: answersShown(q, shuffleSeed(g.pin, g.q_index)), double: q.double, ...(kind !== 'choice' ? { kind } : {}),
       ...(q.image ? { image: q.image, ...(q.reveal ? { reveal: true } : {}) } : {}),
     };
-    v.remaining = Math.max(0, deadlineFor(g, p) - Date.now());
-    v.startsIn = Math.max(0, openAt(g) - Date.now());
+    v.remaining = Math.max(0, open + q.time * 1000 * (p.extra ? EXTRA : 1) - Date.now());
+    v.startsIn = Math.max(0, open - Date.now());
     if (p.extra) v.extra = true;
     // Typed answers and orders are already marked right or wrong: keep that for the reveal.
-    v.myAnswer = answeredNow(g, p) ? (checkedKinds.includes(kind) ? -1 : p.answer!.choice) : null;
+    v.myAnswer = answered ? (checkedKinds.includes(kind) ? -1 : p.answer!.choice) : null;
   }
   if (g.state === 'reveal' || g.state === 'leaderboard' || g.state === 'end') {
     v.last = p.last; v.streak = p.streak;
-    if (g.state === 'reveal') {
-      const q = currentQ(g);
+    if (g.state === 'reveal' && q) {
       const kind = kindOf(q);
-      v.correct = kind === 'poll' ? -1 : q.correct; v.answers = q.answers; v.myAnswer = answeredNow(g, p) ? p.answer!.choice : null;
+      v.correct = kind === 'poll' ? -1 : q.correct; v.answers = q.answers; v.myAnswer = answered ? p.answer!.choice : null;
       if (kind !== 'choice') v.kind = kind;
       if (checkedKinds.includes(kind)) v.solution = q.answers;
     }
-    const r = ranked(ps); const i = r.findIndex(x => x.id === p.id);
-    if (i > 0) v.behind = { name: r[i - 1].name, by: r[i - 1].score - p.score };
+    if (l.behind) v.behind = { name: l.behind.name, by: l.behind.score - p.score };
   }
   return v;
 }
@@ -409,18 +437,29 @@ function playerView(g: GameRow, ps: PlayerRow[], p: PlayerRow): PlayerView {
 /** The current view for one screen. Also ends an expired question, so timers need no background job. */
 export async function getView(params: URLSearchParams): Promise<HostView | PlayerView | { state: 'closed' | 'kicked' }> {
   const pin = String(params.get('pin') ?? '').trim();
+  if (params.get('role') !== 'host') {
+    // Phones take the lean path: up to 500 of them refresh at once when a round changes.
+    const id = String(params.get('id') ?? ''), tok = String(params.get('token') ?? '');
+    let l = await loadLean(pin, id, tok);
+    if (l.closed) return { state: 'closed' };
+    if (l.kicked) return { state: 'kicked' };
+    const g = l.game;
+    if (g.state === 'question' && g.question && g.q_start &&
+        Date.now() > Date.parse(g.q_start) + g.question.time * 1000 * (l.extra_waiting ? EXTRA : 1) + GRACE_MS) {
+      await endQuestion(pin, g.q_index);
+      l = await loadLean(pin, id, tok);
+      if (l.closed) return { state: 'closed' };
+      if (l.kicked) return { state: 'kicked' };
+    }
+    return playerView(l);
+  }
+
   // Game and players in parallel: one database round trip instead of two.
   let [g, ps] = await Promise.all([loadGame(pin), loadPlayers(pin)]);
-  if (!g) return { state: 'closed' };
-  const isHost = params.get('role') === 'host';
-  if (isHost && params.get('token') !== g.host_token) return { state: 'closed' };
-
+  if (!g || params.get('token') !== g.host_token) return { state: 'closed' };
   if (await expireIfDue(g, ps)) [g, ps] = await Promise.all([loadGame(pin), loadPlayers(pin)]);
   if (!g) return { state: 'closed' };
-  if (isHost) return hostView(g, ps);
-
-  const p = ps.find(x => x.id === params.get('id') && x.token === params.get('token'));
-  return p ? playerView(g, ps, p) : { state: 'kicked' };
+  return hostView(g, ps);
 }
 
 // ---------- analytics ----------
@@ -431,7 +470,7 @@ const mean = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b
 export async function getAnalytics(pin: unknown, tok: unknown): Promise<GameAnalytics> {
   const g = await mustGame(pin);
   if (g.host_token !== tok) throw new GameError('Not the host', 403);
-  const ps = await loadPlayers(g.pin);
+  const ps = await loadPlayers(g.pin, true);
   // Questions that have been scored: all up to the current one, unless it's still open.
   const scored = g.state === 'lobby' ? 0 : g.state === 'question' ? g.q_index : g.q_index + 1;
 
