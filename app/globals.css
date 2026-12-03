@@ -977,7 +977,7 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .qstage[data-theme=inkblot] .flash-deck::before { background: var(--disc); }
 .qstage[data-theme=inkblot] .flash-deck::after { background: var(--paper); }
 /* themed stages paint their own paper (the page behind is Classic cream) */
-.stage[data-theme]:not([data-theme=classic], [data-theme=glass], [data-theme=toybox], [data-theme=retro], [data-theme=receipt], [data-theme=polaroid], [data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper]) { background: var(--bg); }
+.stage[data-theme]:not([data-theme=classic], [data-theme=glass], [data-theme=toybox], [data-theme=retro], [data-theme=receipt], [data-theme=polaroid], [data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper], [data-theme=stick]) { background: var(--bg); }
 /* the tilted deck behind the flashcard pokes out sideways: never scroll for it */
 .qstage { overflow-x: hidden; }
 
@@ -4299,12 +4299,201 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .qstage[data-theme=newspaper] { padding: 28px 24px 24px; border-radius: 4px; overflow-x: hidden; }
 [data-theme=newspaper] .flash-deck::before, [data-theme=newspaper] .flash-deck::after { border: 0; border-radius: 2px; background: #ece6d6; box-shadow: var(--news-shadow); }
 
-/* Messages to Recipe card, the seasonal themes, Music, Sports, Diary, Puzzle, Halloween and Newspaper: the phone lobby shrinks so the avatar picker fits */
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .msg { gap: 8px; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .msg > .avatar { zoom: .6; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .msg p { font-size: 15px; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .avatar-pick { justify-items: center; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .avatar-pick > div { zoom: .8; width: 340px; }
+/* ---------- Stick Season: a New England autumn evening once the leaves are down, in pine, moss, rust and ochre ----------
+   Its own palette, not the pastels: deep pine (--pine) with a faint 35mm grain and a faded line of hills and bare
+   trees, parchment (--paper) and light paper (--cream) in near-black ink (--ink), rust (--rust) and ochre (--ochre)
+   as warm accents, moss (--moss) for what's right. Text lying straight on the green takes --cream. The question is a
+   printed notice in Fraunces; answers are parchment cards marked A–D in coloured squares (the letters replace the
+   shapes everywhere, so bars and tiles agree); the reveal turns the right answer moss and the rest muted rust; the
+   timer is a thin ochre line; players are paper tags; the winner's block is a postcard. Decoration stays off
+   anything you have to read. */
+[data-theme=stick] {
+  --bg: #293b32; --paper: #e9dfc9; --cream: #f4eddf; --ink: #292923; --muted: #6b6455; --line: #d3c6a8;
+  --pine: #293b32; --moss: #536b52; --rust: #a45f42; --ochre: #c49a65; --on-dark: #f4eddf; --muted-dark: #c8c2ad;
+  --butter: #efe0bd; --butter-ink: #5c4214;
+  --sage:   #dbe3d2; --sage-ink:   #2f4630;
+  --olive:  #e2dccb;
+  --lilac:  #e4dfd2; --lilac-ink:  #3a3a30;
+  --peri:   #dde0d6; --peri-ink:   #33402f;
+  --pink:   #ecd5c8; --pink-ink:   #7a3a22;
+  --peach:  #efdcbf; --peach-ink:  #6a4012;
+  --mint:   #d8e2d3; --mint-ink:   #2f4630;
+  --coral:  #ead0c3; --coral-ink:  #7a3a22;
+  --good: #536b52; --bad: #a45f42;
+  --font-display: var(--font-fall-display), Georgia, serif;
+  --radius: 8px;
+  --stick-shadow: 0 1px 0 rgba(0, 0, 0, .1), 0 18px 30px -18px rgba(0, 0, 0, .6);
+  font-family: var(--font-main); color: var(--ink);
+}
+:is(.stage, .phone, .qstage)[data-theme=stick], .phone[data-theme=stick][data-mood], [data-theme=stick] .countdown-overlay {
+  color: var(--on-dark);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='160'%3E%3Cpath d='M0 -10L2 -5L6 -7L5 -2L10 -1L6 2L8 6L3 5L1 10L0 6L-1 10L-3 5L-8 6L-6 2L-10 -1L-5 -2L-6 -7L-2 -5Z' transform='translate%2840 36%29 rotate%28-20%29 scale%281.9%29' fill='%23A45F42' fill-opacity='0.75'/%3E%3Cpath d='M0 -9C6 -5 6 5 0 9C-6 5 -6 -5 0 -9ZM0 -9V11' transform='translate%2892 22%29 rotate%2840%29 scale%281.4%29' fill='%23C49A65' fill-opacity='0.7'/%3E%3Cpath d='M0 -10L2 -5L6 -7L5 -2L10 -1L6 2L8 6L3 5L1 10L0 6L-1 10L-3 5L-8 6L-6 2L-10 -1L-5 -2L-6 -7L-2 -5Z' transform='translate%2870 92%29 rotate%2825%29 scale%281.3%29' fill='%23C49A65' fill-opacity='0.55'/%3E%3Cpath d='M0 -9C6 -5 6 5 0 9C-6 5 -6 -5 0 -9ZM0 -9V11' transform='translate%2822 104%29 rotate%28-50%29 scale%281.2%29' fill='%23A45F42' fill-opacity='0.5'/%3E%3Cpath d='M0 -10L2 -5L6 -7L5 -2L10 -1L6 2L8 6L3 5L1 10L0 6L-1 10L-3 5L-8 6L-6 2L-10 -1L-5 -2L-6 -7L-2 -5Z' transform='translate%28150 40%29 rotate%2860%29 scale%281%29' fill='%23A45F42' fill-opacity='0.4'/%3E%3C/svg%3E") 0 64px / 220px 160px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='160'%3E%3Cpath d='M0 -10L2 -5L6 -7L5 -2L10 -1L6 2L8 6L3 5L1 10L0 6L-1 10L-3 5L-8 6L-6 2L-10 -1L-5 -2L-6 -7L-2 -5Z' transform='translate%28170 110%29 rotate%2815%29 scale%281.8%29' fill='%23C49A65' fill-opacity='0.65'/%3E%3Cpath d='M0 -9C6 -5 6 5 0 9C-6 5 -6 -5 0 -9ZM0 -9V11' transform='translate%28120 130%29 rotate%28-30%29 scale%281.3%29' fill='%23A45F42' fill-opacity='0.6'/%3E%3Cpath d='M0 -10L2 -5L6 -7L5 -2L10 -1L6 2L8 6L3 5L1 10L0 6L-1 10L-3 5L-8 6L-6 2L-10 -1L-5 -2L-6 -7L-2 -5Z' transform='translate%28196 52%29 rotate%28-35%29 scale%281.2%29' fill='%23A45F42' fill-opacity='0.5'/%3E%3Cpath d='M0 -9C6 -5 6 5 0 9C-6 5 -6 -5 0 -9ZM0 -9V11' transform='translate%2880 104%29 rotate%2870%29 scale%281%29' fill='%23C49A65' fill-opacity='0.4'/%3E%3C/svg%3E") 100% calc(100% - 120px) / 220px 160px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='170'%3E%3Cpath d='M0 170V110C80 92 150 96 230 104S380 84 470 94 600 108 640 100V170Z' fill='%23536B52' fill-opacity='.28'/%3E%3Cpath d='M190 103V81M190.0 93.1L184.3 88.9M184.3 88.9L179.5 88.8M184.3 88.9L182.9 84.4M190.0 93.1L194.9 88.0M194.9 88.0L196.2 83.4M194.9 88.0L199.6 87.3M190.0 88.7L185.1 83.6M185.1 83.6L180.5 82.4M185.1 83.6L183.8 79.0M190.0 88.7L195.9 84.9M195.9 84.9L198.2 80.7M195.9 84.9L200.7 84.6M190.0 84.3L184.4 80.0M184.4 80.0L179.6 80.0M184.4 80.0L182.4 75.7M190.0 84.3L194.6 79.0M194.6 79.0L195.2 74.2M194.6 79.0L199.1 77.3M190.0 81.0L190.0 75.5M255 103V85M255.0 94.9L250.2 91.7M255.0 94.9L259.0 90.7M255.0 91.3L250.3 87.9M255.0 91.3L259.3 87.5M255.0 87.7L251.0 83.5M255.0 87.7L258.8 83.3M255.0 85.0L255.0 80.5M420 92V68M420.0 81.2L415.0 75.4M415.0 75.4L410.2 73.4M415.0 75.4L414.4 70.2M420.0 81.2L425.4 75.7M425.4 75.7L426.1 70.6M425.4 75.7L430.5 74.7M420.0 76.4L415.0 70.5M415.0 70.5L410.0 69.1M415.0 70.5L414.7 65.3M420.0 76.4L425.7 71.3M425.7 71.3L426.8 66.2M425.7 71.3L430.8 70.1M420.0 71.6L413.6 67.3M413.6 67.3L408.4 66.8M413.6 67.3L411.8 62.4M420.0 71.6L425.5 66.2M425.5 66.2L427.0 61.2M425.5 66.2L430.5 64.7M420.0 68.0L420.0 62.0M420.0 62.0L418.0 58.4M420.0 62.0L422.2 58.5M455 93V77M455.0 85.8L450.8 82.9M455.0 85.8L458.4 82.0M455.0 82.6L450.9 79.5M455.0 82.6L458.8 79.1M455.0 79.4L450.9 76.3M455.0 79.4L458.4 75.6M455.0 77.0L455.0 73.0' stroke='%23536B52' stroke-opacity='.4' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M0 170V136C70 128 140 120 220 128S360 142 440 132 570 120 640 130V170Z' fill='%23536B52' fill-opacity='.42'/%3E%3Cpath d='M60 131V85M60.0 110.3L49.5 100.0M49.5 100.0L39.9 97.1M39.9 97.1L33.4 99.0M39.9 97.1L35.2 92.2M49.5 100.0L46.1 90.6M46.1 90.6L40.9 86.2M46.1 90.6L47.5 83.9M60.0 110.3L70.2 99.7M70.2 99.7L72.1 89.9M72.1 89.9L69.2 83.7M72.1 89.9L77.2 85.3M70.2 99.7L79.8 96.8M79.8 96.8L84.7 92.0M79.8 96.8L86.3 98.9M60.0 101.1L48.5 91.9M48.5 91.9L38.7 90.3M38.7 90.3L32.4 93.0M38.7 90.3L33.2 86.2M48.5 91.9L44.8 82.6M44.8 82.6L39.3 78.6M44.8 82.6L46.4 75.9M60.0 101.1L71.3 91.6M71.3 91.6L74.4 82.1M74.4 82.1L72.3 75.6M74.4 82.1L80.0 78.2M71.3 91.6L81.2 90.7M81.2 90.7L86.9 86.9M81.2 90.7L87.3 93.8M60.0 91.9L47.9 83.5M47.9 83.5L38.0 82.5M38.0 82.5L32.0 85.8M38.0 82.5L32.5 78.5M47.9 83.5L43.9 74.3M43.9 74.3L38.1 70.7M43.9 74.3L45.0 67.6M60.0 91.9L70.4 81.5M70.4 81.5L73.0 71.8M73.0 71.8L70.8 65.4M73.0 71.8L77.6 66.8M70.4 81.5L80.3 79.7M80.3 79.7L85.6 75.5M80.3 79.7L86.4 82.6M60.0 85.0L60.0 73.5M60.0 73.5L55.8 66.9M55.8 66.9L50.9 64.9M55.8 66.9L55.6 61.6M60.0 73.5L64.6 67.2M64.6 67.2L64.5 61.8M64.6 67.2L69.4 64.9M118 126V92M118.0 110.7L109.6 103.7M109.6 103.7L102.4 102.3M102.4 102.3L97.5 103.6M102.4 102.3L98.7 98.9M109.6 103.7L107.3 96.7M107.3 96.7L103.4 93.6M107.3 96.7L108.8 91.9M118.0 110.7L126.8 104.3M126.8 104.3L129.7 97.5M129.7 97.5L129.1 92.5M129.7 97.5L133.6 94.3M126.8 104.3L134.1 103.2M134.1 103.2L138.1 100.1M134.1 103.2L138.9 104.8M118.0 103.9L110.9 95.6M110.9 95.6L103.7 93.9M103.7 93.9L99.0 95.5M103.7 93.9L100.1 90.4M110.9 95.6L110.3 88.3M110.3 88.3L106.9 84.5M110.3 88.3L112.1 83.6M118.0 103.9L125.6 96.2M125.6 96.2L126.9 88.9M126.9 88.9L125.3 84.1M126.9 88.9L130.2 85.1M125.6 96.2L132.6 93.7M132.6 93.7L135.8 89.8M132.6 93.7L137.5 95.0M118.0 97.1L110.6 89.1M110.6 89.1L103.4 87.6M103.4 87.6L98.6 89.2M103.4 87.6L99.5 84.3M110.6 89.1L109.6 81.8M109.6 81.8L106.2 78.1M109.6 81.8L111.4 77.1M118.0 97.1L125.1 88.8M125.1 88.8L126.9 81.7M126.9 81.7L125.7 76.8M126.9 81.7L130.9 78.5M125.1 88.8L132.3 87.3M132.3 87.3L135.6 83.5M132.3 87.3L137.1 88.7M118.0 92.0L118.0 83.5M118.0 83.5L114.9 78.6M118.0 83.5L121.0 78.6M300 138V86M300.0 114.6L289.0 102.1M289.0 102.1L278.0 99.2M278.0 99.2L270.9 102.0M278.0 99.2L272.7 93.6M289.0 102.1L286.6 91.1M286.6 91.1L281.0 85.8M286.6 91.1L289.0 83.8M300.0 114.6L311.4 102.4M311.4 102.4L314.4 91.5M314.4 91.5L312.9 84.0M314.4 91.5L319.7 85.9M311.4 102.4L322.3 99.8M322.3 99.8L327.9 94.5M322.3 99.8L329.9 101.4M300.0 104.2L287.4 93.3M287.4 93.3L276.1 92.5M276.1 92.5L269.2 95.9M276.1 92.5L269.6 88.3M287.4 93.3L283.4 82.7M283.4 82.7L277.3 78.1M283.4 82.7L284.3 75.1M300.0 104.2L312.4 93.1M312.4 93.1L315.4 82.2M315.4 82.2L312.7 75.0M315.4 82.2L321.0 76.9M312.4 93.1L323.2 89.9M323.2 89.9L328.5 84.3M323.2 89.9L330.5 92.4M300.0 93.8L286.8 83.7M286.8 83.7L275.5 82.6M275.5 82.6L268.5 85.8M275.5 82.6L269.6 77.7M286.8 83.7L282.2 73.3M282.2 73.3L276.1 68.7M282.2 73.3L283.3 65.7M300.0 93.8L312.3 82.6M312.3 82.6L315.2 71.7M315.2 71.7L313.0 64.3M315.2 71.7L320.8 66.3M312.3 82.6L323.6 81.5M323.6 81.5L329.5 76.6M323.6 81.5L330.7 84.5M300.0 86.0L300.0 73.0M300.0 73.0L294.9 65.8M294.9 65.8L289.5 63.0M294.9 65.8L294.0 59.9M300.0 73.0L304.9 65.6M304.9 65.6L304.7 59.6M304.9 65.6L310.4 63.3M352 140V110M352.0 126.5L344.1 121.0M344.1 121.0L337.6 121.3M337.6 121.3L333.8 123.5M337.6 121.3L333.7 119.1M344.1 121.0L341.1 115.2M341.1 115.2L337.3 112.9M341.1 115.2L341.1 110.8M352.0 126.5L358.2 119.2M358.2 119.2L359.2 112.7M359.2 112.7L357.5 108.6M359.2 112.7L362.1 109.4M358.2 119.2L364.6 117.8M364.6 117.8L367.6 114.5M364.6 117.8L368.9 119.0M352.0 120.5L345.2 113.7M345.2 113.7L339.0 111.7M339.0 111.7L334.7 112.6M339.0 111.7L336.0 108.4M345.2 113.7L343.8 107.3M343.8 107.3L340.6 104.2M343.8 107.3L345.4 103.2M352.0 120.5L360.0 115.2M360.0 115.2L362.6 109.2M362.6 109.2L361.6 104.8M362.6 109.2L365.9 106.3M360.0 115.2L366.5 114.7M366.5 114.7L370.1 112.1M366.5 114.7L370.6 116.4M352.0 114.5L345.6 107.4M345.6 107.4L339.5 105.1M339.5 105.1L335.0 105.6M339.5 105.1L336.6 101.7M345.6 107.4L344.4 100.9M344.4 100.9L341.6 97.5M344.4 100.9L345.8 96.7M352.0 114.5L359.3 108.3M359.3 108.3L361.7 102.2M361.7 102.2L361.0 97.8M361.7 102.2L365.4 99.8M359.3 108.3L365.8 107.7M365.8 107.7L369.4 105.1M365.8 107.7L369.6 110.0M352.0 110.0L352.0 102.5M352.0 102.5L349.2 98.3M352.0 102.5L354.5 98.1M505 128V84M505.0 108.2L495.7 97.6M495.7 97.6L486.4 95.2M486.4 95.2L480.1 96.9M486.4 95.2L482.2 90.3M495.7 97.6L493.7 88.3M493.7 88.3L489.4 83.3M493.7 88.3L495.4 82.0M505.0 108.2L516.8 100.5M516.8 100.5L520.0 91.4M520.0 91.4L518.6 85.1M520.0 91.4L524.9 87.2M516.8 100.5L526.3 99.9M526.3 99.9L531.7 96.2M526.3 99.9L532.0 103.0M505.0 99.4L495.6 88.9M495.6 88.9L486.5 85.9M486.5 85.9L480.1 86.9M486.5 85.9L482.0 81.2M495.6 88.9L494.4 79.4M494.4 79.4L490.2 74.4M494.4 79.4L497.0 73.4M505.0 99.4L514.5 89.0M514.5 89.0L516.0 79.6M516.0 79.6L513.3 73.7M516.0 79.6L520.5 74.9M514.5 89.0L523.9 87.0M523.9 87.0L528.9 82.9M523.9 87.0L529.9 89.6M505.0 90.6L494.2 81.6M494.2 81.6L484.6 80.9M484.6 80.9L479.0 84.2M484.6 80.9L479.0 77.7M494.2 81.6L490.4 72.8M490.4 72.8L484.9 69.4M490.4 72.8L491.5 66.4M505.0 90.6L514.1 79.8M514.1 79.8L515.0 70.3M515.0 70.3L511.8 64.6M515.0 70.3L519.0 65.2M514.1 79.8L523.0 76.4M523.0 76.4L527.4 71.6M523.0 76.4L529.5 77.2M505.0 84.0L505.0 73.0M505.0 73.0L501.1 66.6M501.1 66.6L496.6 64.2M501.1 66.6L501.4 61.5M505.0 73.0L508.4 66.3M508.4 66.3L508.3 61.2M508.4 66.3L512.6 63.5M560 124V96M560.0 111.4L554.1 104.7M554.1 104.7L548.4 102.6M548.4 102.6L544.3 103.5M548.4 102.6L545.7 99.4M554.1 104.7L553.0 98.7M553.0 98.7L550.5 95.4M553.0 98.7L554.9 95.0M560.0 111.4L566.7 105.4M566.7 105.4L568.0 99.5M568.0 99.5L566.3 95.7M568.0 99.5L570.7 96.3M566.7 105.4L572.7 104.4M572.7 104.4L576.0 101.9M572.7 104.4L576.6 105.7M560.0 105.8L552.6 100.7M552.6 100.7L546.5 100.6M546.5 100.6L542.9 102.5M546.5 100.6L542.8 98.7M552.6 100.7L550.1 95.2M550.1 95.2L546.8 92.7M550.1 95.2L550.5 91.0M560.0 105.8L567.2 100.4M567.2 100.4L569.0 94.6M569.0 94.6L568.3 90.5M569.0 94.6L572.3 92.2M567.2 100.4L573.2 99.7M573.2 99.7L576.2 96.8M573.2 99.7L577.0 101.4M560.0 100.2L554.0 93.5M554.0 93.5L548.1 92.2M548.1 92.2L544.1 93.3M548.1 92.2L545.0 89.4M554.0 93.5L552.8 87.6M552.8 87.6L549.7 84.8M552.8 87.6L554.3 83.7M560.0 100.2L566.8 94.4M566.8 94.4L568.4 88.5M568.4 88.5L567.7 84.4M568.4 88.5L571.6 85.8M566.8 94.4L572.7 92.9M572.7 92.9L575.4 89.7M572.7 92.9L576.7 94.0M560.0 96.0L560.0 89.0M560.0 89.0L557.1 85.2M560.0 89.0L562.3 84.8M612 128V90M612.0 110.9L603.7 102.0M603.7 102.0L595.9 99.3M595.9 99.3L590.4 100.1M595.9 99.3L592.1 95.1M603.7 102.0L602.0 93.9M602.0 93.9L598.4 89.6M602.0 93.9L603.7 88.6M612.0 110.9L620.5 102.2M620.5 102.2L622.3 94.2M622.3 94.2L620.0 89.0M622.3 94.2L626.1 90.0M620.5 102.2L628.5 100.0M628.5 100.0L632.6 96.2M628.5 100.0L634.0 101.1M612.0 103.3L602.0 96.3M602.0 96.3L593.8 95.3M593.8 95.3L588.6 97.4M593.8 95.3L589.4 91.9M602.0 96.3L599.3 88.5M599.3 88.5L595.3 84.5M599.3 88.5L601.0 83.1M612.0 103.3L619.8 94.0M619.8 94.0L621.2 85.9M621.2 85.9L618.7 80.8M621.2 85.9L625.3 82.0M619.8 94.0L627.5 90.9M627.5 90.9L630.8 86.3M627.5 90.9L633.0 92.0M612.0 95.7L603.0 87.6M603.0 87.6L594.8 86.1M594.8 86.1L589.4 87.7M594.8 86.1L590.9 82.1M603.0 87.6L600.0 79.8M600.0 79.8L595.8 76.2M600.0 79.8L600.7 74.2M612.0 95.7L621.3 87.9M621.3 87.9L624.1 80.1M624.1 80.1L623.3 74.6M624.1 80.1L628.4 76.5M621.3 87.9L629.5 86.9M629.5 86.9L633.7 83.1M629.5 86.9L634.8 89.0M612.0 90.0L612.0 80.5M612.0 80.5L608.8 74.9M608.8 74.9L605.2 72.4M608.8 74.9L608.9 70.5M612.0 80.5L615.8 75.3M615.8 75.3L616.4 70.9M615.8 75.3L619.9 73.6' stroke='%231e2c25' stroke-opacity='.75' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 0 100% / 640px 170px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23n%29'/%3E%3C/svg%3E") 0 0 / 180px 180px,
+    radial-gradient(ellipse at 50% 0, rgba(196, 154, 101, .12), transparent 60%),
+    linear-gradient(var(--sky1, #2f4438), var(--sky2, #22322a));
+}
+/* phones keep the leaves away from the text: just the bottom corner (doubled class to beat the mood rule above) */
+.phone.phone[data-theme=stick] { background-size: 0 0, 160px 116px, 640px 170px, 180px 180px, auto, auto; background-position: 0 0, 100% calc(100% - 90px), 0 100%, 0 0, 0 0, 0 0; }
+.phone[data-theme=stick][data-mood=locked] { --sky1: #263830; --sky2: #1c2923; }
+.phone[data-theme=stick][data-mood=good] { --sky1: #4a6449; --sky2: #2f4438; }
+.phone[data-theme=stick][data-mood=bad] { --sky1: #4e3a2e; --sky2: #2c2620; }
+.phone[data-theme=stick]:is([data-mood=rank], [data-mood=end]) { --sky1: #5a4a30; --sky2: #2f3a2c; }
+/* the join page is parchment, with fern and twig line drawings in the corners */
+.join-page[data-theme=stick] { color: var(--pine);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cpath d='M40.0 250.0 L46.5 232.1 L53.1 214.1 L59.6 196.2 L66.2 178.3 L72.7 160.3 L79.3 142.4 L85.8 124.5 L92.4 106.5 L98.9 88.6 L105.5 70.7 L112.0 52.7M46.5 232.1Q43.1 222.6 36.4 218.7M46.5 232.1Q55.3 227.0 63.0 228.4M53.1 214.1Q49.9 205.3 43.6 201.7M53.1 214.1Q61.2 209.5 68.4 210.7M59.6 196.2Q56.7 188.0 50.9 184.7M59.6 196.2Q67.2 191.9 73.8 193.0M66.2 178.3Q63.4 170.8 58.1 167.7M66.2 178.3Q73.1 174.3 79.2 175.3M72.7 160.3Q70.2 153.5 65.4 150.6M72.7 160.3Q79.1 156.7 84.6 157.7M79.3 142.4Q77.0 136.2 72.6 133.6M79.3 142.4Q85.0 139.1 90.0 140.0M85.8 124.5Q83.8 118.9 79.9 116.6M85.8 124.5Q90.9 121.5 95.4 122.3M92.4 106.5Q90.6 101.6 87.1 99.6M92.4 106.5Q96.9 103.9 100.8 104.6M98.9 88.6Q97.4 84.4 94.4 82.6M98.9 88.6Q102.8 86.4 106.2 87.0M105.5 70.7Q104.2 67.1 101.6 65.6M105.5 70.7Q108.8 68.8 111.6 69.3M120.0 255.0 L116.6 241.8 L113.3 228.6 L109.9 215.4 L106.5 202.2 L103.1 188.9 L99.8 175.7 L96.4 162.5 L93.0 149.3 L89.6 136.1 L86.3 122.9 L82.9 109.7M116.6 241.8Q108.4 235.9 100.7 236.5M116.6 241.8Q121.0 232.7 128.1 229.5M113.3 228.6Q105.6 223.1 98.4 223.6M113.3 228.6Q117.3 220.1 123.9 217.1M109.9 215.4Q102.8 210.3 96.1 210.8M109.9 215.4Q113.7 207.5 119.8 204.8M106.5 202.2Q100.0 197.5 93.9 197.9M106.5 202.2Q110.0 194.9 115.6 192.4M103.1 188.9Q97.2 184.7 91.6 185.1M103.1 188.9Q106.3 182.4 111.4 180.0M99.8 175.7Q94.4 171.9 89.3 172.3M99.8 175.7Q102.6 169.8 107.3 167.7M96.4 162.5Q91.6 159.1 87.1 159.4M96.4 162.5Q99.0 157.2 103.1 155.3M93.0 149.3Q88.8 146.3 84.8 146.6M93.0 149.3Q95.3 144.6 98.9 143.0M89.6 136.1Q86.0 133.5 82.5 133.7M89.6 136.1Q91.6 132.0 94.7 130.6M86.3 122.9Q83.2 120.7 80.3 120.9M86.3 122.9Q87.9 119.5 90.6 118.2' stroke='%23293B32' stroke-opacity='.22' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='196' cy='120' r='4' fill='%23A45F42' fill-opacity='.35'/%3E%3Ccircle cx='206' cy='112' r='3.5' fill='%23A45F42' fill-opacity='.35'/%3E%3Ccircle cx='200' cy='104' r='3' fill='%23A45F42' fill-opacity='.3'/%3E%3Cpath d='M150 200C170 170 190 140 200 108' stroke='%23293B32' stroke-opacity='.22' stroke-width='1.4' fill='none'/%3E%3C/svg%3E") 0 100% / 260px 260px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cpath d='M40.0 250.0 L46.5 232.1 L53.1 214.1 L59.6 196.2 L66.2 178.3 L72.7 160.3 L79.3 142.4 L85.8 124.5 L92.4 106.5 L98.9 88.6 L105.5 70.7 L112.0 52.7M46.5 232.1Q43.1 222.6 36.4 218.7M46.5 232.1Q55.3 227.0 63.0 228.4M53.1 214.1Q49.9 205.3 43.6 201.7M53.1 214.1Q61.2 209.5 68.4 210.7M59.6 196.2Q56.7 188.0 50.9 184.7M59.6 196.2Q67.2 191.9 73.8 193.0M66.2 178.3Q63.4 170.8 58.1 167.7M66.2 178.3Q73.1 174.3 79.2 175.3M72.7 160.3Q70.2 153.5 65.4 150.6M72.7 160.3Q79.1 156.7 84.6 157.7M79.3 142.4Q77.0 136.2 72.6 133.6M79.3 142.4Q85.0 139.1 90.0 140.0M85.8 124.5Q83.8 118.9 79.9 116.6M85.8 124.5Q90.9 121.5 95.4 122.3M92.4 106.5Q90.6 101.6 87.1 99.6M92.4 106.5Q96.9 103.9 100.8 104.6M98.9 88.6Q97.4 84.4 94.4 82.6M98.9 88.6Q102.8 86.4 106.2 87.0M105.5 70.7Q104.2 67.1 101.6 65.6M105.5 70.7Q108.8 68.8 111.6 69.3M120.0 255.0 L116.6 241.8 L113.3 228.6 L109.9 215.4 L106.5 202.2 L103.1 188.9 L99.8 175.7 L96.4 162.5 L93.0 149.3 L89.6 136.1 L86.3 122.9 L82.9 109.7M116.6 241.8Q108.4 235.9 100.7 236.5M116.6 241.8Q121.0 232.7 128.1 229.5M113.3 228.6Q105.6 223.1 98.4 223.6M113.3 228.6Q117.3 220.1 123.9 217.1M109.9 215.4Q102.8 210.3 96.1 210.8M109.9 215.4Q113.7 207.5 119.8 204.8M106.5 202.2Q100.0 197.5 93.9 197.9M106.5 202.2Q110.0 194.9 115.6 192.4M103.1 188.9Q97.2 184.7 91.6 185.1M103.1 188.9Q106.3 182.4 111.4 180.0M99.8 175.7Q94.4 171.9 89.3 172.3M99.8 175.7Q102.6 169.8 107.3 167.7M96.4 162.5Q91.6 159.1 87.1 159.4M96.4 162.5Q99.0 157.2 103.1 155.3M93.0 149.3Q88.8 146.3 84.8 146.6M93.0 149.3Q95.3 144.6 98.9 143.0M89.6 136.1Q86.0 133.5 82.5 133.7M89.6 136.1Q91.6 132.0 94.7 130.6M86.3 122.9Q83.2 120.7 80.3 120.9M86.3 122.9Q87.9 119.5 90.6 118.2' stroke='%23293B32' stroke-opacity='.22' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='196' cy='120' r='4' fill='%23A45F42' fill-opacity='.35'/%3E%3Ccircle cx='206' cy='112' r='3.5' fill='%23A45F42' fill-opacity='.35'/%3E%3Ccircle cx='200' cy='104' r='3' fill='%23A45F42' fill-opacity='.3'/%3E%3Cpath d='M150 200C170 170 190 140 200 108' stroke='%23293B32' stroke-opacity='.22' stroke-width='1.4' fill='none'/%3E%3C/svg%3E") 100% 0 / 200px 200px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23n%29'/%3E%3C/svg%3E") 0 0 / 180px 180px,
+    radial-gradient(ellipse at 50% 30%, #f4eddf, #e9dfc9 75%); }
+
+/* type: Fraunces for headings, numbers and the question; DM Sans for everything you read quickly */
+[data-theme=stick] :is(h1, h2, h3, .logo, .stage-q, .qtext, .bignum, .pin, .podium .m, .stat b, .ring span, .row .r) { font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; }
+[data-theme=stick] :is(h1, h2) { line-height: 1.05; }
+[data-theme=stick] em, [data-theme=stick] .it { font-family: var(--font-stick-hand), cursive; font-style: normal; font-weight: 700; font-size: 1.15em; color: var(--ochre); }
+[data-theme=stick] :is(.msg, .card, .flash, form) :is(em, .it), .join-page[data-theme=stick] :is(em, .it) { color: var(--rust); }
+[data-theme=stick] .logo .dot { background: var(--rust); }
+.join-page[data-theme=stick] :is(h1, h2, .join-quiz-label) { color: var(--pine); }
+[data-theme=stick] :is(.order-hint, .order-prompt > p, .bar-label, .team-note), :is(.qstage, .stage)[data-theme=stick] .muted:not(:is(.flash, .card, .stat, .row, .type-answer, .pinbox) .muted) { color: var(--muted-dark); }
+.join-page[data-theme=stick] > :is(p, .muted) { color: #4d5a4e; }
+.join-page[data-theme=stick] > :not(form) a { color: var(--pine) !important; }
+/* question numbers and other labels: small uppercase */
+[data-theme=stick] :is(.pill, .label, .join-quiz-label, .bar-label) { text-transform: uppercase; letter-spacing: .1em; font-size: 12px; font-weight: 700; }
+[data-theme=stick] .pinbox .url + .label { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 500; } /* other join addresses stay as typed */
+
+/* parchment cards on the green; solid, so no texture sits behind text */
+[data-theme=stick] :is(.stage-q, .pinbox, .stat, .card, .flash, .type-prompt, .type-answer, .locked-text, .join-quiz-tag, .row, .team-bar, .team-col), .join-page[data-theme=stick] form.card, .phone[data-theme=stick] .msg {
+  background: var(--paper); color: var(--ink); border: 0; border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(41, 41, 35, .1), var(--stick-shadow);
+}
+.join-page[data-theme=stick] form.card { background: var(--cream); box-shadow: inset 0 0 0 1px rgba(41, 59, 50, .18), 0 18px 34px -22px rgba(41, 59, 50, .5); }
+/* the question is a printed notice: a ruled frame, an ornament, big serif type */
+[data-theme=stick] .stage-q { position: relative; padding: 44px 48px 30px; font-size: clamp(32px, 3.8vw, 56px); line-height: 1.12;
+  box-shadow: inset 0 0 0 1px rgba(41, 41, 35, .1), inset 0 0 0 9px var(--paper), inset 0 0 0 10px rgba(41, 41, 35, .45), inset 0 0 0 13px var(--paper), inset 0 0 0 14px rgba(41, 41, 35, .25), var(--stick-shadow); }
+[data-theme=stick] .stage-q::before { content: '❦'; position: absolute; top: 14px; left: 50%; translate: -50% 0; font-size: 18px; color: var(--rust); }
+.phone[data-theme=stick][data-mood=play] .qtext { font-size: 28px; line-height: 1.15; }
+[data-theme=stick] .pinbox .label { color: var(--muted); }
+[data-theme=stick] .pinbox .pin { color: var(--pine); }
+[data-theme=stick] .pinbox > .sticker { display: none; }
+[data-theme=stick] .qr { background: #fff; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(41, 41, 35, .18); }
+[data-theme=stick] .join-quiz-tag { border-left: 6px solid var(--rust); }
+[data-theme=stick] :is(.stage-img, .phone-img, .reveal, .q-img) { border-radius: 4px; border: 8px solid var(--cream); box-shadow: var(--stick-shadow); filter: sepia(.12) saturate(.92); }
+/* the join page: a large PIN field like a paper form */
+.join-page[data-theme=stick] .field { background: #fffaf0 !important; border: 0 !important; border-bottom: 2px solid var(--pine) !important; border-radius: 4px 4px 0 0; color: var(--pine); font-weight: 700; }
+.join-page[data-theme=stick] .field[inputmode=numeric] { font-family: var(--font-display); font-size: 34px; letter-spacing: .12em; }
+
+/* answers: parchment cards, each marked with a letter in its own coloured square */
+[data-theme=stick] .c0 { --hue: #a45f42; --on: #f4eddf; --mark: 'A'; }
+[data-theme=stick] .c1 { --hue: #536b52; --on: #f4eddf; --mark: 'B'; }
+[data-theme=stick] .c2 { --hue: #c49a65; --on: #292923; --mark: 'C'; }
+[data-theme=stick] .c3 { --hue: #293b32; --on: #f4eddf; --mark: 'D'; }
+[data-theme=stick] .tile { background: var(--cream); color: var(--ink); border: 0; border-radius: 8px; font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(41, 41, 35, .12), inset 0 -3px 0 rgba(41, 41, 35, .08), var(--stick-shadow); }
+[data-theme=stick] :is(.tile, .pans-tile) > .shape, [data-theme=stick] .bars > div > .shape { display: none; }
+[data-theme=stick] :is(.tile, .pans-tile):has(> .shape)::before, [data-theme=stick] .bars > div:has(> .shape)::after {
+  content: var(--mark); flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 6px;
+  background: var(--hue); color: var(--on); font: 700 22px/1 var(--font-display); }
+[data-theme=stick] .bars > div:nth-child(1) { --mark: 'A'; --hue: #a45f42; --on: #f4eddf; } [data-theme=stick] .bars > div:nth-child(2) { --mark: 'B'; --hue: #536b52; --on: #f4eddf; }
+[data-theme=stick] .bars > div:nth-child(3) { --mark: 'C'; --hue: #c49a65; --on: #292923; } [data-theme=stick] .bars > div:nth-child(4) { --mark: 'D'; --hue: #293b32; --on: #f4eddf; }
+[data-theme=stick] .bars > div:has(> .shape)::after { width: 36px; height: 36px; font-size: 18px; margin: 6px auto 0; box-shadow: 0 0 0 1.5px rgba(244, 237, 223, .5); }
+.stage[data-theme=stick] .answers { gap: 14px 18px; }
+.stage[data-theme=stick] .answers .tile { min-height: 100px; font-size: 26px; }
+.stage[data-theme=stick] .answers .tile:has(> .shape)::before { width: 56px; height: 56px; font-size: 28px; }
+/* the reveal: the right answer goes moss green, the others a muted rust */
+[data-theme=stick] .tile.right { background: var(--moss); color: var(--cream); box-shadow: 0 0 0 3px var(--cream), var(--stick-shadow); }
+[data-theme=stick] .tile.right::before { background: var(--cream) !important; color: var(--moss) !important; }
+[data-theme=stick] .tile.dim { opacity: 1; background: #d9b9a8; color: #5a3424; box-shadow: inset 0 0 0 1px rgba(90, 52, 36, .2); }
+[data-theme=stick] .tile.dim::before { opacity: .55; }
+[data-theme=stick] .tile .tick { background: var(--cream); color: var(--moss); }
+[data-theme=stick] .order-items .tile { background: var(--cream); }
+[data-theme=stick] .pans-tile { background: var(--cream) !important; color: var(--ink); border-radius: 8px; }
+[data-theme=stick] .pans-tile:has(> .shape)::before { width: 26px; height: 26px; font-size: 14px; border-radius: 4px; }
+[data-theme=stick] .order-n, [data-theme=stick] .solution-order li b { background: var(--pine); color: var(--cream); border-radius: 4px; }
+[data-theme=stick] .order-move button { box-shadow: 0 0 0 1.5px var(--line); }
+[data-theme=stick] :where(.solution-order li) { background: var(--cream); color: var(--ink); border-radius: 6px; box-shadow: var(--stick-shadow); }
+[data-theme=stick] .bars .col { border-radius: 4px 4px 0 0; color: var(--cream); background: var(--hue, var(--moss)) !important; }
+[data-theme=stick] .bars .col.c2 { background: var(--moss) !important; } [data-theme=stick] .bars .col.c1 { background: var(--rust) !important; } /* typed answers: right / wrong */
+[data-theme=stick] .bars > div:nth-child(n):has(> .shape) .col { background: var(--hue) !important; color: var(--on); }
+[data-theme=stick] .ans-edit label { border-radius: 8px; }
+[data-theme=stick] .ans-edit input[type=text] { color: var(--ink); background: #fffaf0; border-radius: 4px; }
+
+/* lobby: every player is a paper tag with a punched hole */
+[data-theme=stick] .chip-wrap > .chip { background: radial-gradient(circle at 12px 50%, #2f4438 0 4px, rgba(41, 41, 35, .35) 4.5px 5.5px, transparent 6px), var(--cream) !important;
+  color: var(--ink); border-radius: 4px; padding-left: 24px;
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .3)); }
+[data-theme=stick] .chip-wrap:nth-child(3n+2) > .chip { background: radial-gradient(circle at 12px 50%, #2f4438 0 4px, rgba(41, 41, 35, .35) 4.5px 5.5px, transparent 6px), #ebdcc0 !important; }
+[data-theme=stick] .chip-wrap:nth-child(3n) > .chip { background: radial-gradient(circle at 12px 50%, #2f4438 0 4px, rgba(41, 41, 35, .35) 4.5px 5.5px, transparent 6px), #e6d3bd !important; }
+[data-theme=stick] .chip-wrap > .chip:hover, [data-theme=stick] .chip-wrap > .chip[aria-expanded=true] { background: radial-gradient(circle at 12px 50%, #2f4438 0 4px, transparent 4.5px), var(--ochre) !important; }
+
+/* scoreboard: parchment rows with big serif ranks, thin rules, ochre, rust and moss for the top three */
+[data-theme=stick] .row { border-radius: 4px; padding: 12px 22px 12px 12px; }
+[data-theme=stick] .row + .row { box-shadow: inset 0 0 0 1px rgba(41, 41, 35, .1), var(--stick-shadow); }
+[data-theme=stick] .row .r { background: none; color: var(--pine); font-size: 34px; width: 56px; border-right: 1px solid rgba(41, 41, 35, .2); border-radius: 0; }
+[data-theme=stick] .row:nth-child(1) .r { color: #9a6d2e; background: none; } [data-theme=stick] .row:nth-child(2) .r { color: var(--rust); background: none; } [data-theme=stick] .row:nth-child(3) .r { color: var(--moss); background: none; }
+[data-theme=stick] .row .g { background: var(--sage); color: var(--sage-ink); }
+
+/* winner: the podium is three parchment cards, the winner's a postcard with a stamp and postmark */
+[data-theme=stick] .podium .block { color: var(--ink); border-radius: 4px; background: var(--paper) !important; box-shadow: inset 0 0 0 1px rgba(41, 41, 35, .12), var(--stick-shadow); }
+[data-theme=stick] .podium > .first .block { position: relative; background: linear-gradient(90deg, transparent calc(50% - .5px), rgba(41, 41, 35, .18) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px)) 0 26px / 100% calc(100% - 52px) no-repeat, var(--cream) !important;
+  box-shadow: inset 0 0 0 1px rgba(41, 41, 35, .12), inset 0 6px 0 var(--ochre), var(--stick-shadow); }
+[data-theme=stick] .podium > .first .block::after { content: ''; position: absolute; top: 14px; right: 14px; width: 34px; height: 40px; border-radius: 2px;
+  background: radial-gradient(circle at 50% 60%, var(--cream) 0 6px, transparent 6.5px), var(--rust); outline: 2px dashed var(--cream); outline-offset: -4px; rotate: 4deg; }
+[data-theme=stick] .podium .block * { color: var(--ink) !important; }
+[data-theme=stick] .podium > .first .m { color: #8a5e24 !important; }
+
+/* controls: ochre for the main button, cream outlines on the green, rust for anything that can't be undone */
+[data-theme=stick] .pill { background: rgba(244, 237, 223, .1); color: var(--on-dark); box-shadow: inset 0 0 0 1px rgba(244, 237, 223, .35); }
+[data-theme=stick] :is(.card, .flash, .msg, .pinbox, form, .stage-q) .pill, .join-page[data-theme=stick] .pill { background: var(--cream); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+[data-theme=stick] .pill.dark { background: var(--ochre); color: var(--ink); box-shadow: none; }
+[data-theme=stick] .field { color: var(--ink); background: #fffaf0 !important; border: 1.5px solid var(--line) !important; border-radius: 6px; font-weight: 600; }
+[data-theme=stick] .field:focus { outline: 3px solid var(--ochre); outline-offset: 2px; }
+[data-theme=stick] .btn { background: var(--ochre); color: var(--ink); border-radius: 6px; font-weight: 700; box-shadow: 0 3px 0 #9a7444; }
+[data-theme=stick] .btn:hover { background: #d0a874; }
+[data-theme=stick] :is(.btn.light, .btn.ghost) { background: transparent; color: var(--on-dark); box-shadow: inset 0 0 0 1.5px rgba(244, 237, 223, .55); }
+[data-theme=stick] :is(.card, .flash, .msg, form, .qstage-panel) :is(.btn.light, .btn.ghost), .join-page[data-theme=stick] :is(.btn.light, .btn.ghost) { background: var(--cream); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.join-page[data-theme=stick] .btn:not(.light, .ghost) { background: var(--pine); color: var(--cream); box-shadow: 0 3px 0 #1a2620; }
+[data-theme=stick] .btn:is(.danger, .danger-solid) { background: var(--rust); color: var(--cream); box-shadow: 0 3px 0 #7a4430; }
+[data-theme=stick] .btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+/* the timer: a thin ochre line */
+[data-theme=stick] .bar { height: 4px; border-radius: 2px; background: rgba(244, 237, 223, .18); }
+[data-theme=stick] :is(.msg, .card) .bar { background: rgba(41, 41, 35, .12); }
+[data-theme=stick] .bar > div { border-radius: 2px; background: var(--ochre); }
+[data-theme=stick] .ring { background: transparent; color: var(--on-dark); box-shadow: none; }
+[data-theme=stick] .ring circle { stroke-width: 4px; stroke: rgba(244, 237, 223, .2); }
+[data-theme=stick] .ring circle + circle { stroke: var(--ochre) !important; }
+[data-theme=stick] .ring span { color: var(--on-dark); font-size: 46px; }
+[data-theme=stick] .avatar-pick > div { background: #ebdfc8; border-radius: 6px; }
+[data-theme=stick] .ring-label, [data-theme=stick] :is(.calm-toggle, .read-aloud, .lock-toggle)[aria-pressed=true], [data-theme=stick] .lock-toggle.on { background: var(--ochre); color: var(--ink); }
+
+/* Classic's blobs go; a badge is a pressed leaf on a paper roundel (moss for right, rust for wrong, ochre while you wait) */
+[data-theme=stick] .shapebox > svg { display: none; }
+[data-theme=stick] .shapebox:has(> div) { --st: #c49a65; border-radius: 50%; background: var(--cream);
+  box-shadow: inset 0 0 0 6px var(--st), inset 0 0 0 8px var(--cream), inset 0 0 0 9px rgba(41, 41, 35, .3), var(--stick-shadow); }
+.phone[data-theme=stick][data-mood=good] .shapebox:has(> div) { --st: #536b52; }
+.phone[data-theme=stick][data-mood=bad] .shapebox:has(> div) { --st: #a45f42; }
+.phone[data-theme=stick][data-mood=locked] .shapebox:has(> div) { --st: #293b32; }
+[data-theme=stick] .shapebox:has(> div) :is(.bignum, .result) { color: var(--pine); }
+
+/* phones */
+.phone[data-theme=stick] .msg { margin: 10px 6px 8px; padding: 28px 16px 22px; }
+.phone[data-theme=stick] .msg > * { flex-shrink: 0; max-width: 100%; }
+.phone[data-theme=stick] .msg h1 { font-size: 36px; }
+.phone[data-theme=stick] .msg .tile { width: 130px; height: 120px; flex: none; padding: 14px !important; justify-content: center; }
+.phone[data-theme=stick] header { background: none; }
+.phone[data-theme=stick] footer { background: var(--cream); color: var(--ink); box-shadow: var(--stick-shadow); border-radius: 6px; }
+.phone[data-theme=stick][data-mood=end] .msg { gap: 7px; padding-block: 24px 14px; }
+.phone[data-theme=stick][data-mood=end] .msg > .shapebox { zoom: .6; }
+
+/* studio preview */
+.qstage[data-theme=stick] { padding: 28px 24px 150px; border-radius: 12px; overflow-x: hidden; }
+[data-theme=stick] .flash-deck::before, [data-theme=stick] .flash-deck::after { border: 0; border-radius: 6px; background: #ddd1b6; box-shadow: var(--stick-shadow); }
+
+/* Messages to Recipe card, the seasonal themes, Music, Sports, Diary, Puzzle, Halloween, Newspaper and Stick Season: the phone lobby shrinks so the avatar picker fits */
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper], [data-theme=stick])[data-mood=lobby] .msg { gap: 8px; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper], [data-theme=stick])[data-mood=lobby] .msg > .avatar { zoom: .6; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper], [data-theme=stick])[data-mood=lobby] .msg p { font-size: 15px; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper], [data-theme=stick])[data-mood=lobby] .avatar-pick { justify-items: center; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper], [data-theme=stick])[data-mood=lobby] .avatar-pick > div { zoom: .8; width: 340px; }
 
 /* ---------- Admin dashboard (/admin) ---------- */
 /* Series colors: validated for colorblind separation on white (dataviz validate_palette). Text never uses them. */

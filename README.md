@@ -183,6 +183,15 @@ all side by side.
   Cards are clippings under a thick-and-thin rule, and the question is the lead headline under a red BREAKING kicker.
   Answers are sections of the paper (front-page red, black opinion, salmon business pages, halftone-grey sport), the
   podium is stacks of papers and badges are red "EXTRA" rubber stamps.
+- **Stick Season**: a New England autumn evening once the leaves are down, in its own palette (not the pastels):
+  deep pine green with a faint 35mm grain, a faded line of hills and bare trees, and a few autumn leaves in the
+  corners (never behind text on phones). Fraunces for headings, numbers and the question; DM Sans for reading;
+  Caveat only for large accent words. The question is a printed notice with a ruled frame. Answers are parchment
+  cards marked A–D in rust, moss, ochre and pine squares, and the letters replace the shapes on the tiles, the
+  studio preview and the result bars, so they always match. The reveal turns the right answer moss and the rest
+  muted rust; the timer is a thin ochre line. The join page is parchment with fern line drawings, lobby players are
+  paper tags, the scoreboard has big serif ranks in ochre, rust and moss, and the winner's block is a postcard with
+  a stamp. Confetti falls in autumn colours. No artist photos, album art, logos or lyrics.
 - **Halloween**: a moonlit night sky with bats and a cobweb in the corner, set in Creepster and Nunito. Cards are
   scorched parchment with green slime dripping over the top, answers glow as a ribbed pumpkin, witch purple, slime and a
   ghost, the podium is three tombstones and badges are pumpkins.
