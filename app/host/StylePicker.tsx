@@ -7,6 +7,9 @@ import { THEMES, type ThemeId } from '@/lib/themes';
 import { EFFECTS, FALLS, type EffectId, type FallId } from '@/lib/effect-ids';
 import { TEAMS } from '@/lib/teams';
 
+/** The picker lists themes A to Z by name, so a theme is easy to find. */
+const SORTED_THEMES = [...THEMES].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+
 function Swatch({ colors }: { colors: readonly string[] }) {
   return <span className="sw" aria-hidden>{colors.map((c, k) => <i key={k} style={{ background: c }} />)}</span>;
 }
@@ -72,7 +75,7 @@ export function StylePicker({ theme, effect, fall, onTheme, onEffect, onFall }: 
           <fieldset className="style-section">
             <legend>Theme</legend>
             <div className="style-themes">
-              {THEMES.map(x => (
+              {SORTED_THEMES.map(x => (
                 <label key={x.id} className={`style-theme ${x.id === theme ? 'on' : ''}`} title={x.blurb}>
                   <input type="radio" name={`${id}-theme`} value={x.id} checked={x.id === theme} onChange={() => onTheme(x.id)} />
                   <span className="style-theme-sw" aria-hidden>{x.swatch.map((c, k) => <i key={k} style={{ background: c }} />)}</span>
