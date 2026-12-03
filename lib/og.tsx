@@ -143,6 +143,11 @@ export const PALETTES: Record<ThemeId, OgPalette> = {
     blobs: ['#2f4a3b', '#7f948d'], pills: ['#f3ead6', '#f1dfb0', '#d5e0d4'], deck: ['#ebe0c8', '#f3ead6'],
     tiles: [['#a3352c', '#fbf3e4'], ['#2f4a3b', '#f3ead6'], ['#e0a83e', '#2b2118'], ['#56728c', '#fbfaf6']],
   },
+  stick: {
+    bg: '#293b32', paper: '#e9dfc9', ink: '#292923', muted: '#6b6455', accent: '#a45f42',
+    blobs: ['#536b52', '#3a4f43'], pills: ['#e9dfc9', '#c49a65', '#f4eddf'], deck: ['#ddd1b6', '#e9dfc9'],
+    tiles: [['#a45f42', '#f4eddf'], ['#536b52', '#f4eddf'], ['#c49a65', '#292923'], ['#f4eddf', '#293b32']],
+  },
   fall: {
     bg: '#efd4a8', paper: '#fdf4e3', ink: '#3b2416', muted: '#77604a', accent: '#d0611f',
     blobs: ['#f3cdb9', '#f6dfa4'], pills: ['#fdf4e3', '#f6d3ae', '#dfe3bf'], deck: ['#f4e4c6', '#fdf4e3'],
