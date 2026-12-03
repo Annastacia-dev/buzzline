@@ -977,7 +977,7 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .qstage[data-theme=inkblot] .flash-deck::before { background: var(--disc); }
 .qstage[data-theme=inkblot] .flash-deck::after { background: var(--paper); }
 /* themed stages paint their own paper (the page behind is Classic cream) */
-.stage[data-theme]:not([data-theme=classic], [data-theme=glass], [data-theme=toybox], [data-theme=retro], [data-theme=receipt], [data-theme=polaroid], [data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper]) { background: var(--bg); }
+.stage[data-theme]:not([data-theme=classic], [data-theme=glass], [data-theme=toybox], [data-theme=retro], [data-theme=receipt], [data-theme=polaroid], [data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper], [data-theme=folk]) { background: var(--bg); }
 /* the tilted deck behind the flashcard pokes out sideways: never scroll for it */
 .qstage { overflow-x: hidden; }
 
@@ -4299,12 +4299,180 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .qstage[data-theme=newspaper] { padding: 28px 24px 24px; border-radius: 4px; overflow-x: hidden; }
 [data-theme=newspaper] .flash-deck::before, [data-theme=newspaper] .flash-deck::after { border: 0; border-radius: 2px; background: #ece6d6; box-shadow: var(--news-shadow); }
 
-/* Messages to Recipe card, the seasonal themes, Music, Sports, Diary, Puzzle, Halloween and Newspaper: the phone lobby shrinks so the avatar picker fits */
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .msg { gap: 8px; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .msg > .avatar { zoom: .6; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .msg p { font-size: 15px; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .avatar-pick { justify-items: center; }
-.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper])[data-mood=lobby] .avatar-pick > div { zoom: .8; width: 340px; }
+/* ---------- Folk: a snowy New England folk night, in winter-dusk blue, pine, flannel and porch light ----------
+   Its own palette, not the pastels: a pale dusk sky (--page) over a pine tree line in fresh snow, kraft set-list
+   paper (--paper) in woodsmoke-brown ink (--ink), buffalo-check flannel (--flannel), pine (--pine), porch-light
+   gold (--lamp) and lake blue (--lake). Cards are set lists taped up under a flannel band, the question is tonight's
+   song in hand-lettered capitals, the answers are flannel, pine, lamplight and lake, the podium is stacked
+   firewood and badges are embroidered flannel patches. */
+[data-theme=folk] {
+  --bg: #dfe5e4; --paper: #f3ead6; --ink: #2b2118; --muted: #6e604d; --line: #cdbd9c;
+  --flannel: #a3352c; --pine: #2f4a3b; --lamp: #e0a83e; --lake: #56728c; --snow: #fbfaf6;
+  /* the shared pastel names, re-dyed in the theme's own colours so nothing pastel slips through */
+  --butter: #f1dfb0; --butter-ink: #5a3f0c;
+  --sage:   #d5e0d4; --sage-ink:   #24402f;
+  --olive:  #dfe3dc;
+  --lilac:  #d9e0e6; --lilac-ink:  #2a3b4c;
+  --peri:   #d6dee6; --peri-ink:   #2a3b4c;
+  --pink:   #ecd2c9; --pink-ink:   #7a2119;
+  --peach:  #f0d6b0; --peach-ink:  #6a3a08;
+  --mint:   #d3e1d8; --mint-ink:   #1f3f2c;
+  --coral:  #ecc7bd; --coral-ink:  #7a2119;
+  --good: #2f6b3e; --bad: #a3352c;
+  --font-display: var(--font-folk-display), 'Arial Narrow', sans-serif;
+  --font-main: var(--font-folk), 'Trebuchet MS', sans-serif;
+  --radius: 10px;
+  --folk-shadow: 0 1px 0 rgba(43, 33, 24, .08), 0 16px 28px -16px rgba(30, 40, 38, .55);
+  font-family: var(--font-main); color: var(--ink);
+}
+:is(.stage, .phone, .qstage, .join-page)[data-theme=folk], .phone[data-theme=folk][data-mood], [data-theme=folk] .countdown-overlay {
+  color: var(--ink);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Cpath d='M10 50L17 79H3ZM10 65L21 100H-1ZM10 81L25 120H-5ZM8 107h4V120h-4ZM42 62L48 86H36ZM42 75L51 104H33ZM42 88L55 120H29ZM40 110h4V120h-4ZM78 40L86 74H70ZM78 58L90 98H66ZM78 75L95 120H61ZM76 106h4V120h-4ZM118 58L124 84H112ZM118 72L128 103H108ZM118 85L132 120H104ZM116 109h4V120h-4ZM150 46L157 77H143ZM150 62L162 99H138ZM150 79L166 120H134ZM148 107h4V120h-4ZM190 64L196 88H184ZM190 76L199 104H181ZM190 89L203 120H177ZM188 110h4V120h-4ZM222 42L230 75H214ZM222 59L234 98H210ZM222 76L239 120H205ZM220 106h4V120h-4Z' fill='%237f948d' fill-opacity='.55'/%3E%3Cpath d='M26 28L35 67H17ZM26 48L40 94H12ZM26 68L45 120H7ZM24 103h4V120h-4ZM64 50L71 79H57ZM64 65L75 100H53ZM64 81L79 120H49ZM62 107h4V120h-4ZM104 14L114 59H94ZM104 37L120 90H88ZM104 61L126 120H82ZM102 101h4V120h-4ZM140 44L147 76H133ZM140 61L152 99H128ZM140 77L156 120H124ZM138 106h4V120h-4ZM176 22L185 63H167ZM176 44L191 93H161ZM176 65L196 120H156ZM174 102h4V120h-4ZM214 48L221 78H207ZM214 64L225 100H203ZM214 80L229 120H199ZM212 107h4V120h-4Z' fill='%232f4a3b'/%3E%3Crect y='114' width='240' height='6' fill='%23f7f6f1'/%3E%3C/svg%3E") 0 100% / 240px 120px repeat-x,
+    radial-gradient(circle, rgba(255, 255, 255, .95) 1.2px, transparent 1.8px) 0 0 / 46px 52px,
+    radial-gradient(circle, rgba(255, 255, 255, .8) 1.8px, transparent 2.4px) 21px 27px / 83px 71px,
+    radial-gradient(circle, rgba(255, 255, 255, .6) 1px, transparent 1.5px) 9px 40px / 29px 33px,
+    linear-gradient(180deg, var(--page, #b9c8cf), #e6eae6 78%, #f4f3ee);
+}
+/* phone moods change the sky: deep dusk while you wait, porch-light warm for a right answer, colder for a miss */
+.phone[data-theme=folk][data-mood=locked] { --page: #8fa3b3; }
+.phone[data-theme=folk][data-mood=good] { --page: #e9c98c; }
+.phone[data-theme=folk][data-mood=bad] { --page: #a7b5c4; }
+.phone[data-theme=folk]:is([data-mood=rank], [data-mood=end]) { --page: #e2b58a; }
+
+/* type: hand-lettered capitals for headings and numbers, a friendly humanist sans for reading */
+[data-theme=folk] .logo { font-family: var(--font-display); font-weight: 700; letter-spacing: .02em; }
+[data-theme=folk] .logo .dot { background: var(--flannel); }
+[data-theme=folk] :is(h1, h2, .stage-q, .qtext) { font-family: var(--font-display); font-weight: 700; letter-spacing: .02em; line-height: 1.05; }
+[data-theme=folk] :is(h3, .bignum, .podium .m, .stat b) { font-family: var(--font-display); font-weight: 700; letter-spacing: .03em; }
+/* Amatic's capitals are small for their size: scale it up wherever it's used */
+[data-theme=folk] :is(.logo, h1, h2, h3, .stage-q, .qtext, .bignum, .podium .m, .stat b) { font-size-adjust: ex-height .56; }
+/* things read from across a room (the PIN, the join address, the timer) stay in the solid sans */
+[data-theme=folk] :is(.pin, .ring span) { font-family: var(--font-main); font-weight: 700; letter-spacing: .04em; }
+[data-theme=folk] .pinbox .url { font-family: var(--font-main); font-weight: 700; font-size: 22px; }
+[data-theme=folk] em, [data-theme=folk] .it { font-style: normal; color: var(--flannel); }
+[data-theme=folk] :is(.order-hint, .order-prompt > p, .bar-label, .team-note), :is(.qstage, .stage)[data-theme=folk] .muted:not(:is(.flash, .card, .stat, .row, .type-answer, .pinbox) .muted), .join-page[data-theme=folk] > :is(p, .muted) { color: var(--muted); }
+.join-page[data-theme=folk] > :not(form) a { color: var(--ink) !important; }
+
+/* set lists: kraft paper with a flannel band along the top */
+[data-theme=folk] :is(.stage-q, .pinbox, .stat, .card, .flash, .type-prompt, .type-answer, .locked-text, .join-quiz-tag, .row, .chip, .team-bar, .team-col), .join-page[data-theme=folk] form.card, .phone[data-theme=folk] .msg {
+  background-color: var(--paper); color: var(--ink); border: 0; border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(43, 33, 24, .12), var(--folk-shadow);
+}
+[data-theme=folk] :is(.stage-q, .pinbox, .card, .flash, .stat, .type-prompt), .phone[data-theme=folk] .msg, .join-page[data-theme=folk] form.card {
+  background: repeating-linear-gradient(90deg, rgba(20, 10, 8, .34) 0 6px, transparent 6px 12px) 0 0 / 100% 12px no-repeat,
+    linear-gradient(rgba(20, 10, 8, .28) 0 6px, transparent 6px) 0 0 / 100% 12px no-repeat,
+    linear-gradient(#a3352c, #a3352c) 0 0 / 100% 12px no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(110, 96, 77, .12) 31px 32px) 0 12px,
+    var(--paper);
+  padding-top: max(24px, 1em);
+}
+/* the question is tonight's song: hand-lettered on a set list, taped to the wall */
+[data-theme=folk] .stage-q { position: relative; padding: 46px 44px 28px; font-size: clamp(36px, 4.2vw, 62px); rotate: -.5deg; }
+[data-theme=folk] .stage-q::before { content: '♪ Tonight’s set'; position: absolute; top: 18px; left: 50%; translate: -50% 0;
+  font: 600 14px/1 var(--font-main); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+[data-theme=folk] .stage-q::after { content: ''; position: absolute; top: -10px; left: calc(50% - 46px); width: 92px; height: 24px; rotate: 3deg;
+  background: rgba(236, 224, 190, .82); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.phone[data-theme=folk][data-mood=play] .qtext { font-size: 34px; padding: 6px 4px 10px; }
+[data-theme=folk] .pinbox .label { color: var(--muted); }
+[data-theme=folk] .pinbox .pin { color: var(--ink); }
+[data-theme=folk] .pinbox > .sticker { display: none; }
+[data-theme=folk] .qr { background: #fff; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(43, 33, 24, .18); }
+[data-theme=folk] .join-quiz-tag { border-top: 6px solid var(--pine); }
+/* photos pinned up with a kraft border */
+[data-theme=folk] :is(.stage-img, .phone-img, .reveal, .q-img) { border-radius: 4px; border: 8px solid var(--paper); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15), var(--folk-shadow); }
+
+/* answers: flannel, pine, porch light and lake */
+[data-theme=folk] .c0 { --hue: #a3352c; --on: #fbf3e4; }  /* buffalo-check flannel */
+[data-theme=folk] .c1 { --hue: #2f4a3b; --on: #f3ead6; }  /* pine */
+[data-theme=folk] .c2 { --hue: #e0a83e; --on: #2b2118; }  /* porch light */
+[data-theme=folk] .c3 { --hue: #56728c; --on: #fbfaf6; }  /* lake at dusk */
+[data-theme=folk] .tile { background: var(--hue, var(--paper)); color: var(--on, var(--ink)); border: 0; border-radius: 10px; font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15), var(--folk-shadow); }
+[data-theme=folk] .tile.c0 { background: repeating-linear-gradient(90deg, rgba(20, 10, 8, .2) 0 14px, transparent 14px 28px), repeating-linear-gradient(0deg, rgba(20, 10, 8, .2) 0 14px, transparent 14px 28px), var(--hue); }
+[data-theme=folk] .tile.c1 { background: repeating-linear-gradient(100deg, transparent 0 18px, rgba(255, 255, 255, .05) 18px 20px, transparent 20px 41px), var(--hue); }
+[data-theme=folk] .tile.c2 { background: radial-gradient(ellipse at 30% 20%, rgba(255, 240, 200, .55), transparent 60%), var(--hue); }
+[data-theme=folk] .tile.c3 { background: repeating-linear-gradient(0deg, transparent 0 9px, rgba(255, 255, 255, .07) 9px 10px), var(--hue); }
+[data-theme=folk] .tile .shape { box-sizing: border-box; width: 46px; height: 46px; padding: 11px; flex: none; border-radius: 50%; background: var(--on); fill: var(--hue); }
+.stage[data-theme=folk] .answers { gap: 14px 18px; }
+.stage[data-theme=folk] .answers .tile { min-height: 96px; font-size: 26px; }
+.stage[data-theme=folk] .answers .tile .shape { width: 58px; height: 58px; padding: 14px; }
+[data-theme=folk] .tile.right { box-shadow: 0 0 0 4px var(--snow), 0 0 0 7px var(--ink), var(--folk-shadow); }
+[data-theme=folk] .tile .tick { background: var(--snow); color: var(--good); }
+[data-theme=folk] .order-items .tile { --hue: var(--paper); --on: var(--ink); background: var(--paper); }
+[data-theme=folk] .pans-tile { background: var(--hue) !important; color: var(--on); border-radius: 10px; }
+[data-theme=folk] .pans-tile > :first-child { fill: var(--on); }
+[data-theme=folk] .order-n, [data-theme=folk] .solution-order li b { background: var(--pine); color: var(--snow); }
+[data-theme=folk] .order-move button { box-shadow: 0 0 0 1.5px var(--line); }
+[data-theme=folk] :where(.solution-order li) { background: var(--paper); color: var(--ink); border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(43, 33, 24, .12), var(--folk-shadow); }
+[data-theme=folk] .bars .col { border-radius: 8px 8px 0 0; color: var(--ink); }
+[data-theme=folk] .bars > div:nth-child(1) .col { background: #a3352c !important; color: #fbf3e4; } [data-theme=folk] .bars > div:nth-child(2) .col { background: #2f4a3b !important; color: #f3ead6; }
+[data-theme=folk] .bars > div:nth-child(3) .col { background: #e0a83e !important; } [data-theme=folk] .bars > div:nth-child(4) .col { background: #56728c !important; color: #fbfaf6; }
+[data-theme=folk] .bars > div .shape { fill: var(--ink); }
+[data-theme=folk] .ans-edit label { border-radius: 10px; }
+[data-theme=folk] .ans-edit input[type=text] { color: var(--ink); background: #fffdf7; border-radius: 6px; }
+
+/* the podium: stacked firewood, the winner's pile capped with snow */
+[data-theme=folk] .chip[aria-expanded=true], [data-theme=folk] .chip:hover { background: #f1dfb0 !important; }
+[data-theme=folk] .podium .block { color: var(--snow); border-radius: 6px 6px 0 0;
+  background: radial-gradient(circle at 21px 16px, #e2b98a 0 3px, #c9955f 3.5px 6px, #d8aa77 6.5px 9px, #b47a46 9.5px 12px, #6b4223 12.5px 14.5px, transparent 15px) 0 0 / 42px 64px,
+    radial-gradient(circle at 21px 16px, #e2b98a 0 3px, #c9955f 3.5px 6px, #d8aa77 6.5px 9px, #b47a46 9.5px 12px, #6b4223 12.5px 14.5px, transparent 15px) 21px 32px / 42px 64px,
+    #4a2f19 !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2), var(--folk-shadow); }
+[data-theme=folk] .podium > .first .block { box-shadow: inset 0 10px 0 var(--snow), inset 0 0 0 1px rgba(0, 0, 0, .2), var(--folk-shadow); }
+[data-theme=folk] .podium .block * { color: var(--snow) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+
+/* controls: pine green with a stitched edge, flannel for anything that can't be undone */
+[data-theme=folk] .pill { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 600; }
+[data-theme=folk] .pill.dark { background: var(--pine); color: var(--snow); box-shadow: none; }
+[data-theme=folk] .field { color: var(--ink); background: #fffdf7 !important; border: 1.5px solid var(--line) !important; font-weight: 600; }
+[data-theme=folk] .field:focus { outline: 3px solid var(--lamp); outline-offset: 2px; }
+[data-theme=folk] .btn { background: var(--pine); color: var(--snow); font-weight: 700; outline: 1.5px dashed rgba(251, 250, 246, .45); outline-offset: -6px; }
+[data-theme=folk] .btn:hover { background: #3a5a48; }
+[data-theme=folk] :is(.btn.light, .btn.ghost) { background: var(--paper); color: var(--ink); outline-color: rgba(43, 33, 24, .3); box-shadow: inset 0 0 0 1.5px var(--line); }
+[data-theme=folk] .btn:is(.danger, .danger-solid) { background: var(--flannel); color: #fbf3e4; }
+[data-theme=folk] .btn:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+[data-theme=folk] .bar { height: 10px; background: rgba(43, 33, 24, .12); }
+[data-theme=folk] .bar > div { background: var(--pine); }
+[data-theme=folk] .ring { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line), var(--folk-shadow); }
+[data-theme=folk] .ring circle + circle { stroke: var(--flannel); }
+[data-theme=folk] .avatar-pick > div { background: #ebe0c8; }
+[data-theme=folk] .ring-label, [data-theme=folk] :is(.calm-toggle, .read-aloud, .lock-toggle)[aria-pressed=true], [data-theme=folk] .lock-toggle.on { background: var(--pine); color: var(--snow); }
+
+/* Classic's blobs go; a badge is an embroidered flannel patch (pine for a right answer, lake blue while you wait) */
+[data-theme=folk] .shapebox > svg { display: none; }
+[data-theme=folk] .shapebox:has(> div) { --st: #a3352c; border-radius: 50%;
+  background: repeating-linear-gradient(90deg, rgba(20, 10, 8, .22) 0 12px, transparent 12px 24px), repeating-linear-gradient(0deg, rgba(20, 10, 8, .22) 0 12px, transparent 12px 24px), var(--st);
+  box-shadow: inset 0 0 0 7px var(--st), inset 0 0 0 9px rgba(251, 250, 246, .85), 0 0 0 4px #f3ead6, var(--folk-shadow);
+  outline: 2px dashed rgba(251, 250, 246, .7); outline-offset: -16px; rotate: -6deg; }
+[data-theme=folk] .shapebox:has(> div)::after { content: 'Encore'; position: absolute; inset: auto 18% 19%; text-align: center; white-space: nowrap;
+  font: 700 18px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--snow); }
+.phone[data-theme=folk][data-mood=good] .shapebox:has(> div) { --st: #2f4a3b; }
+.phone[data-theme=folk][data-mood=good] .shapebox:has(> div)::after { content: 'Right on'; }
+.phone[data-theme=folk][data-mood=bad] .shapebox:has(> div)::after { content: 'Next verse'; }
+.phone[data-theme=folk][data-mood=locked] .shapebox:has(> div) { --st: #56728c; }
+.phone[data-theme=folk][data-mood=locked] .shapebox:has(> div)::after { content: 'Tuning up'; }
+[data-theme=folk] .shapebox:has(> div) :is(.bignum, .result) { color: var(--snow); translate: 0 -8%; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+
+/* phones: each moment is a set list taped up in the snow */
+.phone[data-theme=folk] .msg { margin: 10px 6px 8px; padding: 30px 16px 22px; }
+.phone[data-theme=folk] .msg > * { flex-shrink: 0; max-width: 100%; }
+.phone[data-theme=folk] .msg h1 { font-size: 46px; }
+.phone[data-theme=folk] .msg .tile { width: 130px; height: 120px; flex: none; padding: 14px !important; justify-content: center; }
+.phone[data-theme=folk] header { background: none; }
+.phone[data-theme=folk] footer { background: var(--pine); color: var(--snow); }
+.phone[data-theme=folk][data-mood=end] .msg { gap: 7px; padding-block: 26px 14px; }
+.phone[data-theme=folk][data-mood=end] .msg > .shapebox { zoom: .6; }
+
+/* studio preview */
+.qstage[data-theme=folk] { padding: 28px 24px 130px; border-radius: 14px; overflow-x: hidden; }
+[data-theme=folk] .flash-deck::before, [data-theme=folk] .flash-deck::after { border: 0; border-radius: 6px; background: #ebe0c8; box-shadow: var(--folk-shadow); }
+
+/* Messages to Recipe card, the seasonal themes, Music, Sports, Diary, Puzzle, Halloween, Newspaper and Folk: the phone lobby shrinks so the avatar picker fits */
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper], [data-theme=folk])[data-mood=lobby] .msg { gap: 8px; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper], [data-theme=folk])[data-mood=lobby] .msg > .avatar { zoom: .6; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper], [data-theme=folk])[data-mood=lobby] .msg p { font-size: 15px; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper], [data-theme=folk])[data-mood=lobby] .avatar-pick { justify-items: center; }
+.phone:is([data-theme=messages], [data-theme=comic], [data-theme=tarot], [data-theme=postcard], [data-theme=chalkboard], [data-theme=typewriter], [data-theme=ticket], [data-theme=recipe], [data-theme=christmas], [data-theme=fall], [data-theme=easter], [data-theme=valentine], [data-theme=music], [data-theme=sports], [data-theme=diary], [data-theme=puzzle], [data-theme=halloween], [data-theme=newspaper], [data-theme=folk])[data-mood=lobby] .avatar-pick > div { zoom: .8; width: 340px; }
 
 /* ---------- Admin dashboard (/admin) ---------- */
 /* Series colors: validated for colorblind separation on white (dataviz validate_palette). Text never uses them. */

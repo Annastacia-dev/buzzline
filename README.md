@@ -183,6 +183,11 @@ all side by side.
   Cards are clippings under a thick-and-thin rule, and the question is the lead headline under a red BREAKING kicker.
   Answers are sections of the paper (front-page red, black opinion, salmon business pages, halftone-grey sport), the
   podium is stacks of papers and badges are red "EXTRA" rubber stamps.
+- **Folk**: a snowy New England folk night in its own palette (not the pastels): a pale winter-dusk sky with falling
+  snow over a pine tree line, hand-lettered Amatic SC headings and Cabin text (the PIN and timer stay in Cabin, to read
+  across a room). Cards are kraft set lists taped up under a buffalo-check flannel band, and the question is
+  "Tonight's set". Answers are flannel, pine, porch light and lake blue, the podium is stacked firewood (snow on the
+  winner's pile) and badges are embroidered flannel patches ("Right on", "Next verse", "Tuning up").
 - **Halloween**: a moonlit night sky with bats and a cobweb in the corner, set in Creepster and Nunito. Cards are
   scorched parchment with green slime dripping over the top, answers glow as a ribbed pumpkin, witch purple, slime and a
   ghost, the podium is three tombstones and badges are pumpkins.
