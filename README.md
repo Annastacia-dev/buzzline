@@ -34,6 +34,8 @@ seconds each of those screens stays up (3 by default).
 Scoring: a correct answer is worth 500–1000 points (faster is more), ×2 on double-points questions,
 plus a streak bonus of +100 for each answer in a row (up to +500). A round ends early once everyone has answered.
 
+**Up to 500 players** can join one game; the 501st is told the game is full.
+
 **Joining late**: players can join any time until the podium. A late joiner starts on 0 at the bottom of the
 standings and plays from the question on screen (or, during a reveal or scoreboard, from the next one).
 
@@ -295,6 +297,17 @@ before then are deleted after 6 hours, so they can't be counted after the fact.
 - **Real-time** uses Supabase Realtime Broadcast: after each change the server pings channel `buzzline:game:<PIN>`,
   and each screen refetches its own view from `/api/view`. Question timers need no background job:
   the first read after the buzzer ends the question. This makes it safe on serverless hosts like Vercel.
+- **Up to 500 players** per game (`MAX_PLAYERS` in `lib/game.ts`). To keep that cheap:
+  - pings only the big screen needs (each answer, each join) go to `buzzline:game:<PIN>:host`, so 500 answers don't
+    become 250,000 messages to phones; phones get the lobby head count on every join up to 50, then every 10th;
+  - phones read their view through `buzz_player_view()`, one database call returning a few hundred bytes (their own
+    score, the question on screen, the head count, the player just ahead and team totals), not the whole quiz and
+    every player;
+  - phones spread their refetches over 0.3s after a ping (0.5s at the buzzer), so they don't all arrive at once;
+  - a phone without a live connection checks `/api/stamp?pin=` (state, question and last update, cached by the CDN
+    for 1s) every ~1.5s and refetches its view only when that changes. Supabase's Free plan allows 200 Realtime
+    connections and Pro 500, so on Free the phones past 200 still play, a second or so behind.
+  - the host lobby switches to compact chips in a scrolling box above 60 players.
 - **Region**: `vercel.json` runs functions in Dublin (`dub1`), next to the Supabase project (eu-west-1).
   If your Supabase project is elsewhere, change it to the nearest Vercel region.
 - **Folders** (`lib/folders.ts`): **+ New folder** above the quiz list, then drag quizzes onto a folder or pick one

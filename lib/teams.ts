@@ -16,9 +16,18 @@ export const validTeams = (n: unknown) => (TEAM_CHOICES as readonly number[]).in
  * team of 5. Empty teams are left out.
  */
 export function teamBoard(teams: number, players: { team?: number | null; score: number }[]): TeamScore[] {
-  return TEAMS.slice(0, teams).map((t, team) => {
+  return teamBoardFrom(teams, TEAMS.slice(0, teams).map((_, team) => {
     const ps = players.filter(p => p.team === team);
-    return { team, name: t.name, emoji: t.emoji, score: ps.length ? Math.round(ps.reduce((a, p) => a + p.score, 0) / ps.length) : 0, players: ps.length };
+    return { team, total: ps.reduce((a, p) => a + p.score, 0), n: ps.length };
+  }));
+}
+
+/** The same standings from each team's total score and player count (as the database adds them up). */
+export function teamBoardFrom(teams: number, sums: { team: number; total: number; n: number }[]): TeamScore[] {
+  return TEAMS.slice(0, teams).map((t, team) => {
+    const s = sums.find(x => x.team === team);
+    const n = s ? Number(s.n) : 0;
+    return { team, name: t.name, emoji: t.emoji, score: n ? Math.round(Number(s!.total) / n) : 0, players: n };
   }).filter(t => t.players > 0).sort((a, b) => b.score - a.score || a.team - b.team);
 }
 
