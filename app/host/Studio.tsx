@@ -671,6 +671,12 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
                     <QuizSelect size="sm" icon="⏱" label={`Question ${ci + 1} time limit`} value={cq.time}
                       onChange={t => setQ(ci, x => { x.time = t; })}
                       options={(TIMES.includes(cq.time) ? TIMES : [...TIMES, cq.time].sort((a, b) => a - b)).map(t => ({ value: t, label: `${t}s` }))} />
+                    {/* Shown only while some other question has a different time limit. */}
+                    {quiz.questions.some(x => x.time !== cq.time) && (
+                      <button type="button" className="btn ghost small time-all" title={`Use ${cq.time}s for every question in this quiz`}
+                        aria-label={`Use ${cq.time} seconds for all ${quiz.questions.length} questions`}
+                        onClick={() => update(z => { z.questions.forEach(x => { x.time = cq.time; }); return z; })}>Apply to all</button>
+                    )}
                     <QuizSelect size="sm" className="kind-pick" label={`Question ${ci + 1} type`} value={kindOf(cq)}
                       onChange={k => setQ(ci, x => setKind(x, k))}
                       options={KINDS.map(k => ({ value: k.id, label: k.name, icon: k.icon, hint: k.hint }))} />
