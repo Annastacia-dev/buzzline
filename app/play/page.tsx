@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { api, refreshGame, Shape, useGameStream, useNow, usePreload } from '@/lib/client';
+import { api, refreshGame, Shape, useGameStream, useNow, usePreload, useSteadyTimes } from '@/lib/client';
 import { GridReveal, clearedAt, revealSeed } from '@/lib/reveal';
 import { Sound, SoundToggle } from '@/lib/sound';
 import { AVATARS, Avatar } from '@/lib/avatars';
@@ -124,6 +124,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
   // Avatar just tapped, shown straight away while the server catches up.
   const [avatar, setAvatar] = useState<number | null>(null);
   const now = useNow(v.state === 'question');
+  const times = useSteadyTimes(`${v.qIndex}`, v.at, now, { startsIn: v.startsIn, remaining: v.remaining });
   const myAvatar = avatar ?? v.avatar;
   // This question's picture during its 3-2-1, and the next one's while this one runs.
   usePreload(v.question?.image, v.nextImage);
@@ -206,10 +207,9 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
 
     case 'question': {
       const q = v.question!;
-      const elapsed = now - v.at;
-      const startsIn = (v.startsIn ?? 0) - elapsed;
+      const startsIn = times.startsIn;
       const total = (v.remaining ?? 0) - (v.startsIn ?? 0);
-      const left = (v.remaining ?? 0) - elapsed;
+      const left = times.remaining;
       const mineHere = picked?.q === v.qIndex ? picked : null;
       const answered = v.myAnswer != null || !!mineHere;
       const mine = v.myAnswer != null && v.myAnswer >= 0 ? v.myAnswer : mineHere?.choice ?? null;

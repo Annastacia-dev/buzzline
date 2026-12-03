@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { browserDb } from './supabase-browser';
 import { SHAPE_PATHS as PATHS } from './shapes';
 
@@ -126,6 +126,27 @@ export function useNow(active: boolean, ms = 100) {
     return () => clearInterval(id);
   }, [active, ms]);
   return active ? now : performance.now();
+}
+
+/**
+ * A question's countdowns that never run backwards. Each view gives them as milliseconds from when it arrived, and a
+ * view that took longer to arrive places the same moment a little later, so the timer stepped back on a refetch:
+ * the 3-2-1 flashed up again over an open question, or a second showed twice. This keeps the earliest estimate of
+ * each moment for one question (`id`), and only takes a later one that moved by over a second (the moment changed).
+ */
+export function useSteadyTimes<K extends string>(id: string, at: number, now: number, spans: Record<K, number | undefined>): Record<K, number> {
+  const kept = useRef<{ id: string; ends: Partial<Record<K, number>> }>({ id: '', ends: {} });
+  if (kept.current.id !== id) kept.current = { id, ends: {} };
+  // The ticking clock can lag a fresh view by up to a tick: never read it as earlier than the view.
+  const t = Math.max(now, at);
+  const out = {} as Record<K, number>;
+  for (const k of Object.keys(spans) as K[]) {
+    const fresh = at + (spans[k] ?? 0), prev = kept.current.ends[k];
+    const end = prev != null && fresh > prev && fresh - prev < 1000 ? prev : fresh;
+    kept.current.ends[k] = end;
+    out[k] = end - t; // below zero once the moment has passed
+  }
+  return out;
 }
 
 // Pictures already asked for, kept so the browser doesn't drop a download before it is used.

@@ -179,7 +179,8 @@ function QuestionView({ v, answered, err, onSubmit, onTimeUp }: {
 }) {
   const now = useNow(true);
   const q = v.question!;
-  const elapsed = now - v.at;
+  // The ticking clock can lag a fresh view by up to a tick: never let time run backwards.
+  const elapsed = Math.max(0, now - v.at);
   const startsIn = (v.startsIn ?? 0) - elapsed;
   const left = (v.remaining ?? 0) - elapsed;
   const total = q.time * 1000;

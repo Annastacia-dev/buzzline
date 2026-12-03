@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { api, refreshGame, Shape, useGameStream, useNow, usePreload, type Stamped } from '@/lib/client';
+import { api, refreshGame, Shape, useGameStream, useNow, usePreload, useSteadyTimes, type Stamped } from '@/lib/client';
 import { Music, Sound, SoundToggle } from '@/lib/sound';
 import { CalmToggle } from '@/lib/calm';
 import { Avatar } from '@/lib/avatars';
@@ -320,11 +320,11 @@ function Ring({ left, total, label }: { left: number; total: number; label?: str
 function QuestionScreen({ h, act, busy }: ScreenProps) {
   const now = useNow(true);
   const q = h.question!;
-  const elapsed = now - h.at;
-  const startsIn = (h.startsIn ?? 0) - elapsed;
-  const left = Math.max(0, (h.remaining ?? 0) - elapsed);
+  const times = useSteadyTimes(`${h.pin}:${h.qIndex}`, h.at, now, { startsIn: h.startsIn, remaining: h.remaining, extraLeft: h.extraLeft });
+  const startsIn = times.startsIn;
+  const left = Math.max(0, times.remaining);
   // Players with extra time may still be answering after the normal buzzer.
-  const extraLeft = Math.max(0, (h.extraLeft ?? 0) - elapsed);
+  const extraLeft = Math.max(0, times.extraLeft);
   const secs = Math.ceil(left / 1000);
   const lastTick = useRef(0);
   const ready = Math.ceil(startsIn / 1000);
