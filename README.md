@@ -297,6 +297,12 @@ before then are deleted after 6 hours, so they can't be counted after the fact.
   the first read after the buzzer ends the question. This makes it safe on serverless hosts like Vercel.
 - **Region**: `vercel.json` runs functions in Dublin (`dub1`), next to the Supabase project (eu-west-1).
   If your Supabase project is elsewhere, change it to the nearest Vercel region.
+- **Folders** (`lib/folders.ts`): **+ New folder** above the quiz list, then drag quizzes onto a folder or pick one
+  from the 📁 menu beside the quiz title (which also has **New folder…**). Folders fold shut, and a folded folder is
+  highlighted when it holds the quiz you have open. ✎ renames a folder (renaming it to another folder's name puts
+  the two together) and ✕ deletes it, keeping its quizzes. A folder is just a name on each quiz in it
+  (`Quiz.folder`), so folders come along with sync and backups; a folder with nothing in it yet is kept in this
+  browser only. Shared copies of a quiz leave the folder behind.
 - **Quizzes** are saved in the host browser's localStorage. Each quiz opens in **Preview** (questions and answers, with the right
   answer hidden); **Edit quiz** shows the answers and lets the host add, edit, duplicate, delete and reorder questions
   (one question at a time, with a scrollable rail of all questions: drag in the rail or use the arrows). **Import spreadsheet** creates a quiz from a Kahoot-format `.xlsx`
