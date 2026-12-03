@@ -26,7 +26,7 @@ export async function homeCard() {
   return new ImageResponse(
     (
       <OgFrame mark={mark} title="Quiz night," accent="for your crowd." subtitle="Questions on the big screen, answers on every phone. The fastest right answers win."
-        pills={['Free', 'No app needed', 'Up to 200 players']}>
+        pills={['Free', 'No app needed', 'Up to 500 players']}>
         <Deck>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', background: C.ink, color: '#fff', borderRadius: 999, padding: '8px 18px', fontSize: 20, fontWeight: 700 }}>Question 3 of 10</div>

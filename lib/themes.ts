@@ -22,6 +22,7 @@ export const THEMES = [
   { id: 'fall', name: 'Fall', blurb: 'Cosy stitched patches on flannel plaid in pumpkin, mustard and rust, with maple leaves', swatch: ['#efd4a8', '#d0611f', '#9c3220', '#6f7a2e'] },
   { id: 'halloween', name: 'Halloween', blurb: 'A moonlit night of bats and cobwebs: parchment cards dripping with slime, glowing answers, tombstones and pumpkins', swatch: ['#1d1030', '#f47b20', '#79d64a', '#8c52dc'] },
   { id: 'newspaper', name: 'Newspaper', blurb: 'A broadsheet front page in newsprint and black ink: headline questions under a red BREAKING kicker, the answers as sections of the paper', swatch: ['#e9e3d3', '#141414', '#c4161c', '#f2c4a4'] },
+  { id: 'folk', name: 'Folk', blurb: 'A snowy New England folk night: set lists taped up under a flannel band, pine woods at dusk, and answers in flannel, pine, porch light and lake blue', swatch: ['#c9d4d6', '#2f4a3b', '#a3352c', '#e0a83e'] },
   { id: 'stick', name: 'Stick Season', blurb: 'A New England autumn evening once the leaves are down: deep pine green with film grain and bare trees, the question a printed notice, answers lettered on parchment in rust, moss and ochre', swatch: ['#293b32', '#e9dfc9', '#a45f42', '#c49a65'] },
   { id: 'easter', name: 'Easter', blurb: 'Painted eggs on a pastel polka-dot cloth, with spring grass along every card', swatch: ['#e4f3ea', '#f7a8bf', '#9fc8f2', '#ffd76a'] },
   { id: 'valentine', name: "Valentine's", blurb: 'Lace doilies and pastel candy hearts on a pink cloth scattered with little hearts', swatch: ['#ffe1e9', '#e23d6d', '#ffc2d4', '#fffafb'] },
@@ -42,11 +43,12 @@ export const themeOf = (v: unknown): ThemeId =>
   THEMES.some(t => t.id === v) ? (v as ThemeId) : (typeof v === 'string' && RENAMED[v]) || DEFAULT_THEME;
 
 /** The ink colour for things drawn outside CSS, such as the lobby QR code. */
-export const themeInk = (t: ThemeId) => (t === 'doodlebug' ? '#1f3fb9' : t === 'inkblot' ? '#111111' : t === 'glass' ? '#2c1d63' : t === 'music' ? '#241c2e' : t === 'sports' ? '#13213c' : t === 'diary' ? '#241318' : t === 'puzzle' ? '#111111' : t === 'newspaper' ? '#141414' : t === 'stick' ? '#293b32' : t === 'halloween' ? '#1d1226' : t === 'christmas' ? '#2a1a14' : t === 'fall' ? '#3b2416' : t === 'easter' ? '#3c3350' : t === 'valentine' ? '#5a1530' : t === 'typewriter' ? '#26221d' : t === 'ticket' ? '#1d1530' : t === 'recipe' ? '#2b2420' : t === 'chalkboard' ? '#1f3a2c' : t === 'postcard' ? '#24324f' : t === 'messages' ? '#111114' : t === 'comic' ? '#14110f' : t === 'tarot' ? '#2b1c46' : t === 'polaroid' ? '#35291f' : t === 'receipt' ? '#27282b' : t === 'retro' ? '#14161f' : t === 'toybox' ? '#3a3d6b' : '#161616');
+export const themeInk = (t: ThemeId) => (t === 'doodlebug' ? '#1f3fb9' : t === 'inkblot' ? '#111111' : t === 'glass' ? '#2c1d63' : t === 'music' ? '#241c2e' : t === 'sports' ? '#13213c' : t === 'diary' ? '#241318' : t === 'puzzle' ? '#111111' : t === 'newspaper' ? '#141414' : t === 'folk' ? '#2b2118' : t === 'stick' ? '#293b32' : t === 'halloween' ? '#1d1226' : t === 'christmas' ? '#2a1a14' : t === 'fall' ? '#3b2416' : t === 'easter' ? '#3c3350' : t === 'valentine' ? '#5a1530' : t === 'typewriter' ? '#26221d' : t === 'ticket' ? '#1d1530' : t === 'recipe' ? '#2b2420' : t === 'chalkboard' ? '#1f3a2c' : t === 'postcard' ? '#24324f' : t === 'messages' ? '#111114' : t === 'comic' ? '#14110f' : t === 'tarot' ? '#2b1c46' : t === 'polaroid' ? '#35291f' : t === 'receipt' ? '#27282b' : t === 'retro' ? '#14161f' : t === 'toybox' ? '#3a3d6b' : '#161616');
 
-/** Confetti for themes whose own palette isn't the pastels (the rest use the default). Newspaper: ticker tape; Stick Season: autumn leaves. */
+/** Confetti for themes whose own palette isn't the pastels (the rest use the default). Newspaper: ticker tape; Folk: snow and flannel; Stick Season: autumn leaves. */
 export const CONFETTI: Partial<Record<ThemeId, readonly string[]>> = {
   newspaper: ['#f8f4ea', '#f8f4ea', '#e9e3d3', '#141414', '#141414', '#c4161c', '#f2c4a4', '#d6d1c4'],
+  folk: ['#fbfaf6', '#fbfaf6', '#fbfaf6', '#a3352c', '#2f4a3b', '#e0a83e', '#56728c', '#f3ead6'],
   stick: ['#a45f42', '#a45f42', '#c49a65', '#c49a65', '#d9a35b', '#8a4a2f', '#536b52', '#e9dfc9'],
 };
 

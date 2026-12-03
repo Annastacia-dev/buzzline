@@ -34,6 +34,8 @@ seconds each of those screens stays up (3 by default).
 Scoring: a correct answer is worth 500–1000 points (faster is more), ×2 on double-points questions,
 plus a streak bonus of +100 for each answer in a row (up to +500). A round ends early once everyone has answered.
 
+**Up to 500 players** can join one game; the 501st is told the game is full.
+
 **Joining late**: players can join any time until the podium. A late joiner starts on 0 at the bottom of the
 standings and plays from the question on screen (or, during a reveal or scoreboard, from the next one).
 
@@ -183,6 +185,11 @@ all side by side.
   Cards are clippings under a thick-and-thin rule, and the question is the lead headline under a red BREAKING kicker.
   Answers are sections of the paper (front-page red, black opinion, salmon business pages, halftone-grey sport), the
   podium is stacks of papers and badges are red "EXTRA" rubber stamps.
+- **Folk**: a snowy New England folk night in its own palette (not the pastels): a pale winter-dusk sky with falling
+  snow over a pine tree line, hand-lettered Amatic SC headings and Cabin text (the PIN and timer stay in Cabin, to read
+  across a room). Cards are kraft set lists taped up under a buffalo-check flannel band, and the question is
+  "Tonight's set". Answers are flannel, pine, porch light and lake blue, the podium is stacked firewood (snow on the
+  winner's pile) and badges are embroidered flannel patches ("Right on", "Next verse", "Tuning up").
 - **Stick Season**: a New England autumn evening once the leaves are down, in its own palette (not the pastels):
   deep pine green with a faint 35mm grain, a faded line of hills and bare trees, and a few autumn leaves in the
   corners (never behind text on phones). Fraunces for headings, numbers and the question; DM Sans for reading;
@@ -304,6 +311,17 @@ before then are deleted after 6 hours, so they can't be counted after the fact.
 - **Real-time** uses Supabase Realtime Broadcast: after each change the server pings channel `buzzline:game:<PIN>`,
   and each screen refetches its own view from `/api/view`. Question timers need no background job:
   the first read after the buzzer ends the question. This makes it safe on serverless hosts like Vercel.
+- **Up to 500 players** per game (`MAX_PLAYERS` in `lib/game.ts`). To keep that cheap:
+  - pings only the big screen needs (each answer, each join) go to `buzzline:game:<PIN>:host`, so 500 answers don't
+    become 250,000 messages to phones; phones get the lobby head count on every join up to 50, then every 10th;
+  - phones read their view through `buzz_player_view()`, one database call returning a few hundred bytes (their own
+    score, the question on screen, the head count, the player just ahead and team totals), not the whole quiz and
+    every player;
+  - phones spread their refetches over 0.3s after a ping (0.5s at the buzzer), so they don't all arrive at once;
+  - a phone without a live connection checks `/api/stamp?pin=` (state, question and last update, cached by the CDN
+    for 1s) every ~1.5s and refetches its view only when that changes. Supabase's Free plan allows 200 Realtime
+    connections and Pro 500, so on Free the phones past 200 still play, a second or so behind.
+  - the host lobby switches to compact chips in a scrolling box above 60 players.
 - **Region**: `vercel.json` runs functions in Dublin (`dub1`), next to the Supabase project (eu-west-1).
   If your Supabase project is elsewhere, change it to the nearest Vercel region.
 - **Folders** (`lib/folders.ts`): **+ New folder** above the quiz list, then drag quizzes onto a folder or pick one
