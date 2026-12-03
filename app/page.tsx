@@ -18,7 +18,7 @@ const steps = [
 const features: { title: string; body: string; tint: string; ink: string; icon: IconName }[] = [
   { title: 'AI writes your quiz', body: 'Pick a topic, how many questions and how hard. Claude drafts it; you tweak what you like.', tint: 'var(--lilac)', ink: 'var(--lilac-ink)', icon: 'sparkle' },
   { title: 'Free, no sign-up', body: 'Hosting and playing are free. No accounts, no app, no ads between rounds.', tint: 'var(--sage)', ink: 'var(--sage-ink)', icon: 'smile' },
-  { title: 'Twenty-six themes', body: 'From Classic pastels to Chalkboard, Newspaper, Music, Sports, Diary and Puzzle, plus Christmas, Halloween, Fall, Easter and Valentine’s for the seasons, matched across every screen.', tint: 'var(--pink)', ink: 'var(--pink-ink)', icon: 'star' },
+  { title: 'Twenty-seven themes', body: 'From Classic pastels to Chalkboard, Newspaper, Folk, Music, Sports, Diary and Puzzle, plus Christmas, Halloween, Fall, Easter and Valentine’s for the seasons, matched across every screen.', tint: 'var(--pink)', ink: 'var(--pink-ink)', icon: 'star' },
   { title: 'Speed scoring', body: '500 to 1,000 points per right answer, streak bonuses and double-points rounds.', tint: 'var(--butter)', ink: 'var(--butter-ink)', icon: 'bolt' },
   { title: 'Pictures & grid reveal', body: 'Add a picture to any question, and reveal it tile by tile as the clock runs.', tint: 'var(--peri)', ink: 'var(--peri-ink)', icon: 'cursor' },
   { title: 'Kahoot import', body: 'Bring a Kahoot-style spreadsheet, or share a quiz with a link.', tint: 'var(--peach)', ink: 'var(--peach-ink)', icon: 'flame' },
@@ -46,6 +46,7 @@ const themeSamples: Record<ThemeId, { q: string; answers: string[]; right: numbe
   fall: { q: 'Which month has Halloween?', answers: ['September', 'October', 'November', 'August'], right: 1, note: 'Warm and cosy. Great for Thanksgiving, harvest fairs and bonfire nights.' },
   halloween: { q: 'What do you carve a jack-o’-lantern from?', answers: ['A pumpkin', 'A turnip', 'A melon', 'A squash'], right: 0, note: 'Trick or treat. Made for costume parties, spooky classrooms and October 31st.' },
   newspaper: { q: 'Which newspaper is known as “the Gray Lady”?', answers: ['The Guardian', 'The New York Times', 'Le Monde', 'The Times'], right: 1, note: 'Hold the front page. Made for current-affairs rounds, news quizzes and journalism classes.' },
+  folk: { q: 'Which US state is known as the Green Mountain State?', answers: ['Maine', 'New Hampshire', 'Vermont', 'Oregon'], right: 2, note: 'Pull up a chair by the fire. Made for music nights, cosy winter rounds and folk-club quizzes.' },
   easter: { q: 'What hides the eggs at Easter?', answers: ['A bunny', 'A fox', 'A duck', 'A mole'], right: 0, note: 'Soft and springy. Lovely for egg hunts, Sunday school and spring breaks.' },
   valentine: { q: 'Which flower means love?', answers: ['Daisy', 'Tulip', 'Red rose', 'Lily'], right: 2, note: 'Sweet and romantic. Made for date nights, Galentine’s and February rounds.' },
   music: { q: 'How many strings does a standard guitar have?', answers: ['Four', 'Five', 'Six', 'Seven'], right: 2, note: 'Turn it up. Made for music rounds, name-that-tune nights and band practice.' },
@@ -261,7 +262,7 @@ export default function Landing() {
                     ? <Scallop color="var(--pink)" size={120} rotate={-18} className={styles.themeDeco} />
                     : <Doodle theme={t.id} name="mascot" size={66} className={`bob ${styles.themeMascot}`} />}
                   <div className={`card ${styles.themeCard}`}>
-                    <div className={styles.liveTop}><span className="pill dark">Q {i + 1} / 12</span><span className={styles.liveTimer}>{[12, 9, 15, 11, 7, 10, 14, 8, 13, 6, 16, 11, 9, 12, 7, 15, 10, 14, 8, 12, 9, 13, 11, 15, 10, 13][i]}</span></div>
+                    <div className={styles.liveTop}><span className="pill dark">Q {i + 1} / 12</span><span className={styles.liveTimer}>{[12, 9, 15, 11, 7, 10, 14, 8, 13, 6, 16, 11, 9, 12, 7, 15, 10, 14, 8, 12, 9, 13, 11, 15, 10, 13, 11][i]}</span></div>
                     <div className={styles.liveQ}>{ex.q}</div>
                     <div className={styles.liveTiles}>
                       {ex.answers.map((a, j) => <div key={a} className={`tile c${j} ${j === ex.right ? 'right' : ''}`}><Shape i={j} />{a}</div>)}
