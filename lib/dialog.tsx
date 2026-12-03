@@ -12,35 +12,43 @@ export interface AskOptions {
   cancel?: string | null;
   /** Main action destroys something: red button, and focus starts on Cancel. */
   danger?: boolean;
+  /** Asks for a line of text (with askText): the field's label, starting value and length limit. */
+  input?: { label: string; value?: string; placeholder?: string; maxLength?: number };
 }
 
-type Pending = AskOptions & { resolve: (ok: boolean) => void };
+type Pending = AskOptions & { resolve: (ok: boolean, text?: string) => void };
 
 /**
- * `const [dialog, ask] = useAlertDialog();` then render `{dialog}` and `if (await ask({...})) ...`.
- * Resolves true for the main button, false for cancel, Escape, or a click on the backdrop.
+ * `const [dialog, ask, askText] = useAlertDialog();` then render `{dialog}` and `if (await ask({...})) ...`.
+ * `ask` resolves true for the main button, false for cancel, Escape, or a click on the backdrop. `askText` (with
+ * `input`) resolves the trimmed text typed, or null if cancelled.
  */
 export function useAlertDialog() {
   const [pending, setPending] = useState<Pending | null>(null);
   const ask = useCallback((o: AskOptions) => new Promise<boolean>(resolve => setPending({ ...o, resolve })), []);
-  const close = useCallback((ok: boolean) => {
-    setPending(p => { p?.resolve(ok); return null; });
+  const askText = useCallback((o: AskOptions & { input: NonNullable<AskOptions['input']> }) =>
+    new Promise<string | null>(resolve => setPending({ ...o, resolve: (ok, text) => resolve(ok && text ? text : null) })), []);
+  const close = useCallback((ok: boolean, text?: string) => {
+    setPending(p => { p?.resolve(ok, text); return null; });
   }, []);
   const dialog = pending ? <AlertDialog {...pending} onClose={close} /> : null;
-  return [dialog, ask] as const;
+  return [dialog, ask, askText] as const;
 }
 
-function AlertDialog({ title, message, confirm = 'OK', cancel = 'Cancel', danger, onClose }: AskOptions & { onClose: (ok: boolean) => void }) {
+function AlertDialog({ title, message, confirm = 'OK', cancel = 'Cancel', danger, input, onClose }: AskOptions & { onClose: (ok: boolean, text?: string) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const safe = useRef<HTMLButtonElement>(null);
   const main = useRef<HTMLButtonElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const [text, setText] = useState(input?.value ?? '');
   const id = useId();
 
   useEffect(() => {
     const d = ref.current!;
     d.showModal();
     // Start on the button that does no harm.
-    (danger && cancel !== null ? safe.current : main.current)?.focus();
+    if (field.current) { field.current.focus(); field.current.select(); }
+    else (danger && cancel !== null ? safe.current : main.current)?.focus();
     return () => d.close();
   }, [danger, cancel]);
 
@@ -52,10 +60,19 @@ function AlertDialog({ title, message, confirm = 'OK', cancel = 'Cancel', danger
       <div className="alert-body">
         <h2 id={`${id}-t`}>{title}</h2>
         {message && <p id={`${id}-m`}>{message}</p>}
-        <div className="alert-actions">
-          {cancel !== null && <button ref={safe} type="button" className="btn light" onClick={() => onClose(false)}>{cancel}</button>}
-          <button ref={main} type="button" className={`btn ${danger ? 'danger-solid' : ''}`} onClick={() => onClose(true)}>{confirm}</button>
-        </div>
+        <form onSubmit={e => { e.preventDefault(); if (!input || text.trim()) onClose(true, text.trim()); }}>
+          {input && (
+            <label className="alert-input">
+              <span>{input.label}</span>
+              <input ref={field} className="field" value={text} onChange={e => setText(e.target.value)}
+                placeholder={input.placeholder} maxLength={input.maxLength} autoComplete="off" />
+            </label>
+          )}
+          <div className="alert-actions">
+            {cancel !== null && <button ref={safe} type="button" className="btn light" onClick={() => onClose(false)}>{cancel}</button>}
+            <button ref={main} type="submit" className={`btn ${danger ? 'danger-solid' : ''}`} disabled={!!input && !text.trim()}>{confirm}</button>
+          </div>
+        </form>
       </div>
     </dialog>
   );

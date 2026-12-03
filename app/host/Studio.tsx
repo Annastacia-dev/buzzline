@@ -23,6 +23,7 @@ import { QUIZZES_KEY, hostedLabel, timesHosted, unionPlays } from '@/lib/plays';
 import SyncDialog from './SyncDialog';
 import { StylePicker, TeamSwitch } from './StylePicker';
 import { SeasonalEffect, effectsOf, type EffectId, type FallId } from '@/lib/effects';
+import { CLOSED_KEY, FOLDERS_KEY, FOLDER_MAX, cleanFolder, folderNames, sameFolder } from '@/lib/folders';
 
 const KEY = QUIZZES_KEY;
 const THEME_KEY = 'bz.theme';
@@ -45,11 +46,17 @@ function setKind(x: Question, kind: QuestionKind) {
   if (kind === 'choice') delete x.kind; else x.kind = kind;
 }
 const uid = () => Math.random().toString(36).slice(2, 10);
+const NEW_FOLDER = '\u0000new';
+/** A copy of a quiz filed in `folder` (none: taken out of its folder). */
+const inFolder = (q: Quiz, folder?: string): Quiz => { const { folder: _, ...rest } = q; return folder ? { ...rest, folder } : rest; };
+const readList = (key: string): string[] => {
+  try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; }
+};
 
 /** Quiz library + editor. Quizzes live in this browser's localStorage. */
 export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: number) => void; error: string }) {
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
-  const [dialog, ask] = useAlertDialog();
+  const [dialog, ask, askText] = useAlertDialog();
   const [selId, setSelId] = useState<string>('');
   const [generating, setGenerating] = useState(false);
   // Preview shows a quiz without giving away the answers; "Edit quiz" shows answers and every control.
@@ -207,6 +214,78 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
     setTab(q ? 'preview' : 'edit'); // a blank quiz opens ready to write
   }
 
+  // ---------- folders ----------
+  const [emptyFolders, setEmptyFolders] = useState<string[]>([]);
+  const [closed, setClosedState] = useState<string[]>([]);
+  const [dragQuiz, setDragQuiz] = useState<string | null>(null);
+  const [dropOn, setDropOn] = useState<string | null>(null); // folder being dragged over ('' = out of folders)
+  useEffect(() => { setEmptyFolders(readList(FOLDERS_KEY)); setClosedState(readList(CLOSED_KEY)); }, []);
+  const folders = folderNames(quizzes, emptyFolders);
+  const setEmpty = (list: string[]) => { const u = [...new Set(list)]; setEmptyFolders(u); localStorage.setItem(FOLDERS_KEY, JSON.stringify(u)); };
+  const setClosed = (list: string[]) => { const u = [...new Set(list)]; setClosedState(u); localStorage.setItem(CLOSED_KEY, JSON.stringify(u)); };
+  const openFolder = (f: string) => { if (closed.includes(f)) setClosed(closed.filter(x => x !== f)); };
+
+  /** Files a quiz in a folder (none: takes it out). A folder left empty stays, so it doesn't vanish under you. */
+  function moveQuiz(id: string, folder?: string) {
+    const q = quizzes.find(x => x.id === id);
+    if (!q || q.folder === folder) return;
+    if (q.folder && !quizzes.some(x => x.id !== id && x.folder === q.folder)) setEmpty([...emptyFolders, q.folder]);
+    commit(l => l.map(x => (x.id === id ? inFolder(x, folder) : x)));
+    if (folder) openFolder(folder);
+  }
+
+  /** Asks for a name and makes the folder (or finds the one already called that), optionally filing a quiz in it. */
+  async function newFolder(moveId?: string) {
+    const name = cleanFolder(await askText({
+      title: 'New folder', message: moveId ? undefined : 'Drag quizzes onto it, or pick it from the 📁 menu above a quiz.',
+      input: { label: 'Folder name', placeholder: 'e.g. Year 7 science', maxLength: FOLDER_MAX }, confirm: 'Create folder',
+    }));
+    if (!name) return;
+    const f = sameFolder(folders, name) ?? name;
+    if (!folders.includes(f)) setEmpty([...emptyFolders, f]);
+    openFolder(f);
+    if (moveId) moveQuiz(moveId, f);
+  }
+
+  /** Renames a folder on every quiz in it. Renaming to another folder's name puts the two together. */
+  async function renameFolder(f: string) {
+    const name = cleanFolder(await askText({ title: `Rename “${f}”`, input: { label: 'Folder name', value: f, maxLength: FOLDER_MAX }, confirm: 'Rename' }));
+    if (!name || name === f) return;
+    const to = sameFolder(folders.filter(x => x !== f), name) ?? name;
+    commit(l => l.map(q => (q.folder === f ? { ...q, folder: to } : q)));
+    setEmpty(emptyFolders.map(x => (x === f ? to : x)));
+    setClosed(closed.filter(x => x !== f && x !== to));
+  }
+
+  /** Removes a folder. Its quizzes are kept: they move out of the folder. */
+  async function deleteFolder(f: string) {
+    const n = quizzes.filter(q => q.folder === f).length;
+    if (n && !await ask({
+      title: `Delete the folder “${f}”?`,
+      message: `The ${n === 1 ? 'quiz' : `${n} quizzes`} in it won’t be deleted: ${n === 1 ? 'it moves' : 'they move'} out of the folder.`,
+      confirm: 'Delete folder',
+    })) return;
+    if (n) commit(l => l.map(q => (q.folder === f ? inFolder(q) : q)));
+    setEmpty(emptyFolders.filter(x => x !== f));
+    setClosed(closed.filter(x => x !== f));
+  }
+
+  /** Drop target props for a folder (or '' for "not in a folder"), taking a quiz dragged from the list. */
+  const dropTarget = (f: string) => ({
+    onDragOver: (e: React.DragEvent) => { if (!dragQuiz) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (dropOn !== f) setDropOn(f); },
+    onDragLeave: (e: React.DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropOn(d => (d === f ? null : d)); },
+    onDrop: (e: React.DragEvent) => { e.preventDefault(); if (dragQuiz) moveQuiz(dragQuiz, f || undefined); setDragQuiz(null); setDropOn(null); },
+  });
+
+  const quizRow = (q: Quiz) => (
+    <button key={q.id} className={q.id === selId ? 'on' : ''} onClick={() => { setSelId(q.id!); setCur(0); setTab('preview'); }}
+      draggable={folders.length > 0}
+      onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', q.title); setDragQuiz(q.id!); }}
+      onDragEnd={() => { setDragQuiz(null); setDropOn(null); }}>
+      {q.title || 'Untitled'}<small>{q.questions.length} question{q.questions.length === 1 ? '' : 's'}{timesHosted(q) > 0 && ` · ${hostedLabel(q)}`}</small>
+    </button>
+  );
+
   // ---------- share links ----------
   const [sharing, setSharing] = useState(false);
 
@@ -215,7 +294,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
     if (!quiz || sharing) return;
     setSharing(true);
     try {
-      const { id } = await api<{ id: string }>('/api/share', { quiz: { ...quiz, theme, effect, fall } });
+      const { id } = await api<{ id: string }>('/api/share', { quiz: { ...inFolder(quiz), theme, effect, fall } });
       const url = `${location.origin}/host?quiz=${id}`;
       const copied = await navigator.clipboard?.writeText(url).then(() => true, () => false);
       ask({
@@ -419,13 +498,46 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
         <button className="btn small ai" onClick={() => setGenerating(true)}>✨ Generate with AI</button>
         <button className="btn ghost small" onClick={() => setImporting(true)} title="A Kahoot-format .xlsx spreadsheet, or a PowerPoint .pptx (question slides, or any deck for Claude to turn into a quiz)">⇪ Import</button>
         <button type="button" className="linkbtn" onClick={downloadTemplate}>Download spreadsheet template</button>
-        <h3>Your quizzes</h3>
-        <div className="qlist">
-          {quizzes.map(q => (
-            <button key={q.id} className={q.id === selId ? 'on' : ''} onClick={() => { setSelId(q.id!); setCur(0); setTab('preview'); }}>
-              {q.title || 'Untitled'}<small>{q.questions.length} question{q.questions.length === 1 ? '' : 's'}{timesHosted(q) > 0 && ` · ${hostedLabel(q)}`}</small>
-            </button>
-          ))}
+        <div className="qlist-head">
+          <h3>Your quizzes</h3>
+          <button type="button" className="linkbtn" onClick={() => newFolder()}>+ New folder</button>
+        </div>
+        <div className={`qlist ${dragQuiz ? 'dragging' : ''}`}>
+          {folders.map(f => {
+            const inside = quizzes.filter(q => q.folder === f);
+            const open = !closed.includes(f);
+            return (
+              <div key={f} className={`qfolder ${dropOn === f ? 'drop' : ''}`} {...dropTarget(f)}>
+                <div className={`qfolder-head ${!open && inside.some(q => q.id === selId) ? 'has-sel' : ''}`}
+                  title={!open && inside.some(q => q.id === selId) ? 'The quiz you have open is in this folder' : undefined}>
+                  <button type="button" className="qfolder-toggle" aria-expanded={open} onClick={() => setClosed(open ? [...closed, f] : closed.filter(x => x !== f))}>
+                    <span className="qfolder-caret" aria-hidden>{open ? '▾' : '▸'}</span>
+                    <span aria-hidden>{open ? '📂' : '📁'}</span>
+                    <span className="qfolder-name">{f}</span>
+                    <small aria-label={`${inside.length} quiz${inside.length === 1 ? '' : 'zes'}`}>{inside.length}</small>
+                  </button>
+                  <button type="button" className="iconbtn" title="Rename folder" aria-label={`Rename folder ${f}`} onClick={() => renameFolder(f)}>✎</button>
+                  <button type="button" className="iconbtn" title="Delete folder (keeps its quizzes)" aria-label={`Delete folder ${f}`} onClick={() => deleteFolder(f)}>✕</button>
+                </div>
+                {open && (
+                  <div className="qfolder-list">
+                    {inside.map(quizRow)}
+                    {!inside.length && <p className="qfolder-empty">Empty. Drag a quiz here.</p>}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {folders.length > 0 && quizzes.some(q => !q.folder) && (
+            <div className={`qfolder loose ${dropOn === '' ? 'drop' : ''}`} {...dropTarget('')}>
+              <h4 className="qfolder-loose">Not in a folder</h4>
+              {quizzes.filter(q => !q.folder).map(quizRow)}
+            </div>
+          )}
+          {!folders.length && quizzes.map(quizRow)}
+          {folders.length > 0 && dragQuiz && !quizzes.some(q => !q.folder) && (
+            <div className={`qfolder loose drop-out ${dropOn === '' ? 'drop' : ''}`} {...dropTarget('')}>Drop here to take it out of its folder</div>
+          )}
         </div>
         <div style={{ marginTop: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn ghost small" onClick={() => addQuiz(sampleQuiz(), 'sample')}>Add sample</button>
@@ -443,6 +555,9 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
         <section className="editor">
           <div className="editor-top">
             <input className="field" value={quiz.title} onChange={e => update(z => ({ ...z, title: e.target.value }))} placeholder="Quiz title" aria-label="Quiz title" title="Click to rename" maxLength={120} />
+            <QuizSelect size="sm" className="folder-pick" icon="📁" label="Folder for this quiz" value={quiz.folder ?? ''}
+              onChange={v => (v === NEW_FOLDER ? newFolder(quiz.id) : moveQuiz(quiz.id!, v || undefined))}
+              options={[{ value: '', label: 'No folder' }, ...folders.map(f => ({ value: f, label: f })), { value: NEW_FOLDER, label: 'New folder…', icon: '＋' }]} />
             <StylePicker theme={theme} effect={effect} fall={fall} onTheme={setTheme} onEffect={setEffect} onFall={setFall} />
             <TeamSwitch teams={teams} onChange={setTeams} />
             <button className="btn" onClick={() => {
