@@ -187,7 +187,12 @@ export async function createGame(quiz: Quiz, teamsIn?: unknown) {
   throw new GameError('Could not allocate a PIN, try again', 503);
 }
 
-export async function join(pinIn: unknown, nameIn: unknown) {
+/**
+ * Adds a player. `before` is the player this device already had in the game (its id and token), if any: someone who
+ * went back to the join page and joined again is one person, so that earlier player is removed rather than left on
+ * the list as a second, idle player.
+ */
+export async function join(pinIn: unknown, nameIn: unknown, before?: unknown) {
   const g = await mustGame(pinIn);
   // Players can join late, any time before the game is over (they start on 0 and play from the next question they see).
   if (g.state === 'end') throw new GameError('That game has finished');
@@ -199,19 +204,36 @@ export async function join(pinIn: unknown, nameIn: unknown) {
     if (bad) throw new GameError(bad, 400);
   }
 
-  const { data: taken, error: cErr } = await db().from('buzz_players').select('avatar, team').eq('pin', g.pin);
+  // The device's earlier player in this game, if its id and token still match one.
+  const prev = (before ?? {}) as { id?: unknown; token?: unknown };
+  let replaced: string | null = null;
+  if (typeof prev.id === 'string' && typeof prev.token === 'string') {
+    const { data, error } = await db().from('buzz_players').select('id').eq('id', prev.id).eq('token', prev.token).eq('pin', g.pin).maybeSingle();
+    fail(error);
+    replaced = (data?.id as string | undefined) ?? null;
+  }
+
+  const { data: all, error: cErr } = await db().from('buzz_players').select('id, name, avatar, team').eq('pin', g.pin);
   fail(cErr);
-  const count = taken?.length ?? 0;
+  const taken = (all ?? []).filter(p => p.id !== replaced);
+  // Checked before the earlier player is removed, so a taken nickname leaves this device still in the game.
+  if (!g.random_names && taken.some(p => String(p.name).toLowerCase() === name.toLowerCase())) throw new GameError('That nickname is taken');
+  const count = taken.length;
   if (count >= MAX_PLAYERS) throw new GameError('Game is full');
 
   // A random avatar nobody in this game has yet (any, once all are used).
-  const used = new Set((taken ?? []).map(p => p.avatar));
+  const used = new Set(taken.map(p => p.avatar));
   const free = Array.from({ length: avatarCount }, (_, i) => i).filter(i => !used.has(i));
   const pool = free.length ? free : Array.from({ length: avatarCount }, (_, i) => i);
   const avatar = pool[crypto.randomInt(pool.length)];
 
+  if (replaced) {
+    const { error } = await db().from('buzz_players').delete().eq('id', replaced).eq('pin', g.pin);
+    fail(error);
+  }
+
   const tok = token();
-  const team = g.teams ? smallestTeam(g.teams, taken ?? []) : null;
+  const team = g.teams ? smallestTeam(g.teams, taken) : null;
   // A late joiner goes to the bottom of the standings until the next question is scored.
   const rank = g.state === 'lobby' ? 0 : count + 1;
   let id: string | undefined;

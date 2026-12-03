@@ -24,6 +24,8 @@ export default function JoinForm() {
     const qp = new URLSearchParams(location.search).get('pin');
     if (qp) { linkPin.current = qp; setPin(qp); }
     setName(localStorage.getItem('bz.lastName') ?? '');
+    // Coming back here with the browser's Back button shows this form as it was left, still "Joining…": free it.
+    setBusy(false);
   }, []);
 
   useEffect(() => {
@@ -48,7 +50,13 @@ export default function JoinForm() {
     e.preventDefault();
     setErr(''); setBusy(true);
     try {
-      const r = await api<{ id: string; token: string; pin: string }>('/api/join', { pin: pin.trim(), name: name.trim() });
+      // Already playing this game from this tab (and came back here)? Then this join replaces that player.
+      let before: { id: string; token: string } | undefined;
+      try {
+        const s = JSON.parse(sessionStorage.getItem('bz.player') ?? 'null');
+        if (s?.pin === pin.trim()) before = { id: s.id, token: s.token };
+      } catch {}
+      const r = await api<{ id: string; token: string; pin: string }>('/api/join', { pin: pin.trim(), name: name.trim(), before });
       if (!shown?.randomNames) localStorage.setItem('bz.lastName', name.trim());
       sessionStorage.setItem('bz.player', JSON.stringify(r));
       router.push('/play');
