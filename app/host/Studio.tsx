@@ -23,7 +23,7 @@ import { QUIZZES_KEY, hostedLabel, timesHosted, unionPlays } from '@/lib/plays';
 import SyncDialog from './SyncDialog';
 import { StylePicker, TeamSwitch } from './StylePicker';
 import { SeasonalEffect, effectsOf, type EffectId, type FallId } from '@/lib/effects';
-import { CLOSED_KEY, FOLDERS_KEY, FOLDER_MAX, cleanFolder, folderNames, sameFolder } from '@/lib/folders';
+import { OPEN_KEY, FOLDERS_KEY, FOLDER_MAX, cleanFolder, folderNames, sameFolder } from '@/lib/folders';
 
 const KEY = QUIZZES_KEY;
 const THEME_KEY = 'bz.theme';
@@ -216,14 +216,15 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
 
   // ---------- folders ----------
   const [emptyFolders, setEmptyFolders] = useState<string[]>([]);
-  const [closed, setClosedState] = useState<string[]>([]);
+  // Folders start folded shut; this lists the ones opened in this browser.
+  const [opened, setOpenedState] = useState<string[]>([]);
   const [dragQuiz, setDragQuiz] = useState<string | null>(null);
   const [dropOn, setDropOn] = useState<string | null>(null); // folder being dragged over ('' = out of folders)
-  useEffect(() => { setEmptyFolders(readList(FOLDERS_KEY)); setClosedState(readList(CLOSED_KEY)); }, []);
+  useEffect(() => { setEmptyFolders(readList(FOLDERS_KEY)); setOpenedState(readList(OPEN_KEY)); }, []);
   const folders = folderNames(quizzes, emptyFolders);
   const setEmpty = (list: string[]) => { const u = [...new Set(list)]; setEmptyFolders(u); localStorage.setItem(FOLDERS_KEY, JSON.stringify(u)); };
-  const setClosed = (list: string[]) => { const u = [...new Set(list)]; setClosedState(u); localStorage.setItem(CLOSED_KEY, JSON.stringify(u)); };
-  const openFolder = (f: string) => { if (closed.includes(f)) setClosed(closed.filter(x => x !== f)); };
+  const setOpened = (list: string[]) => { const u = [...new Set(list)]; setOpenedState(u); localStorage.setItem(OPEN_KEY, JSON.stringify(u)); };
+  const openFolder = (f: string) => { if (!opened.includes(f)) setOpened([...opened, f]); };
 
   /** Files a quiz in a folder (none: takes it out). A folder left empty stays, so it doesn't vanish under you. */
   function moveQuiz(id: string, folder?: string) {
@@ -254,7 +255,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
     const to = sameFolder(folders.filter(x => x !== f), name) ?? name;
     commit(l => l.map(q => (q.folder === f ? { ...q, folder: to } : q)));
     setEmpty(emptyFolders.map(x => (x === f ? to : x)));
-    setClosed(closed.filter(x => x !== f && x !== to));
+    setOpened([...opened.filter(x => x !== f), to]);
   }
 
   /** Removes a folder. Its quizzes are kept: they move out of the folder. */
@@ -267,7 +268,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
     })) return;
     if (n) commit(l => l.map(q => (q.folder === f ? inFolder(q) : q)));
     setEmpty(emptyFolders.filter(x => x !== f));
-    setClosed(closed.filter(x => x !== f));
+    setOpened(opened.filter(x => x !== f));
   }
 
   /** Drop target props for a folder (or '' for "not in a folder"), taking a quiz dragged from the list. */
@@ -505,12 +506,12 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
         <div className={`qlist ${dragQuiz ? 'dragging' : ''}`}>
           {folders.map(f => {
             const inside = quizzes.filter(q => q.folder === f);
-            const open = !closed.includes(f);
+            const open = opened.includes(f);
             return (
               <div key={f} className={`qfolder ${dropOn === f ? 'drop' : ''}`} {...dropTarget(f)}>
                 <div className={`qfolder-head ${!open && inside.some(q => q.id === selId) ? 'has-sel' : ''}`}
                   title={!open && inside.some(q => q.id === selId) ? 'The quiz you have open is in this folder' : undefined}>
-                  <button type="button" className="qfolder-toggle" aria-expanded={open} onClick={() => setClosed(open ? [...closed, f] : closed.filter(x => x !== f))}>
+                  <button type="button" className="qfolder-toggle" aria-expanded={open} onClick={() => setOpened(open ? opened.filter(x => x !== f) : [...opened, f])}>
                     <span className="qfolder-caret" aria-hidden>{open ? '▾' : '▸'}</span>
                     <span aria-hidden>{open ? '📂' : '📁'}</span>
                     <span className="qfolder-name">{f}</span>

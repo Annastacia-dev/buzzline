@@ -2,7 +2,7 @@
 // the quizzes. Folders with nothing in them yet are remembered in this browser only, until a quiz goes in.
 
 export const FOLDERS_KEY = 'bz.folders';        // empty folders made in this browser
-export const CLOSED_KEY = 'bz.folders.closed';  // folders folded shut in the sidebar
+export const OPEN_KEY = 'bz.folders.open';      // folders opened in the sidebar (they start folded shut)
 export const FOLDER_MAX = 40;
 
 /** A folder name tidied up (spaces squeezed, trimmed, at most 40 characters), or undefined if there's nothing left. */
