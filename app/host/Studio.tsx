@@ -8,6 +8,7 @@ import GenerateDialog from './GenerateDialog';
 import { TIMES } from '@/lib/spreadsheet';
 import ImportDialog from './ImportDialog';
 import MoreMenu from './MoreMenu';
+import { Tour, TOUR_KEY } from './Tour';
 import { downloadTemplate } from '@/lib/template';
 import { QuizSelect } from '@/lib/select';
 import { api, beacon, Shape } from '@/lib/client';
@@ -92,6 +93,14 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
   const [syncSecret, setSyncSecret] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState('');
   const [syncOpen, setSyncOpen] = useState(false);
+  // The tour: once, for someone opening the studio for the first time (nothing saved yet), and not over a link that
+  // opens something straight away (?ai, ?quiz, ?pack…). "Take the tour" shows it again.
+  const [touring, setTouring] = useState(false);
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(TOUR_KEY) && !localStorage.getItem('bz.quizzes') && !location.search) setTouring(true);
+    } catch {}
+  }, []);
   const deleted = useRef<Tombstone[]>([]);
   const synced = useRef(''); // fingerprint of the last library the server confirmed
 
@@ -491,12 +500,13 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
       {dialog}
       {syncOpen && <SyncDialog secret={syncSecret} status={syncStatus} onEnable={enableSync} onDisable={disableSync} onClose={() => setSyncOpen(false)} />}
       {importing && <ImportDialog onClose={() => setImporting(false)} onImport={q => addQuiz(q, 'import')} onRestore={list => { setImporting(false); restore(list); }} />}
+      {touring && !generating && !importing && !syncOpen && <Tour onClose={() => setTouring(false)} />}
       {generating && <GenerateDialog onClose={() => setGenerating(false)} onDone={q => { setGenerating(false); addQuiz(q, 'ai'); }} />}
       <aside className="side">
         <Link href="/" className="logo">Buzzline<span className="dot" /></Link>
-        <button className="btn small" onClick={() => addQuiz(undefined, 'blank')}>+ New quiz</button>
-        <button className="btn small ai" onClick={() => setGenerating(true)}>✨ Generate with AI</button>
-        <button className="btn ghost small" onClick={() => setImporting(true)} title="A Kahoot-format .xlsx spreadsheet, or a PowerPoint .pptx (question slides, or any deck for Claude to turn into a quiz)">⇪ Import</button>
+        <button className="btn small" data-tour="create" onClick={() => addQuiz(undefined, 'blank')}>+ New quiz</button>
+        <button className="btn small ai" data-tour="create" onClick={() => setGenerating(true)}>✨ Generate with AI</button>
+        <button className="btn ghost small" data-tour="create" onClick={() => setImporting(true)} title="A Kahoot-format .xlsx spreadsheet, or a PowerPoint .pptx (question slides, or any deck for Claude to turn into a quiz)">⇪ Import</button>
         <button type="button" className="linkbtn" onClick={downloadTemplate}>Download spreadsheet template</button>
         <div className="qlist-head">
           <h3>Your quizzes</h3>
@@ -539,7 +549,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
             <div className={`qfolder loose drop-out ${dropOn === '' ? 'drop' : ''}`} {...dropTarget('')}>Drop here to take it out of its folder</div>
           )}
         </div>
-        <div style={{ marginTop: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div data-tour="save" style={{ marginTop: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn ghost small" onClick={() => addQuiz(sampleQuiz(), 'sample')}>Add sample</button>
           <button className="btn ghost small" onClick={backup} title="Download all your quizzes as one file. Import restores it in any browser.">⤓ Back up</button>
           <button className={`btn ghost small sync-btn ${syncSecret ? 'on' : ''}`} onClick={() => setSyncOpen(true)}
@@ -547,6 +557,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
             ☁️ {syncSecret ? 'Synced' : 'Sync devices'}
           </button>
           <button type="button" className="linkbtn side-restore" onClick={() => fileRef.current?.click()}>Restore a backup</button>
+          <button type="button" className="linkbtn" onClick={() => setTouring(true)}>Take the tour</button>
           <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={e => { restoreFile(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
       </aside>
@@ -560,7 +571,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
               options={[{ value: '', label: 'No folder' }, ...folders.map(f => ({ value: f, label: f })), { value: NEW_FOLDER, label: 'New folder…', icon: '＋' }]} />
             <StylePicker theme={theme} effect={effect} fall={fall} onTheme={setTheme} onEffect={setEffect} onFall={setFall} />
             <TeamSwitch teams={teams} onChange={setTeams} />
-            <button className="btn" onClick={() => {
+            <button className="btn" data-tour="host" onClick={() => {
               // Saved first (an untouched sample isn't yet), so the finished game has a quiz to be counted on.
               commit(l => l);
               onHost({ ...quiz, theme, effect, fall }, teams);

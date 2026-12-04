@@ -4782,3 +4782,21 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .adm-signin-card h1 { font-size: 34px; }
 .adm-signin-card p { margin: 0; color: var(--muted); }
 .adm-gsi { min-height: 44px; }
+
+/* ---------- Studio tour (app/host/Tour.tsx) ---------- */
+.tour { position: fixed; inset: 0; z-index: 900; }
+.tour-shade { position: absolute; inset: 0; }
+.tour-shade.dim { background: rgba(22, 22, 22, .55); }
+/* The spotlight: a clear box whose huge shadow dims everything around it. */
+.tour-spot { position: fixed; border-radius: 16px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 9999px rgba(22, 22, 22, .55);
+  pointer-events: none; transition: top .3s ease, left .3s ease, width .3s ease, height .3s ease; }
+.tour-card { position: fixed; width: min(360px, calc(100vw - 24px)); display: grid; gap: 8px; padding: 18px 20px 16px;
+  background: var(--paper); color: var(--ink); border-radius: 18px; box-shadow: 0 0 0 1.5px var(--ink), 0 18px 40px rgba(22, 22, 22, .25);
+  transition: top .3s ease, left .3s ease; animation: pop .25s cubic-bezier(.3, 1.4, .5, 1); }
+.tour-card.docked { width: calc(100vw - 24px); }
+.tour-card h2 { font-size: 22px; line-height: 1.15; }
+.tour-card p { color: var(--muted); font-size: 15px; line-height: 1.45; }
+.tour-count { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.tour-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.tour-actions .spacer { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; animation: none; } }
