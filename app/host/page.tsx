@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, refreshGame, Shape, useGameStream, useNow, usePreload, useSteadyTimes, type Stamped } from '@/lib/client';
 import { Music, Sound, SoundToggle } from '@/lib/sound';
+import { FullscreenToggle, useFullscreenKey } from '@/lib/fullscreen';
 import { CalmToggle } from '@/lib/calm';
 import { Avatar } from '@/lib/avatars';
 import { Confetti } from '@/lib/confetti';
@@ -74,6 +75,7 @@ function Stage({ session, onLeave }: { session: HostSession; onLeave: () => void
   const setAutoSecs = (n: number) => { setAutoSecsState(n); localStorage.setItem('bz.autoSecs', String(n)); };
   const [dialog, ask] = useAlertDialog();
   const [report, setReport] = useState(false);
+  useFullscreenKey();
   const step = v && 'qIndex' in v ? `${v.state}:${v.qIndex}` : v?.state;
 
   useEffect(() => { if (v?.state === 'closed') onLeave(); }, [v?.state, onLeave]);
@@ -120,6 +122,7 @@ function Stage({ session, onLeave }: { session: HostSession; onLeave: () => void
               <span aria-hidden>{h.locked ? '🔒' : '🔓'}</span>{h.locked ? 'Locked' : 'Lock'}
             </button>
           )}
+          <FullscreenToggle />
           <CalmToggle />
           <SoundToggle />
           {/* On the podium the game is over: no "End game", the report instead. */}
