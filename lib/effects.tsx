@@ -107,7 +107,8 @@ export function SeasonalEffect({ effect, fall, contained = false }: { effect?: E
 
     const size = () => {
       const box = contained ? canvas.parentElement!.getBoundingClientRect() : { width: innerWidth, height: innerHeight };
-      const dpr = Math.min(2, devicePixelRatio || 1);
+      // 1.5× is plenty for small moving shapes, and far fewer pixels to draw (and to send when the tab is cast to a TV).
+      const dpr = Math.min(1.5, devicePixelRatio || 1);
       w = box.width; h = box.height;
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
@@ -149,6 +150,23 @@ export function SeasonalEffect({ effect, fall, contained = false }: { effect?: E
     };
     if (drop) ps = Array.from({ length: count() }, () => spawn(false));
 
+    // A snowflake drawn once (with its soft rim) and stamped for every flake: blurring 140 flakes a frame was costly.
+    const FLAKE_R = 12, FLAKE_PAD = 10;
+    const flake = drop === 'snow' ? (() => {
+      const k = Math.min(1.5, devicePixelRatio || 1), half = FLAKE_R + FLAKE_PAD;
+      const c = document.createElement('canvas');
+      c.width = c.height = Math.ceil(half * 2 * k);
+      const x = c.getContext('2d')!;
+      x.scale(k, k);
+      x.fillStyle = '#fff';
+      // A soft blue-grey rim so white flakes still read on cream and white themes (scaled for a 12px flake).
+      x.shadowColor = 'rgba(50, 80, 130, .8)'; x.shadowBlur = 12;
+      x.beginPath(); x.arc(half, half, FLAKE_R, 0, Math.PI * 2); x.fill();
+      x.shadowBlur = 0;
+      x.strokeStyle = 'rgba(90, 120, 175, .75)'; x.lineWidth = 3; x.stroke();
+      return c;
+    })() : null;
+
     const burst = () => {
       const x = w * (0.12 + Math.random() * 0.76), y = h * (0.1 + Math.random() * 0.35);
       const c = pick(SPARK);
@@ -169,12 +187,9 @@ export function SeasonalEffect({ effect, fall, contained = false }: { effect?: E
         p.y += p.vy * dt;
         ctx.globalAlpha = drop === 'stars' ? p.a * (0.7 + 0.3 * Math.sin(now / 300 + p.r * 7)) : p.a;
         ctx.fillStyle = p.c;
-        if (drop === 'snow') {
-          // A soft blue-grey rim so white flakes still read on cream and white themes.
-          ctx.shadowColor = 'rgba(50, 80, 130, .8)'; ctx.shadowBlur = 5;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = 'rgba(90, 120, 175, .75)'; ctx.lineWidth = 1.2; ctx.stroke();
+        if (flake) {
+          const size = (FLAKE_R + FLAKE_PAD) * 2 * (p.r / FLAKE_R);
+          ctx.drawImage(flake, p.x - size / 2, p.y - size / 2, size, size);
           continue;
         }
         ctx.save(); ctx.translate(p.x, p.y);
@@ -205,7 +220,12 @@ export function SeasonalEffect({ effect, fall, contained = false }: { effect?: E
       ctx.globalCompositeOperation = 'source-over';
     };
 
+    // 30 frames a second is smooth for drifting snow and leaves, and half the full-screen change of 60 (a lot less
+    // on 120Hz screens): what makes a game cast from a laptop to a TV stutter is the whole screen changing every frame.
+    const STEP = 1000 / 30;
     const frame = (now: number) => {
+      if (!still) raf = requestAnimationFrame(frame);
+      if (!still && now - last < STEP - 4) return; // (calm mode draws the lights once, straight away)
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       ctx.clearRect(0, 0, w, h);
@@ -217,7 +237,6 @@ export function SeasonalEffect({ effect, fall, contained = false }: { effect?: E
       // The lights hang in front of anything falling.
       if (deco === 'lights') lights(ctx, w, now, still);
       ctx.globalAlpha = 1;
-      if (!still) raf = requestAnimationFrame(frame);
     };
     if (still) { if (deco === 'lights') frame(performance.now()); }
     else raf = requestAnimationFrame(frame);
