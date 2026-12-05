@@ -807,8 +807,8 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 [data-theme=doodlebug] .bars > div .shape { fill: var(--ink); }
 [data-theme=doodlebug] .bars .col { border: 2.5px solid var(--ink); border-radius: 60px 20px 6px 6px / 20px 40px 6px 6px; }
 
-/* blue screens: the colours flip, like the splash of a sketchbook app */
-[data-theme=doodlebug] .countdown-overlay,
+/* blue screens on phones: the colours flip, like the splash of a sketchbook app (the big screen's countdowns stay on
+   paper: see "Countdowns on paper" below) */
 .phone[data-theme=doodlebug]:is([data-mood=ready], [data-mood=lobby]) {
   --ink: #fbf6ea; --paper: #2e4fcf; --muted: #cfd8f6; --line: rgba(251, 246, 234, .35); --bg: #1f3fb9;
   background: #1f3fb9; color: var(--ink);
@@ -964,8 +964,8 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 [data-theme=inkblot] .tile.right { box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--ink); }
 [data-theme=inkblot] .ans-edit input[type=text] { color: var(--ink); }
 
-/* black screens: the countdowns and the phone's waiting screens flip to white on ink */
-[data-theme=inkblot] .countdown-overlay,
+/* black screens: the phone's waiting screens flip to white on ink (the big screen's countdowns stay on paper: see
+   "Countdowns on paper" below) */
 .phone[data-theme=inkblot]:is([data-mood=ready], [data-mood=lobby]) {
   --ink: #ffffff; --paper: #1d1d1d; --muted: #b9b9b9; --line: rgba(255, 255, 255, .3); --bg: #111111; --disc: #2c2c2c;
   background: #111111; color: var(--ink);
@@ -4800,3 +4800,12 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .tour-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .tour-actions .spacer { flex: 1; }
 @media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; animation: none; } }
+
+/* ---------- Countdowns on paper (Inkblot, Doodlebug) ----------
+   On the big screen these themes' countdowns used to flip the whole screen to solid ink (black, or Doodlebug's
+   blue) and back to paper at every question. A full-screen flip like that is the hardest thing to stream when the
+   host casts the tab to a TV: the picture broke up and arrived late right as each question came in. The countdown
+   now stays on the question's own paper, with the number in a solid ink badge so it still reads as the theme. */
+:is([data-theme=inkblot], [data-theme=doodlebug]) .countdown-overlay { background: var(--bg); color: var(--ink); }
+:is([data-theme=inkblot], [data-theme=doodlebug]) .countdown-overlay .shapebox:has(.bignum) > svg path { fill: var(--ink); }
+:is([data-theme=inkblot], [data-theme=doodlebug]) .countdown-overlay .bignum { color: var(--paper); }

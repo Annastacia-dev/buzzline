@@ -203,11 +203,13 @@ function startTrack(name: TrackName) {
       }
     }
   };
-  // Schedule a little ahead on a timer; skip ahead (rather than burst) if the tab was throttled.
+  // Schedule ahead on a timer; skip ahead (rather than burst) if the tab was throttled. Notes are queued 0.6s ahead,
+  // so a busy moment (a new question rendering, or the laptop also casting the tab to a TV) doesn't drop any:
+  // with 0.15s, a stall that long skipped notes and the music stuttered like a scratched CD.
   const timer = window.setInterval(() => {
     if (next < c.currentTime - 0.05) next = c.currentTime + 0.02;
-    while (next < c.currentTime + 0.15) { play(step, next); next += sp; step = (step + 1) % loop; }
-  }, 25);
+    while (next < c.currentTime + 0.6) { play(step, next); next += sp; step = (step + 1) % loop; }
+  }, 50);
   playing = { name, timer, gain };
 }
 
