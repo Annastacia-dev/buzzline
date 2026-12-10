@@ -7,7 +7,7 @@ import Reel from './Reel';
 import styles from './landing.module.css';
 import { FAQ, FEATURES, SITE, SITE_URL } from '@/lib/site';
 import { Doodle } from '@/lib/doodles';
-import { THEMES, hasDoodles, type ThemeId } from '@/lib/themes';
+import { THEMES, THEME_GROUPS, hasDoodles, type ThemeId } from '@/lib/themes';
 
 const steps = [
   { n: '1', title: 'Type a topic', body: 'AI writes the questions in seconds. Edit anything, or write your own.' },
@@ -253,9 +253,12 @@ export default function Landing() {
             player&apos;s phone all match.
           </p>
         </div>
+        {THEME_GROUPS.map(g => (
+        <div key={g.id} className={styles.themeGroup}>
+        <div className={styles.themeGroupHead}><h3>{g.name}</h3><p>{g.blurb}</p></div>
         <div className={styles.themes}>
-          {THEMES.map((t, i) => {
-            const ex = themeSamples[t.id];
+          {g.themes.map(t => {
+            const ex = themeSamples[t.id], i = THEMES.findIndex(x => x.id === t.id);
             return (
               <figure key={t.id} className={styles.theme}>
                 <div className={styles.themeStage} data-theme={t.id} aria-hidden>
@@ -271,13 +274,15 @@ export default function Landing() {
                   </div>
                 </div>
                 <figcaption>
-                  <h3>{t.name}</h3>
+                  <h4>{t.name}</h4>
                   <p>{t.blurb}. {ex.note}</p>
                 </figcaption>
               </figure>
             );
           })}
         </div>
+        </div>
+        ))}
       </section>
 
       {/* ---------- FAQ (also published as structured data above) ---------- */}
