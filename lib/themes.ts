@@ -35,6 +35,35 @@ export const THEMES = [
 export type ThemeId = (typeof THEMES)[number]['id'];
 export const DEFAULT_THEME: ThemeId = 'classic';
 
+/** The categories themes are listed under, in order. */
+const GROUPS = [
+  { id: 'playful', name: 'Playful & Illustrative', blurb: 'Friendly, colourful, approachable designs with illustrated or tactile elements.' },
+  { id: 'print', name: 'Editorial & Print', blurb: 'Inspired by printed materials, publications and traditional typography.' },
+  { id: 'nostalgic', name: 'Nostalgic & Travel', blurb: 'Physical memorabilia, vintage technology, photography and travel ephemera.' },
+  { id: 'pop', name: 'Pop Culture & Entertainment', blurb: 'Inspired by media, entertainment, communication and popular culture.' },
+  { id: 'fandom', name: 'Music & Fandom', blurb: 'Looks for fans, drawn from the mood of the music they love.' },
+  { id: 'personal', name: 'Personal & Lifestyle', blurb: 'Everyday personal objects and activities.' },
+  { id: 'atmospheric', name: 'Mystical & Atmospheric', blurb: 'Immersive, atmospheric and visually distinctive looks.' },
+  { id: 'seasonal', name: 'Seasonal & Celebratory', blurb: 'Holidays and seasonal occasions.' },
+] as const;
+
+/** Every theme's category (a new theme doesn't compile until it has one). */
+const GROUP_OF: Record<ThemeId, (typeof GROUPS)[number]['id']> = {
+  classic: 'playful', doodlebug: 'playful', toybox: 'playful', chalkboard: 'playful', puzzle: 'playful',
+  inkblot: 'print', newspaper: 'print', typewriter: 'print', receipt: 'print',
+  retro: 'nostalgic', polaroid: 'nostalgic', postcard: 'nostalgic', ticket: 'nostalgic',
+  messages: 'pop', comic: 'pop', music: 'pop', sports: 'pop',
+  folk: 'fandom', stick: 'fandom',
+  diary: 'personal', recipe: 'personal',
+  tarot: 'atmospheric', glass: 'atmospheric',
+  christmas: 'seasonal', halloween: 'seasonal', fall: 'seasonal', easter: 'seasonal', valentine: 'seasonal',
+};
+
+/** The categories with their themes, A to Z by name within each, for the studio's picker and the home page. */
+export const THEME_GROUPS = GROUPS.map(g => ({
+  ...g, themes: THEMES.filter(t => GROUP_OF[t.id] === g.id).sort((a, b) => a.name.localeCompare(b.name, 'en')),
+}));
+
 /** Ids a theme used to have; quizzes saved under the old id get the theme it became. */
 const RENAMED: Record<string, ThemeId> = { collage: 'diary' };
 

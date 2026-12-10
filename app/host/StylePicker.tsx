@@ -3,12 +3,9 @@
 // effect) and opens a panel to change all three, and the Solo / Teams switch. Both use native radio buttons, so
 // arrow keys and screen readers work as usual.
 import { useEffect, useId, useRef, useState } from 'react';
-import { THEMES, type ThemeId } from '@/lib/themes';
+import { THEMES, THEME_GROUPS, type ThemeId } from '@/lib/themes';
 import { EFFECTS, FALLS, type EffectId, type FallId } from '@/lib/effect-ids';
 import { TEAMS } from '@/lib/teams';
-
-/** The picker lists themes A to Z by name, so a theme is easy to find. */
-const SORTED_THEMES = [...THEMES].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
 function Swatch({ colors }: { colors: readonly string[] }) {
   return <span className="sw" aria-hidden>{colors.map((c, k) => <i key={k} style={{ background: c }} />)}</span>;
@@ -56,7 +53,14 @@ export function StylePicker({ theme, effect, fall, onTheme, onEffect, onFall }: 
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); button.current?.focus(); } };
     document.addEventListener('pointerdown', off);
     document.addEventListener('keydown', esc);
-    panel.current?.querySelector<HTMLInputElement>('input:checked')?.focus();
+    const chosen = panel.current?.querySelector<HTMLInputElement>('input:checked');
+    chosen?.focus({ preventScroll: true });
+    // The themes scroll in their own box: start with the chosen one in the middle of it, without moving the page.
+    const box = chosen?.closest<HTMLElement>('.style-groups'), card = chosen?.closest('label');
+    if (box && card) {
+      const b = box.getBoundingClientRect(), c = card.getBoundingClientRect();
+      box.scrollTop += c.top - b.top - (b.height - c.height) / 2;
+    }
     return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
   }, [open]);
 
@@ -74,13 +78,19 @@ export function StylePicker({ theme, effect, fall, onTheme, onEffect, onFall }: 
         <div ref={panel} id={`${id}-panel`} className="style-panel" role="dialog" aria-label="Quiz style">
           <fieldset className="style-section">
             <legend>Theme</legend>
-            <div className="style-themes">
-              {SORTED_THEMES.map(x => (
-                <label key={x.id} className={`style-theme ${x.id === theme ? 'on' : ''}`} title={x.blurb}>
-                  <input type="radio" name={`${id}-theme`} value={x.id} checked={x.id === theme} onChange={() => onTheme(x.id)} />
-                  <span className="style-theme-sw" aria-hidden>{x.swatch.map((c, k) => <i key={k} style={{ background: c }} />)}</span>
-                  <b>{x.name}</b>
-                </label>
+            <div className="style-groups">
+              {THEME_GROUPS.map(g => (
+                <div key={g.id} role="group" aria-labelledby={`${id}-${g.id}`}>
+                  <h3 id={`${id}-${g.id}`} className="style-group-name" title={g.blurb}>{g.name}</h3>
+                  <div className="style-chips">
+                    {g.themes.map(x => (
+                      <label key={x.id} className={`style-chip ${x.id === theme ? 'on' : ''}`} title={x.blurb}>
+                        <input type="radio" name={`${id}-theme`} value={x.id} checked={x.id === theme} onChange={() => onTheme(x.id)} />
+                        {x.name}
+                      </label>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </fieldset>
