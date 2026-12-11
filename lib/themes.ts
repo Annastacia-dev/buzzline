@@ -33,6 +33,12 @@ export const THEMES = [
   { id: 'glitterati', name: 'Glitterati', blurb: 'A glamorous 2000s homepage: blush pink and glossy hot-pink capsules, chrome frames, sparkles, hearts and butterflies', swatch: ['#ffdcea', '#d6106f', '#c9c6d6', '#c9b2f5'] },
   { id: 'reblog', name: 'Reblog Era', blurb: 'A 2014 indie blog: faded charcoal and film grain, taped-up black-and-white photos, questions from anonymous in an editorial serif', swatch: ['#38363a', '#f3eee6', '#d2a3a4', '#6b2833'] },
   { id: 'dream', name: 'Digital Dream', blurb: 'The early internet, half asleep: lavender skies and clouds, chrome orbs and stars, pearly panels with luminous edges', swatch: ['#c9c2ff', '#b5dcff', '#a9efe6', '#6a3cf0'] },
+  { id: 'revival', name: 'Folk Revival', blurb: 'A sunlit barn-dance poster: warm parchment and film grain, letterpress type, handwritten labels, and answers in burnt orange, forest green and mustard', swatch: ['#f1e4c8', '#c4581f', '#2f5a3c', '#d9a53a'] },
+  { id: 'anthology', name: 'The Anthology', blurb: 'A book of poems: cream pages with chapter headings and page numbers, pressed-fern drawings, and quiet ruled answers in forest green, brown and burgundy', swatch: ['#f4efe2', '#34493a', '#6e5642', '#7a2e35'] },
+  { id: 'confessions', name: 'Bedroom Confessions', blurb: 'A late-afternoon bedroom wall: ivory and dusty pink, soft rounded notes, Polaroids and tape, and handwritten scribbles in the margins', swatch: ['#f7ece6', '#c98f95', '#7c2f40', '#f2c2a8'] },
+  { id: 'velvet', name: 'Blue Velvet', blurb: 'An old Hollywood film still: midnight blue with film grain, ivory cards framed in gold, and thin outlined answers in dusty rose and gold', swatch: ['#121a33', '#efe6d2', '#c9a25a', '#c98c95'] },
+  { id: 'backstage', name: 'Backstage', blurb: 'A basement gig: photocopied posters on a black wall, heavy condensed type, ticket stubs, venue stamps and tape in red, acid yellow and electric blue', swatch: ['#141414', '#f2efe6', '#d1202a', '#e8f03c'] },
+  { id: 'popstar', name: 'Popstar', blurb: 'Music-TV countdown glamour: brushed silver and icy pink, chrome type, holographic shine, and chunky 3D buttons in hot pink and electric blue', swatch: ['#dfe3ea', '#ff2d8f', '#1d6cff', '#f9d7ea'] },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]['id'];
@@ -58,6 +64,7 @@ const GROUP_OF: Record<ThemeId, (typeof GROUPS)[number]['id']> = {
   retro: 'nostalgic', polaroid: 'nostalgic', postcard: 'nostalgic', ticket: 'nostalgic',
   messages: 'pop', comic: 'pop', music: 'pop', sports: 'pop',
   folk: 'fandom', stick: 'fandom',
+  revival: 'fandom', anthology: 'fandom', confessions: 'fandom', velvet: 'fandom', backstage: 'fandom', popstar: 'fandom',
   glitterati: 'y2k', reblog: 'y2k', dream: 'y2k',
   diary: 'personal', recipe: 'personal',
   tarot: 'atmospheric', glass: 'atmospheric',
@@ -77,9 +84,9 @@ export const themeOf = (v: unknown): ThemeId =>
   THEMES.some(t => t.id === v) ? (v as ThemeId) : (typeof v === 'string' && RENAMED[v]) || DEFAULT_THEME;
 
 /** The ink colour for things drawn outside CSS, such as the lobby QR code. */
-export const themeInk = (t: ThemeId) => (t === 'doodlebug' ? '#1f3fb9' : t === 'inkblot' ? '#111111' : t === 'glass' ? '#2c1d63' : t === 'music' ? '#241c2e' : t === 'sports' ? '#13213c' : t === 'diary' ? '#241318' : t === 'puzzle' ? '#111111' : t === 'newspaper' ? '#141414' : t === 'folk' ? '#2b2118' : t === 'stick' ? '#293b32' : t === 'glitterati' ? '#4a0d33' : t === 'reblog' ? '#1d1b1e' : t === 'dream' ? '#2a1b66' : t === 'halloween' ? '#1d1226' : t === 'christmas' ? '#2a1a14' : t === 'fall' ? '#3b2416' : t === 'easter' ? '#3c3350' : t === 'valentine' ? '#5a1530' : t === 'typewriter' ? '#26221d' : t === 'ticket' ? '#1d1530' : t === 'recipe' ? '#2b2420' : t === 'chalkboard' ? '#1f3a2c' : t === 'postcard' ? '#24324f' : t === 'messages' ? '#111114' : t === 'comic' ? '#14110f' : t === 'tarot' ? '#2b1c46' : t === 'polaroid' ? '#35291f' : t === 'receipt' ? '#27282b' : t === 'retro' ? '#14161f' : t === 'toybox' ? '#3a3d6b' : '#161616');
+export const themeInk = (t: ThemeId) => (t === 'doodlebug' ? '#1f3fb9' : t === 'inkblot' ? '#111111' : t === 'glass' ? '#2c1d63' : t === 'music' ? '#241c2e' : t === 'sports' ? '#13213c' : t === 'diary' ? '#241318' : t === 'puzzle' ? '#111111' : t === 'newspaper' ? '#141414' : t === 'folk' ? '#2b2118' : t === 'stick' ? '#293b32' : t === 'glitterati' ? '#4a0d33' : t === 'reblog' ? '#1d1b1e' : t === 'dream' ? '#2a1b66' : t === 'revival' ? '#2b2015' : t === 'anthology' ? '#26231f' : t === 'confessions' ? '#3b2228' : t === 'velvet' ? '#121a33' : t === 'backstage' ? '#141414' : t === 'popstar' ? '#141a3a' : t === 'halloween' ? '#1d1226' : t === 'christmas' ? '#2a1a14' : t === 'fall' ? '#3b2416' : t === 'easter' ? '#3c3350' : t === 'valentine' ? '#5a1530' : t === 'typewriter' ? '#26221d' : t === 'ticket' ? '#1d1530' : t === 'recipe' ? '#2b2420' : t === 'chalkboard' ? '#1f3a2c' : t === 'postcard' ? '#24324f' : t === 'messages' ? '#111114' : t === 'comic' ? '#14110f' : t === 'tarot' ? '#2b1c46' : t === 'polaroid' ? '#35291f' : t === 'receipt' ? '#27282b' : t === 'retro' ? '#14161f' : t === 'toybox' ? '#3a3d6b' : '#161616');
 
-/** Confetti for themes whose own palette isn't the pastels (the rest use the default). Newspaper: ticker tape; Folk: snow and flannel; Stick Season: autumn leaves; Glitterati: pink and silver glitter; Reblog Era: torn paper; Digital Dream: holographic foil. */
+/** Confetti for themes whose own palette isn't the pastels (the rest use the default). Newspaper: ticker tape; Folk: snow and flannel; Stick Season: autumn leaves; Glitterati: pink and silver glitter; Reblog Era: torn paper; Digital Dream: holographic foil; Folk Revival: autumn leaves; The Anthology: page scraps; Bedroom Confessions: blush petals; Blue Velvet: gold and rose; Backstage: torn flyers; Popstar: silver and neon. */
 export const CONFETTI: Partial<Record<ThemeId, readonly string[]>> = {
   newspaper: ['#f8f4ea', '#f8f4ea', '#e9e3d3', '#141414', '#141414', '#c4161c', '#f2c4a4', '#d6d1c4'],
   folk: ['#fbfaf6', '#fbfaf6', '#fbfaf6', '#a3352c', '#2f4a3b', '#e0a83e', '#56728c', '#f3ead6'],
@@ -87,6 +94,12 @@ export const CONFETTI: Partial<Record<ThemeId, readonly string[]>> = {
   glitterati: ['#ff4fa3', '#ff4fa3', '#d6106f', '#ffffff', '#ffffff', '#d9d7e4', '#b8b4c8', '#c9b2f5'],
   reblog: ['#f3eee6', '#f3eee6', '#d8d2c8', '#d2a3a4', '#d2a3a4', '#6b2833', '#4d6478', '#1d1b1e'],
   dream: ['#ffffff', '#cdbcff', '#cdbcff', '#b5dcff', '#a9efe6', '#ffcdea', '#8f6bff', '#e9e4ff'],
+  revival: ['#c4581f', '#c4581f', '#d9a53a', '#d9a53a', '#2f5a3c', '#8a3f1c', '#f6ecd6', '#a8742e'],
+  anthology: ['#fbf8f0', '#fbf8f0', '#e8e0cc', '#34493a', '#6e5642', '#7a2e35', '#b9a98a', '#fbf8f0'],
+  confessions: ['#fffaf6', '#fffaf6', '#e9b9bd', '#e9b9bd', '#f2c2a8', '#c98f95', '#7c2f40', '#f7ece6'],
+  velvet: ['#c9a25a', '#c9a25a', '#e6cc8f', '#efe6d2', '#efe6d2', '#c98c95', '#8f5f68', '#f6eedc'],
+  backstage: ['#f2efe6', '#f2efe6', '#d1202a', '#d1202a', '#e8f03c', '#2b5cff', '#141414', '#cfcbc0'],
+  popstar: ['#ffffff', '#ffffff', '#ff2d8f', '#ff2d8f', '#1d6cff', '#c9d1dc', '#f9d7ea', '#9fe8ff'],
 };
 
 /** Themes with their own drawings in lib/doodles.tsx (the others decorate with shapes or colour). */

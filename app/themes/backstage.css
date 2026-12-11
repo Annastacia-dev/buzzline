@@ -1,0 +1,201 @@
+/* ---------- Backstage: a gig poster wall after soundcheck ----------
+   Inspiration notes (internal only; the public name stays "Backstage"): underground indie rock, small venues,
+   alternative music magazines and DIY gig posters. A near-black wall with photocopy grit; the question is a torn
+   off-white flyer taped up; Anton for headlines, Barlow Condensed (loaded for Ticket) for reading and Special Elite
+   (loaded for Typewriter) for venue stamps. Answers are bold square blocks in deep red, off-white, acid yellow and
+   electric blue; scoreboard rows are ticket stubs with notches and a perforation; the podium is three stacked amps. */
+[data-theme=backstage] {
+  --bg: #141414; --paper: #f2efe6; --paper2: #dedad0; --ink: #141414; --muted: #55524c; --line: #c9c4b8;
+  --accent: #d1202a; --accent-ink: #fff; --acid: #e8f03c; --volt: #1d4bff; --on-dark: #f2efe6; --muted-dark: #b6b1a6; --focus: #e8f03c;
+  --butter: #f4f6c6; --butter-ink: #4a4a00; --sage: #dde3dc; --sage-ink: #2a4a3a; --olive: #e6e2d6;
+  --lilac: #e2e0ea; --lilac-ink: #3a3a6a; --peri: #dde3f6; --peri-ink: #1d3aa8; --pink: #f6dcdc; --pink-ink: #a1141c;
+  --peach: #f4e2d2; --peach-ink: #7a3a10; --mint: #dfece4; --mint-ink: #1f5a3a; --coral: #f6d8d4; --coral-ink: #a1141c;
+  --good: #1f8a4a; --bad: #d1202a;
+  --font-display: var(--font-backstage), Impact, sans-serif; --font-main: var(--font-ticket), 'Arial Narrow', sans-serif;
+  --stamp-face: var(--font-type-display), 'Courier New', monospace;
+  --card-radius: 0; --tile-radius: 0; --num-radius: 0;
+  --b0: #d1202a; --b1: #f2efe6; --b2: #e8f03c; --b3: #1d4bff;
+  --copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  --speck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 .62'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  font-weight: 600; font-size: 1.06em;
+}
+
+/* ----- shared structure: the parts of the quiz this theme restyles ----- */
+[data-theme=backstage] { font-family: var(--font-main); color: var(--ink); font-synthesis-weight: none; }
+:is(.stage, .phone, .qstage, .join-page)[data-theme=backstage], .phone[data-theme=backstage][data-mood], [data-theme=backstage] .countdown-overlay { background: var(--speck) 0 0 / 180px 180px, var(--copy) 0 0 / 200px 200px, radial-gradient(ellipse 70% 60% at 50% 30%, var(--m1, #2a2a2a), transparent 78%), var(--m2, #111); color: var(--on-dark); }
+.phone[data-theme=backstage][data-mood=locked] { --m1: #1f2a52; --m2: #0c0f1e; }
+.phone[data-theme=backstage][data-mood=good] { --m1: #1f4a2a; --m2: #0b160e; }
+.phone[data-theme=backstage][data-mood=bad] { --m1: #5a1418; --m2: #1c0608; }
+.phone[data-theme=backstage]:is([data-mood=rank], [data-mood=end]) { --m1: #4a4a10; --m2: #141404; }
+[data-theme=backstage] :is(h1, h2, h3, .bignum, .logo, .pin) { color: inherit; }
+[data-theme=backstage] :is(h1, h2, h3, .bignum, .logo, .pin, .podium .m, .name, .stat b, .ring span, .row .r) { font-family: var(--font-display); font-weight: 400; letter-spacing: .01em; text-transform: uppercase; }
+[data-theme=backstage] :is(.stage-q, .qtext), [data-theme=backstage] .countdown-overlay h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: .005em; line-height: 1.08; text-transform: uppercase; }
+[data-theme=backstage] em, [data-theme=backstage] .it { font-family: inherit; font-weight: inherit; letter-spacing: inherit; font-style: normal; color: var(--accent); background: none; }
+[data-theme=backstage] .logo .dot { background: var(--accent); }
+
+/* panels and small cards */
+[data-theme=backstage] :is(.stage-q, .pinbox, .card, .flash, .type-prompt, .type-answer, .join-quiz-tag), .join-page[data-theme=backstage] form.card, .phone[data-theme=backstage] .msg { color: var(--ink); border: 0; border-radius: 0; background: var(--copy), #f2efe6 !important; box-shadow: 0 0 0 0 transparent, 8px 8px 0 rgba(0, 0, 0, .55); }
+[data-theme=backstage] :is(.stat, .locked-text, .row, .chip, .team-bar) { color: var(--ink); background: #f2efe6; border-radius: 0; }
+[data-theme=backstage] .chip-wrap:nth-child(n) > .chip { rotate: 0deg; background: #f2efe6; border-radius: 0; }
+[data-theme=backstage] .chip:is(:hover, [aria-expanded=true]) { outline: 3px solid var(--focus); outline-offset: 2px; }
+[data-theme=backstage] :is(.stage-q, .flash), .phone[data-theme=backstage] .msg, .join-page[data-theme=backstage] form.card { position: relative; }
+[data-theme=backstage] .stage-q { padding: 42px 56px 48px; }
+[data-theme=backstage] .pinbox .label { color: var(--muted); }
+[data-theme=backstage] .pinbox > .sticker { display: none; }
+[data-theme=backstage] .qr { background: #fff; border-radius: 0; box-shadow: 0 0 0 6px #f2efe6; }
+[data-theme=backstage] :is(.stage-img, .phone-img, .reveal, .q-img) { border-radius: 0; border: 6px solid #f2efe6; background: #f2efe6; }
+
+/* answers: .c0 to .c3 set --fill, --on (text) and --edge, so every answer keeps its colour on every screen */
+[data-theme=backstage] .c0 { --fill: #d1202a; --on: #fff; --edge: #7a0e14; }
+[data-theme=backstage] .c1 { --fill: #f2efe6; --on: #141414; --edge: #141414; }
+[data-theme=backstage] .c2 { --fill: #e8f03c; --on: #141414; --edge: #141414; }
+[data-theme=backstage] .c3 { --fill: #1d4bff; --on: #fff; --edge: #0a1f8a; }
+[data-theme=backstage] .tile { color: var(--on, var(--ink)); border: 0; overflow-wrap: anywhere; transition: box-shadow .15s, transform .12s, opacity .25s, background-color .15s; background: var(--copy), var(--fill); border-radius: 0; font-family: var(--font-main); font-weight: 800; font-size: 1.08em; text-transform: uppercase; letter-spacing: .02em; box-shadow: 6px 6px 0 #000; }
+[data-theme=backstage] .tile > .shape { fill: var(--fill); background: var(--on); padding: 7px; border-radius: 0; }
+[data-theme=backstage] button.tile:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #000, inset 0 0 0 3px var(--on); }
+[data-theme=backstage] button.tile:focus-visible { outline: 4px solid var(--focus); outline-offset: 4px; }
+[data-theme=backstage] .tile.right { box-shadow: 0 0 0 5px #141414, 0 0 0 10px var(--acid); }
+[data-theme=backstage] .tile.dim { opacity: .28; }
+[data-theme=backstage] .tile .tick { background: var(--good); color: #fff; border-radius: 0; background: #141414; color: var(--acid); }
+[data-theme=backstage] .pans-tile { color: var(--on, var(--ink)); background: var(--fill, var(--paper)) !important; border-radius: var(--tile-radius); }
+[data-theme=backstage] .pans-tile > :first-child { color: inherit; fill: currentColor; }
+[data-theme=backstage] .order-n, [data-theme=backstage] .solution-order li b { background: var(--accent); color: var(--accent-ink); border-radius: var(--num-radius, 50%); }
+[data-theme=backstage] .solution-order li:is(.c0, .c1, .c2, .c3), [data-theme=backstage] :where(.solution-order li) { background: var(--paper); color: var(--ink); border-radius: var(--tile-radius); box-shadow: 4px 4px 0 #000; }
+[data-theme=backstage] .bars .col { color: var(--on); background: var(--fill) !important; border-radius: 0; box-shadow: 5px 5px 0 #000; }
+[data-theme=backstage] .bars > div:nth-child(1) .shape { fill: var(--b0); } [data-theme=backstage] .bars > div:nth-child(2) .shape { fill: var(--b1); }
+[data-theme=backstage] .bars > div:nth-child(3) .shape { fill: var(--b2); } [data-theme=backstage] .bars > div:nth-child(4) .shape { fill: var(--b3); }
+[data-theme=backstage] .ans-edit label { border-radius: var(--tile-radius); background: var(--fill); }
+[data-theme=backstage] .ans-edit input[type=text] { color: var(--ink); background: var(--paper); border-radius: calc(var(--tile-radius) * .7); }
+
+/* scoreboard (the leader styling only on the scoreboard: under the podium the list starts at 4th) and podium */
+[data-theme=backstage] .row:nth-child(n) .r { background: none; color: var(--accent); font-family: var(--font-display); font-size: 30px; }
+.stage[data-theme=backstage]:not(:has(.podium)) .row:nth-child(1) { background: var(--acid); box-shadow: none; }
+.stage[data-theme=backstage]:not(:has(.podium)) .row:nth-child(1) .r { background: none; color: #141414; }
+[data-theme=backstage] .podium .block { border-radius: 3px 3px 0 0; color: #f2efe6; background: radial-gradient(circle at 50% 62%, #d1202a 0 10%, transparent 10.5%), radial-gradient(circle at 50% 62%, #000 0 30%, transparent 30.5%), linear-gradient(#141414 0 18px, transparent 18px), var(--copy), #2a2a2a !important; box-shadow: inset 0 0 0 3px #f2efe6; }
+[data-theme=backstage] .podium > div:nth-child(3) .block { box-shadow: inset 0 0 0 3px #1d4bff; }
+[data-theme=backstage] .podium > .first .block, [data-theme=backstage] .podium > .first.in .block { background: radial-gradient(circle at 50% 62%, #d1202a 0 10%, transparent 10.5%), radial-gradient(circle at 50% 62%, #141414 0 30%, transparent 30.5%), linear-gradient(#141414 0 18px, transparent 18px), #e8f03c !important; color: #141414; box-shadow: inset 0 0 0 3px #141414, 0 0 0 4px #e8f03c; }
+[data-theme=backstage] .team-bar .tb { --pink: #d1202a; --lilac: #1d4bff; --butter: #c9b800; --sage: #141414; background: #dedad0; }
+
+/* controls */
+[data-theme=backstage] .btn { background: var(--accent); color: #fff; border-radius: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.08em; letter-spacing: .06em; text-transform: uppercase; box-shadow: 5px 5px 0 #000; }
+[data-theme=backstage] .btn:hover:not(:disabled) { background: #e8f03c; color: #141414; }
+[data-theme=backstage] :is(.btn.light, .btn.ghost) { background: #f2efe6; color: #141414; box-shadow: 5px 5px 0 #000; }
+[data-theme=backstage] .btn:is(.danger, .danger-solid) { background: var(--bad); color: #fff; box-shadow: none; }
+[data-theme=backstage] :is(.btn, .pill, .field, .iconbtn):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[data-theme=backstage] .pill { background: transparent; color: var(--on-dark); box-shadow: inset 0 0 0 2px currentColor; border-radius: 0; font-family: var(--stamp-face); font-weight: 400; letter-spacing: .08em; text-transform: uppercase; }
+[data-theme=backstage] .pill.dark { background: var(--acid); color: #141414; box-shadow: none; }
+[data-theme=backstage] .field { color: var(--ink); background: #fff !important; border: 2px solid #141414 !important; border-radius: 0; }
+[data-theme=backstage] .bar { height: 10px; border-radius: 0; background: rgba(242, 239, 230, .2); }
+[data-theme=backstage] .bar > div { border-radius: 0; background: var(--acid); }
+[data-theme=backstage] .ring { background: #141414; box-shadow: 0 0 0 3px #f2efe6; }
+[data-theme=backstage] .ring circle { stroke: #3a3a3a; }
+[data-theme=backstage] .ring circle + circle { stroke: #e8f03c; }
+/* the last quarter of the time: the timer changes colour, and its number with it */
+[data-theme=backstage] .ring circle + circle[stroke='var(--bad)'] { stroke: #ff3b45; }
+[data-theme=backstage] .ring:has(circle[stroke='var(--bad)']) span { color: #ff3b45; }
+[data-theme=backstage] .avatar-pick > div { background: #dedad0; }
+[data-theme=backstage] .avatar-pick button.on { box-shadow: 0 0 0 3px var(--accent); }
+[data-theme=backstage] .ring-label, [data-theme=backstage] :is(.calm-toggle, .read-aloud, .lock-toggle)[aria-pressed=true], [data-theme=backstage] .lock-toggle.on { background: var(--accent); color: var(--accent-ink); }
+
+/* badges (a shape box with a result in it) and the lobby's floating shapes (an empty one) */
+[data-theme=backstage] .shapebox > svg { display: none; }
+[data-theme=backstage] .shapebox:has(> div) { background: radial-gradient(circle, #d1202a 0 58%, #141414 58% 61%, #d1202a 61% 66%, #141414 66% 70%, transparent 70.5%); border-radius: 50%; }
+[data-theme=backstage] .shapebox:has(> div) :is(.bignum, .result) { color: #fff; }
+.phone[data-theme=backstage][data-mood=good] .shapebox:has(> div) :is(.bignum, .result) { color: #fff; }
+.phone[data-theme=backstage][data-mood=bad] .shapebox:has(> div) :is(.bignum, .result) { color: #fff; }
+[data-theme=backstage] .shapebox:not(:has(> div)) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='120' viewBox='0 0 100 120'%3E%3Cpath d='M54 4L18 64H44L32 116L82 46H54L70 4Z' fill='%23e8f03c' stroke='%23141414' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center / 70% no-repeat; rotate: -10deg; }
+[data-theme=backstage] .shapebox:not(:has(> div)) + .shapebox:not(:has(> div)) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='86' viewBox='0 0 220 86'%3E%3Cg transform='rotate%286 110.0 43.0%29' fill='none' stroke='%231d4bff' stroke-width='3'%3E%3Crect x='14' y='18' width='192' height='50' rx='4'/%3E%3Crect x='20' y='24' width='180' height='38' rx='2' stroke-width='1.2'/%3E%3C/g%3E%3Ctext x='110.0' y='50.0' text-anchor='middle' font-family='Courier New, monospace' font-weight='700' font-size='20' letter-spacing='3' fill='%231d4bff' transform='rotate%286 110.0 43.0%29'%3ESOLD OUT%3C/text%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* phones */
+.phone[data-theme=backstage] .msg { margin: 14px 8px 10px; padding: 24px 14px 20px; }
+.phone[data-theme=backstage] .msg > * { flex-shrink: 0; max-width: 100%; }
+.phone[data-theme=backstage] .msg .tile { width: 124px; height: 124px; flex: none; justify-content: center; }
+.phone[data-theme=backstage] footer { background: #e8f03c; color: #141414; border-radius: 0; font-family: var(--font-main); font-weight: 800; text-transform: uppercase; }
+.phone[data-theme=backstage][data-mood=end] .msg { gap: 8px; }
+.phone[data-theme=backstage][data-mood=end] .msg > .shapebox { zoom: .62; margin-block: 6px; }
+/* long answers: a smaller badge and tighter padding keep all four above the footer */
+.phone[data-theme=backstage] .bar { flex: none; }
+.phone[data-theme=backstage] .answers:has(.shape) .tile { padding: 10px; gap: 8px; line-height: 1.14; }
+.phone[data-theme=backstage] .answers .tile > .shape { width: 40px; height: 40px; }
+
+/* studio preview */
+.qstage[data-theme=backstage] { padding: 28px 24px 24px; border-radius: var(--card-radius); overflow-x: hidden; }
+[data-theme=backstage] .flash-deck::before, [data-theme=backstage] .flash-deck::after { border: 0; border-radius: var(--card-radius); background: #d1202a; box-shadow: none; }
+[data-theme=backstage] .flash-deck::after { background: #e8f03c; }
+
+/* short laptop screens: everything on one screen, pictures included */
+@media (min-width: 761px) and (max-height: 900px) {
+  .stage[data-theme=backstage] { gap: 16px; padding-block: 16px 18px; }
+  .stage[data-theme=backstage] .stage-q { padding: 34px 48px 40px; }
+  .stage[data-theme=backstage] .stage-img { max-height: 30vh; }
+  .stage[data-theme=backstage] .answers .tile { min-height: 92px; padding-block: 12px; }
+}
+@media (max-width: 760px) { [data-theme=backstage] .stage-q { padding: 34px 22px 40px; } }
+@media (prefers-reduced-motion: reduce) { [data-theme=backstage] :is(.tile, .btn) { transition: none; } }
+
+/* a dark page: text straight on it takes --on-dark; shared parts that sit on --bg expect a light page, so get paper */
+[data-theme=backstage] :is(.order-hint, .order-prompt > p, .bar-label, .team-note, .intro-sub), :is(.qstage, .stage)[data-theme=backstage] .muted:not(:is(.flash, .card, .stat, .row, .type-answer, .pinbox) .muted), .join-page[data-theme=backstage] > .muted { color: var(--muted-dark); opacity: 1; }
+.join-page[data-theme=backstage] > .muted a, .join-page[data-theme=backstage] > .logo, [data-theme=backstage] .join-quiz-miss, [data-theme=backstage] .bars > div { color: var(--on-dark) !important; }
+[data-theme=backstage] :is(.card, .flash, .msg, form, .alert-body, .report-body) .pill { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px currentColor; }
+[data-theme=backstage] :is(.card, .flash, .msg, form, .alert-body, .report-body) :is(.btn.light, .btn.ghost) { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+[data-theme=backstage] :is(.card, .flash, .msg, form, .alert-body, .report-body) :is(.btn, .pill, .field, .iconbtn):focus-visible { outline-color: var(--ink); }
+[data-theme=backstage] :is(.team-col, .report-body, .pans-type) { color: var(--ink); }
+[data-theme=backstage] :is(.report-body, .pans-type) { background: var(--paper2); }
+[data-theme=backstage] .report-body :is(.label, .muted) { color: var(--muted) !important; }
+[data-theme=backstage] .dist li:is(:hover, :focus-visible) { background: var(--paper2); }
+[data-theme=backstage] .iconbtn { background: var(--paper2); color: var(--ink); }
+[data-theme=backstage] .iconbtn:hover:not(:disabled) { background: var(--paper); }
+@media (max-width: 1100px) { [data-theme=backstage] .countdown-overlay::before, [data-theme=backstage] .countdown-overlay::after { display: none; } }
+
+/* ----- backstage's own look ----- */
+/* the question is a torn flyer, taped up at the corners; the code box gets a venue stamp */
+[data-theme=backstage] .stage-q { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 96% 100%, 92% calc(100% - 7px), 87% 100%, 81% calc(100% - 9px), 76% calc(100% - 2px), 70% calc(100% - 10px), 64% 100%, 58% calc(100% - 6px), 52% 100%, 46% calc(100% - 9px), 40% calc(100% - 1px), 34% calc(100% - 8px), 28% 100%, 22% calc(100% - 7px), 16% calc(100% - 1px), 10% calc(100% - 9px), 5% 100%, 0 calc(100% - 6px)); box-shadow: none; }
+[data-theme=backstage] .stage-q::before { content: 'TONIGHT'; content: 'TONIGHT' / ''; position: absolute; top: 14px; left: 22px; padding: 4px 10px 2px; font: 400 16px/1 var(--stamp-face); letter-spacing: .14em; color: #fff; background: var(--accent); rotate: -2deg; }
+[data-theme=backstage] .stage-q::after { content: ''; position: absolute; top: 12px; right: 18px; width: 150px; height: 58px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='84' viewBox='0 0 200 84'%3E%3Cg transform='rotate%28-5 100.0 42.0%29' fill='none' stroke='%23d1202a' stroke-width='3'%3E%3Crect x='14' y='18' width='172' height='48' rx='4'/%3E%3Crect x='20' y='24' width='160' height='36' rx='2' stroke-width='1.2'/%3E%3C/g%3E%3Ctext x='100.0' y='49.0' text-anchor='middle' font-family='Courier New, monospace' font-weight='700' font-size='20' letter-spacing='3' fill='%23d1202a' transform='rotate%28-5 100.0 42.0%29'%3EALL AGES%3C/text%3E%3C/svg%3E") center / contain no-repeat; opacity: .8; pointer-events: none; }
+[data-theme=backstage] :is(.flash, .pinbox)::before, .phone[data-theme=backstage] .msg::before, .join-page[data-theme=backstage] form.card::before { content: ''; position: absolute; top: -10px; left: -14px; width: 74px; height: 24px; rotate: -32deg; background: rgba(232, 240, 60, .82); pointer-events: none; z-index: 1; }
+[data-theme=backstage] .pinbox { position: relative; }
+[data-theme=backstage] .pinbox::after { content: ''; position: absolute; right: -18px; bottom: -14px; width: 170px; height: 66px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='90' viewBox='0 0 230 90'%3E%3Cg transform='rotate%28-8 115.0 45.0%29' fill='none' stroke='%23d1202a' stroke-width='3'%3E%3Crect x='14' y='18' width='202' height='54' rx='4'/%3E%3Crect x='20' y='24' width='190' height='42' rx='2' stroke-width='1.2'/%3E%3C/g%3E%3Ctext x='115.0' y='52.0' text-anchor='middle' font-family='Courier New, monospace' font-weight='700' font-size='20' letter-spacing='3' fill='%23d1202a' transform='rotate%28-8 115.0 45.0%29'%3EADMIT ONE%3C/text%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; }
+/* scoreboard rows are ticket stubs: notches either end and a perforation after the rank */
+[data-theme=backstage] .row { -webkit-mask: radial-gradient(circle 10px at 0 50%, transparent 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, transparent 96%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 10px at 0 50%, transparent 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, transparent 96%, #000) right / 51% 100% no-repeat; padding-left: 24px; }
+[data-theme=backstage] .row .r { border-right: 2px dashed #8a857a; padding-right: 12px; border-radius: 0; }
+[data-theme=backstage] .row b { font-weight: 800; text-transform: uppercase; }
+[data-theme=backstage] :is(.label, .join-quiz-label) { font-family: var(--stamp-face); font-weight: 400; letter-spacing: .08em; text-transform: uppercase; }
+[data-theme=backstage] .chip-wrap:nth-child(3n+2) > .chip { background: var(--acid); }
+[data-theme=backstage] .chip-wrap:nth-child(3n) > .chip { background: #d9e1ff; }
+[data-theme=backstage] .podium .block :is(.m, .q, small) { color: inherit; }
+[data-theme=backstage] .podium .name { color: var(--on-dark); }
+.phone[data-theme=backstage] .msg h1 { font-size: 46px; }
+.phone[data-theme=backstage] .msg { box-shadow: 6px 6px 0 rgba(0, 0, 0, .6); }
+.phone[data-theme=backstage] .msg .tile { box-shadow: 0 0 0 3px #141414; }
+[data-theme=backstage] .countdown-overlay h1 { color: var(--acid); }
+@media (max-width: 760px) { [data-theme=backstage] .stage-q::after, [data-theme=backstage] .pinbox::after { display: none; } }
+.stage[data-theme=backstage] .stage-mid:not(:has(.bars, .stage-img, .reveal)) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='86' viewBox='0 0 220 86'%3E%3Cg transform='rotate%286 110.0 43.0%29' fill='none' stroke='%231d4bff' stroke-width='3'%3E%3Crect x='14' y='18' width='192' height='50' rx='4'/%3E%3Crect x='20' y='24' width='180' height='38' rx='2' stroke-width='1.2'/%3E%3C/g%3E%3Ctext x='110.0' y='50.0' text-anchor='middle' font-family='Courier New, monospace' font-weight='700' font-size='20' letter-spacing='3' fill='%231d4bff' transform='rotate%286 110.0 43.0%29'%3ESOLD OUT%3C/text%3E%3C/svg%3E") 34% 38% / auto min(80px, 60%) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='170' viewBox='0 0 160 170'%3E%3Crect x='14' y='10' width='132' height='150' rx='6' fill='%23f2efe6' stroke='%23141414' stroke-width='3'/%3E%3Crect x='24' y='20' width='112' height='22' fill='%23141414'/%3E%3Ccircle cx='40' cy='31' r='4' fill='%23f2efe6'/%3E%3Ccircle cx='62' cy='31' r='4' fill='%23f2efe6'/%3E%3Ccircle cx='84' cy='31' r='4' fill='%23f2efe6'/%3E%3Ccircle cx='106' cy='31' r='4' fill='%23f2efe6'/%3E%3Ccircle cx='124' cy='31' r='4' fill='%23f2efe6'/%3E%3Ccircle cx='80' cy='100' r='44' fill='%23141414'/%3E%3Ccircle cx='80' cy='100' r='16' fill='%23d1202a'/%3E%3Ccircle cx='80' cy='100' r='30' fill='none' stroke='%23f2efe6' stroke-width='1.2' stroke-dasharray='3 4'/%3E%3C/svg%3E") 58% 52% / auto min(160px, 100%) no-repeat; }
+@media (max-width: 760px) { .stage[data-theme=backstage] .stage-mid:not(:has(.bars, .stage-img, .reveal)) { background-size: auto min(110px, 100%); } }
+[data-theme=backstage] .countdown-overlay::before, [data-theme=backstage] .countdown-overlay::after { content: ''; position: absolute; width: 200px; height: 120px; top: 8%; left: 4%; rotate: -6deg; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='90' viewBox='0 0 230 90'%3E%3Cg transform='rotate%28-8 115.0 45.0%29' fill='none' stroke='%23d1202a' stroke-width='3'%3E%3Crect x='14' y='18' width='202' height='54' rx='4'/%3E%3Crect x='20' y='24' width='190' height='42' rx='2' stroke-width='1.2'/%3E%3C/g%3E%3Ctext x='115.0' y='52.0' text-anchor='middle' font-family='Courier New, monospace' font-weight='700' font-size='20' letter-spacing='3' fill='%23d1202a' transform='rotate%28-8 115.0 45.0%29'%3EADMIT ONE%3C/text%3E%3C/svg%3E") center / contain no-repeat; }
+[data-theme=backstage] .countdown-overlay::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='120' viewBox='0 0 100 120'%3E%3Cpath d='M54 4L18 64H44L32 116L82 46H54L70 4Z' fill='%23e8f03c' stroke='%23141414' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E"); top: auto; left: auto; right: 4%; bottom: 8%; rotate: 7deg; }
+@media (max-width: 1100px) { [data-theme=backstage] .countdown-overlay::before, [data-theme=backstage] .countdown-overlay::after { display: none; } }
+
+/* ===== layout: a poster wall ===== */
+/* navigation: the logo is a sticker slapped on, the controls are stencilled on a strip of black tape */
+.stage[data-theme=backstage] .stage-top .logo { font-size: 34px; rotate: -2deg; padding: 2px 10px; background: #f2efe6; color: #141414; box-shadow: 4px 4px 0 #d1202a; }
+.stage[data-theme=backstage] .stage-top > div:last-child { padding: 6px 10px; background: #000; box-shadow: 0 0 0 2px #f2efe6; }
+.phone[data-theme=backstage] header { background: #000; border-bottom: 3px solid #d1202a; }
+.phone[data-theme=backstage] header .logo { font-size: 26px; }
+/* tight spacing: everything crowded on like a wall of flyers */
+.stage[data-theme=backstage] { gap: 16px; }
+/* the question flyer is pasted up crooked and set flush left, like a headline */
+.stage[data-theme=backstage] .stage-q { text-align: left; rotate: -.7deg; width: min(100%, 1240px); margin-left: 6px; padding-left: 60px; padding-right: 190px; font-size: clamp(30px, 3.4vw, 56px); }
+@media (max-width: 760px) { .stage[data-theme=backstage] .stage-q { padding: 40px 20px 34px; rotate: 0deg; } }
+/* answers are blocks stacked unevenly: the second column sits lower, each a little off square */
+.stage[data-theme=backstage] .answers { gap: 14px 16px; padding-bottom: 12px; }
+.stage[data-theme=backstage] .answers .tile { justify-content: flex-start; text-align: left; }
+.stage[data-theme=backstage] .answers .tile:nth-child(even) { translate: 0 12px; }
+@media (min-width: 761px) and (max-height: 900px) { .stage[data-theme=backstage] .answers .tile:nth-child(even) { translate: 0 6px; } .stage[data-theme=backstage] .answers { padding-bottom: 4px; } }
+.stage[data-theme=backstage] .answers .tile:nth-child(1) { rotate: -.6deg; } .stage[data-theme=backstage] .answers .tile:nth-child(4) { rotate: .5deg; }
+/* buttons slam down onto their shadow */
+[data-theme=backstage] button.tile:active:not(:disabled), [data-theme=backstage] .btn:active:not(:disabled) { transform: translate(5px, 5px); box-shadow: 0 0 0 #000; }
+/* pictures are photocopies stuck up with tape, slightly crooked */
+[data-theme=backstage] :is(.stage-img, .phone-img) { rotate: 1.4deg; box-shadow: 8px 8px 0 #000; }
+/* phones: blocks edge to edge, square, hardly any gap */
+.phone[data-theme=backstage] main { padding-inline: 8px; }
+.phone[data-theme=backstage] .answers { gap: 8px; }

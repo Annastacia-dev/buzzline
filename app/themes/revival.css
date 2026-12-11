@@ -1,0 +1,172 @@
+/* ---------- Folk Revival: a sunlit barn-dance poster ----------
+   Inspiration notes (internal only; the public name stays "Folk Revival"): Noah Kahan, indie folk, autumn
+   landscapes and rustic Americana. Not the snowy evening of Folk or the dark pine of Stick Season: this is daylight,
+   warm parchment with film grain, letterpress IM Fell English headings, Alegreya Sans for reading and handwritten
+   labels (every pill and the question's tag) in Covered By Your Grace. Answers are flat rectangular blocks in burnt
+   orange, forest green, mustard and barn brown, with a little paper fibre in them; oak leaves and pine sprigs sit in
+   the margins, never behind text. The podium is hay bales. */
+[data-theme=revival] {
+  --bg: #f1e4c8; --paper: #faf3e2; --paper2: #efe2c4; --ink: #2b2015; --muted: #6a5640; --line: #d9c49c;
+  --accent: #b04a17; --accent-ink: #fff8ee; --pine: #2f5a3c; --mustard: #d9a53a; --barn: #6b3a22; --focus: #2b2015;
+  --butter: #f6e3b4; --butter-ink: #6b4a10; --sage: #dde6d2; --sage-ink: #2f5a3c; --olive: #e6d6b0;
+  --lilac: #eadbcf; --lilac-ink: #5a3a28; --peri: #dfe3d6; --peri-ink: #34493a; --pink: #f3d6c4; --pink-ink: #8a3a12;
+  --peach: #f4d9bf; --peach-ink: #7a3a14; --mint: #dbe6d4; --mint-ink: #2f5a3c; --coral: #f0cdb8; --coral-ink: #8a3010;
+  --good: #2f6b3f; --bad: #a8321e;
+  --font-display: var(--font-revival-display), Georgia, serif; --font-main: var(--font-revival), 'Gill Sans', sans-serif;
+  --hand-face: var(--font-revival-hand), 'Segoe Print', cursive;
+  --card-radius: 4px; --tile-radius: 3px; --num-radius: 2px;
+  --b0: #b04a17; --b1: #2f5a3c; --b2: #9a7020; --b3: #6b3a22;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .3  0 0 0 0 .16  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  --fiber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .36  0 0 0 0 .18  0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  font-weight: 500;
+}
+
+/* ----- shared structure: the parts of the quiz this theme restyles ----- */
+[data-theme=revival] { font-family: var(--font-main); color: var(--ink); font-synthesis-weight: none; }
+:is(.stage, .phone, .qstage, .join-page)[data-theme=revival], .phone[data-theme=revival][data-mood], [data-theme=revival] .countdown-overlay { background: var(--grain) 0 0 / 200px 200px, radial-gradient(ellipse at 50% 0%, rgba(255, 247, 224, .95), transparent 62%), linear-gradient(var(--m1, #f3e6c9), var(--m2, #e8d4ab)); color: var(--ink); }
+.phone[data-theme=revival][data-mood=locked] { --m1: #ebe6cc; --m2: #d9d6b0; }
+.phone[data-theme=revival][data-mood=good] { --m1: #e2e9c9; --m2: #c6d6a8; }
+.phone[data-theme=revival][data-mood=bad] { --m1: #f2dcc6; --m2: #e3b99c; }
+.phone[data-theme=revival]:is([data-mood=rank], [data-mood=end]) { --m1: #f6e1b2; --m2: #e7c47e; }
+[data-theme=revival] :is(h1, h2, h3, .bignum, .logo, .pin, .podium .m, .name, .stat b, .ring span, .row .r) { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
+[data-theme=revival] :is(.stage-q, .qtext), [data-theme=revival] .countdown-overlay h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; line-height: 1.12; }
+[data-theme=revival] em, [data-theme=revival] .it { font-family: inherit; font-weight: inherit; letter-spacing: inherit; font-style: italic; color: var(--accent); }
+[data-theme=revival] .logo .dot { background: var(--accent); }
+
+/* panels and small cards */
+[data-theme=revival] :is(.stage-q, .pinbox, .card, .flash, .type-prompt, .type-answer, .join-quiz-tag), .join-page[data-theme=revival] form.card, .phone[data-theme=revival] .msg { color: var(--ink); border: 0; border-radius: 4px; background: var(--fiber), linear-gradient(#fcf6e8, #f5ead0) !important; box-shadow: inset 0 0 0 1px rgba(122, 74, 42, .28), 0 14px 24px -16px rgba(60, 35, 10, .6); }
+[data-theme=revival] :is(.stat, .locked-text, .row, .chip, .team-bar) { color: var(--ink); background: var(--fiber), #fbf5e6; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(122, 74, 42, .24), 0 6px 12px -8px rgba(60, 35, 10, .5); }
+[data-theme=revival] .chip-wrap:nth-child(n) > .chip { rotate: 0deg; background: var(--fiber), #fbf5e6; border-radius: 3px; }
+[data-theme=revival] .chip:is(:hover, [aria-expanded=true]) { outline: 3px solid var(--focus); outline-offset: 2px; }
+[data-theme=revival] :is(.stage-q, .flash), .phone[data-theme=revival] .msg, .join-page[data-theme=revival] form.card { position: relative; }
+[data-theme=revival] .stage-q { padding: 38px 52px 32px; }
+[data-theme=revival] .pinbox .label { color: var(--muted); }
+[data-theme=revival] .pinbox > .sticker { display: none; }
+[data-theme=revival] .qr { background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px var(--line), 0 8px 14px -8px rgba(60, 35, 10, .5); }
+[data-theme=revival] :is(.stage-img, .phone-img, .reveal, .q-img) { border-radius: 2px; border: 8px solid #fbf5e6; background: #fbf5e6; box-shadow: 0 12px 20px -12px rgba(60, 35, 10, .6); }
+
+/* answers: .c0 to .c3 set --fill, --on (text) and --edge, so every answer keeps its colour on every screen */
+[data-theme=revival] .c0 { --fill: #b04a17; --on: #fff8ee; --edge: #7a3010; }
+[data-theme=revival] .c1 { --fill: #2f5a3c; --on: #f7f0df; --edge: #1d3a26; }
+[data-theme=revival] .c2 { --fill: #d9a53a; --on: #2b2015; --edge: #9a7020; }
+[data-theme=revival] .c3 { --fill: #6b3a22; --on: #f7efe0; --edge: #45240f; }
+[data-theme=revival] .tile { color: var(--on, var(--ink)); border: 0; overflow-wrap: anywhere; transition: box-shadow .15s, transform .12s, opacity .25s, background-color .15s; background: var(--fiber), var(--fill); border-radius: 3px; font-weight: 800; box-shadow: inset 0 0 0 2px rgba(255, 248, 230, .16), inset 0 -4px 0 rgba(0, 0, 0, .16), 0 6px 12px -8px rgba(60, 35, 10, .6); }
+[data-theme=revival] .tile > .shape { fill: var(--on); background: rgba(0, 0, 0, .16); border-radius: 2px; padding: 7px; }
+[data-theme=revival] button.tile:hover:not(:disabled) { box-shadow: inset 0 0 0 3px var(--on), inset 0 -4px 0 rgba(0, 0, 0, .16), 0 8px 14px -8px rgba(60, 35, 10, .7); }
+[data-theme=revival] button.tile:focus-visible { outline: 4px solid var(--focus); outline-offset: 4px; }
+[data-theme=revival] .tile.right { box-shadow: 0 0 0 4px #faf3e2, 0 0 0 8px var(--good); }
+[data-theme=revival] .tile.dim { opacity: .36; }
+[data-theme=revival] .tile .tick { background: var(--good); color: #fff; border-radius: 2px; }
+[data-theme=revival] .pans-tile { color: var(--on, var(--ink)); background: var(--fill, var(--paper)) !important; border-radius: var(--tile-radius); }
+[data-theme=revival] .pans-tile > :first-child { color: inherit; fill: currentColor; }
+[data-theme=revival] .order-n, [data-theme=revival] .solution-order li b { background: var(--accent); color: var(--accent-ink); border-radius: var(--num-radius, 50%); }
+[data-theme=revival] .solution-order li:is(.c0, .c1, .c2, .c3), [data-theme=revival] :where(.solution-order li) { background: var(--paper); color: var(--ink); border-radius: var(--tile-radius); box-shadow: inset 0 0 0 1px var(--line); }
+[data-theme=revival] .bars .col { color: var(--on); background: var(--fill) !important; border-radius: 2px 2px 0 0; box-shadow: inset 0 0 0 2px rgba(255, 248, 230, .2); }
+[data-theme=revival] .bars > div:nth-child(1) .shape { fill: var(--b0); } [data-theme=revival] .bars > div:nth-child(2) .shape { fill: var(--b1); }
+[data-theme=revival] .bars > div:nth-child(3) .shape { fill: var(--b2); } [data-theme=revival] .bars > div:nth-child(4) .shape { fill: var(--b3); }
+[data-theme=revival] .ans-edit label { border-radius: var(--tile-radius); background: var(--fill); }
+[data-theme=revival] .ans-edit input[type=text] { color: var(--ink); background: var(--paper); border-radius: calc(var(--tile-radius) * .7); }
+
+/* scoreboard (the leader styling only on the scoreboard: under the podium the list starts at 4th) and podium */
+[data-theme=revival] .row:nth-child(n) .r { background: none; color: var(--accent); font-family: var(--hand-face); font-size: 34px; font-weight: 400; }
+.stage[data-theme=revival]:not(:has(.podium)) .row:nth-child(1) { box-shadow: inset 6px 0 0 var(--accent), inset 0 0 0 1px rgba(122, 74, 42, .24), 0 8px 16px -10px rgba(60, 35, 10, .6); }
+.stage[data-theme=revival]:not(:has(.podium)) .row:nth-child(1) .r { background: none; color: var(--accent); }
+[data-theme=revival] .podium .block { border-radius: 8px 8px 0 0; color: #2b2015; background: linear-gradient(90deg, transparent 20%, #8a3a12 20% 22.5%, transparent 22.5% 77.5%, #8a3a12 77.5% 80%, transparent 80%), repeating-linear-gradient(0deg, transparent 0 7px, rgba(120, 80, 20, .22) 7px 8px), repeating-linear-gradient(90deg, rgba(255, 240, 190, .4) 0 2px, transparent 2px 9px), linear-gradient(#e6c46c, #cfa345) !important; box-shadow: inset 0 0 0 2px rgba(120, 80, 20, .35); }
+[data-theme=revival] .podium > div:nth-child(3) .block { background: linear-gradient(90deg, transparent 20%, #8a3a12 20% 22.5%, transparent 22.5% 77.5%, #8a3a12 77.5% 80%, transparent 80%), repeating-linear-gradient(0deg, transparent 0 7px, rgba(120, 80, 20, .22) 7px 8px), linear-gradient(#dcc07e, #c4a35a) !important; }
+[data-theme=revival] .podium > .first .block, [data-theme=revival] .podium > .first.in .block { background: linear-gradient(90deg, transparent 20%, #2f5a3c 20% 22.5%, transparent 22.5% 77.5%, #2f5a3c 77.5% 80%, transparent 80%), repeating-linear-gradient(0deg, transparent 0 7px, rgba(120, 80, 20, .22) 7px 8px), repeating-linear-gradient(90deg, rgba(255, 245, 200, .5) 0 2px, transparent 2px 9px), linear-gradient(#f2d27c, #dcae4c) !important; box-shadow: inset 0 0 0 2px rgba(120, 80, 20, .35), 0 0 0 4px #faf3e2, 0 0 44px rgba(217, 165, 58, .6); }
+[data-theme=revival] .team-bar .tb { --pink: #c4581f; --lilac: #7a5a3a; --butter: #d9a53a; --sage: #4f7a5a; background: #e9dcc0; }
+
+/* controls */
+[data-theme=revival] .btn { background: var(--accent); color: var(--accent-ink); border-radius: 3px; font-weight: 800; letter-spacing: .02em; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .2); }
+[data-theme=revival] .btn:hover:not(:disabled) { background: #95400f; }
+[data-theme=revival] :is(.btn.light, .btn.ghost) { background: #fbf5e6; color: var(--ink); box-shadow: inset 0 0 0 1.5px #a88d62; }
+[data-theme=revival] .btn:is(.danger, .danger-solid) { background: var(--bad); color: #fff; box-shadow: none; }
+[data-theme=revival] :is(.btn, .pill, .field, .iconbtn):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[data-theme=revival] .pill { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(43, 32, 21, .4); border-radius: 3px; font-family: var(--hand-face); font-weight: 400; font-size: 1.12em; letter-spacing: .03em; }
+[data-theme=revival] .pill.dark { background: var(--pine); color: #f7f0df; box-shadow: none; }
+[data-theme=revival] .field { color: var(--ink); background: #fffaf0 !important; border: 1.5px solid #a88d62 !important; border-radius: 3px; }
+[data-theme=revival] .bar { height: 8px; border-radius: 0; background: #e3d3b0; }
+[data-theme=revival] .bar > div { border-radius: 0; background: var(--accent); }
+[data-theme=revival] .ring { background: #fbf5e6; box-shadow: 0 0 0 2px #a88d62, 0 0 0 7px #fbf5e6, 0 0 0 8px #a88d62; }
+[data-theme=revival] .ring circle { stroke: #e8dcc2; }
+[data-theme=revival] .ring circle + circle { stroke: var(--pine); }
+/* the last quarter of the time: the timer changes colour, and its number with it */
+[data-theme=revival] .ring circle + circle[stroke='var(--bad)'] { stroke: #a8321e; }
+[data-theme=revival] .ring:has(circle[stroke='var(--bad)']) span { color: #a8321e; }
+[data-theme=revival] .avatar-pick > div { background: #f2e6cb; }
+[data-theme=revival] .avatar-pick button.on { box-shadow: 0 0 0 3px var(--accent); }
+[data-theme=revival] .ring-label, [data-theme=revival] :is(.calm-toggle, .read-aloud, .lock-toggle)[aria-pressed=true], [data-theme=revival] .lock-toggle.on { background: var(--accent); color: var(--accent-ink); }
+
+/* badges (a shape box with a result in it) and the lobby's floating shapes (an empty one) */
+[data-theme=revival] .shapebox > svg { display: none; }
+[data-theme=revival] .shapebox:has(> div) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='%23d9a53a'%3E%3Cpath d='M86.8 46.1L99.0 50.0L86.8 53.9Z'/%3E%3Cpath d='M85.6 60.2L95.4 68.4L82.7 67.4Z'/%3E%3Cpath d='M79.2 72.8L85.2 84.0L73.8 78.3Z'/%3E%3Cpath d='M68.5 82.0L69.9 94.8L61.4 85.2Z'/%3E%3Cpath d='M55.1 86.6L51.7 99.0L47.4 86.9Z'/%3E%3Cpath d='M41.0 85.9L33.2 96.0L33.8 83.3Z'/%3E%3Cpath d='M28.3 79.9L17.2 86.4L22.5 74.8Z'/%3E%3Cpath d='M18.6 69.6L6.0 71.5L15.2 62.7Z'/%3E%3Cpath d='M13.6 56.4L1.1 53.4L13.0 48.7Z'/%3E%3Cpath d='M13.8 42.3L3.4 34.9L16.2 35.0Z'/%3E%3Cpath d='M19.3 29.3L12.5 18.5L24.3 23.4Z'/%3E%3Cpath d='M29.3 19.3L27.0 6.7L36.1 15.7Z'/%3E%3Cpath d='M42.3 13.8L44.9 1.3L50.0 13.0Z'/%3E%3Cpath d='M56.4 13.6L63.5 2.9L63.9 15.7Z'/%3E%3Cpath d='M69.6 18.6L80.2 11.4L75.7 23.4Z'/%3E%3Cpath d='M79.9 28.3L92.4 25.5L83.8 35.0Z'/%3E%3Cpath d='M85.9 41.0L98.5 43.2L87.0 48.7Z'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='37' fill='%23f6dc8e' stroke='%239a7020' stroke-width='2'/%3E%3Ccircle cx='50' cy='50' r='31' fill='none' stroke='%239a7020' stroke-width='1' stroke-dasharray='3 3'/%3E%3C/svg%3E") center / contain no-repeat; border-radius: 50%; }
+[data-theme=revival] .shapebox:has(> div) :is(.bignum, .result) { color: #3a2a10; }
+.phone[data-theme=revival][data-mood=good] .shapebox:has(> div) :is(.bignum, .result) { color: var(--good); }
+.phone[data-theme=revival][data-mood=bad] .shapebox:has(> div) :is(.bignum, .result) { color: var(--bad); }
+[data-theme=revival] .shapebox:not(:has(> div)) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg transform=''%3E%3Cpath d='M50 6C56 14 66 12 66 22C76 22 80 32 72 38C82 42 82 54 72 56C76 66 68 72 60 68C60 76 54 80 52 76L52 96H48L48 76C46 80 40 76 40 68C32 72 24 66 28 56C18 54 18 42 28 38C20 32 24 22 34 22C34 12 44 14 50 6Z' fill='%23c4581f'/%3E%3Cpath d='M50 14V90M50 34L36 28M50 34L64 28M50 48L32 44M50 48L68 44M50 62L38 62M50 62L62 62' stroke='%238a3a12' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3C/g%3E%3C/svg%3E") center / 64% no-repeat; rotate: -14deg; }
+[data-theme=revival] .shapebox:not(:has(> div)) + .shapebox:not(:has(> div)) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg transform='' stroke='%232f5a3c' stroke-linecap='round' fill='none'%3E%3Cpath d='M10 92Q46 62 90 10' stroke-width='3'/%3E%3Cpath d='M14.8 87.9l14.5 0.6' stroke-width='1.8'/%3E%3Cpath d='M14.8 87.9l1.6 -14.5' stroke-width='1.8'/%3E%3Cpath d='M19.7 83.6l14.1 0.3' stroke-width='1.8'/%3E%3Cpath d='M19.7 83.6l1.3 -14.0' stroke-width='1.8'/%3E%3Cpath d='M24.7 79.1l13.6 0.1' stroke-width='1.8'/%3E%3Cpath d='M24.7 79.1l1.1 -13.6' stroke-width='1.8'/%3E%3Cpath d='M29.8 74.4l13.2 -0.1' stroke-width='1.8'/%3E%3Cpath d='M29.8 74.4l0.9 -13.2' stroke-width='1.8'/%3E%3Cpath d='M34.9 69.6l12.7 -0.2' stroke-width='1.8'/%3E%3Cpath d='M34.9 69.6l0.7 -12.7' stroke-width='1.8'/%3E%3Cpath d='M40.1 64.5l12.3 -0.4' stroke-width='1.8'/%3E%3Cpath d='M40.1 64.5l0.5 -12.3' stroke-width='1.8'/%3E%3Cpath d='M45.3 59.2l11.8 -0.5' stroke-width='1.8'/%3E%3Cpath d='M45.3 59.2l0.3 -11.8' stroke-width='1.8'/%3E%3Cpath d='M50.7 53.7l11.4 -0.6' stroke-width='1.8'/%3E%3Cpath d='M50.7 53.7l0.2 -11.4' stroke-width='1.8'/%3E%3Cpath d='M56.1 48.1l10.9 -0.7' stroke-width='1.8'/%3E%3Cpath d='M56.1 48.1l0.1 -10.9' stroke-width='1.8'/%3E%3Cpath d='M61.6 42.2l10.5 -0.8' stroke-width='1.8'/%3E%3Cpath d='M61.6 42.2l-0.0 -10.5' stroke-width='1.8'/%3E%3Cpath d='M67.1 36.2l10.0 -0.8' stroke-width='1.8'/%3E%3Cpath d='M67.1 36.2l-0.1 -10.0' stroke-width='1.8'/%3E%3Cpath d='M72.7 29.9l9.6 -0.9' stroke-width='1.8'/%3E%3Cpath d='M72.7 29.9l-0.2 -9.6' stroke-width='1.8'/%3E%3Cpath d='M78.4 23.5l9.1 -0.9' stroke-width='1.8'/%3E%3Cpath d='M78.4 23.5l-0.3 -9.1' stroke-width='1.8'/%3E%3Cpath d='M84.2 16.8l8.6 -1.0' stroke-width='1.8'/%3E%3Cpath d='M84.2 16.8l-0.3 -8.7' stroke-width='1.8'/%3E%3C/g%3E%3C/svg%3E") center / 70% no-repeat; rotate: 0deg; }
+
+/* phones */
+.phone[data-theme=revival] .msg { margin: 14px 8px 10px; padding: 24px 14px 20px; }
+.phone[data-theme=revival] .msg > * { flex-shrink: 0; max-width: 100%; }
+.phone[data-theme=revival] .msg .tile { width: 124px; height: 124px; flex: none; justify-content: center; }
+.phone[data-theme=revival] footer { background: #2b2015; color: #f7efe0; border-radius: 3px; }
+.phone[data-theme=revival][data-mood=end] .msg { gap: 8px; }
+.phone[data-theme=revival][data-mood=end] .msg > .shapebox { zoom: .62; margin-block: 6px; }
+/* long answers: a smaller badge and tighter padding keep all four above the footer */
+.phone[data-theme=revival] .bar { flex: none; }
+.phone[data-theme=revival] .answers:has(.shape) .tile { padding: 10px; gap: 8px; line-height: 1.14; }
+.phone[data-theme=revival] .answers .tile > .shape { width: 40px; height: 40px; }
+
+/* studio preview */
+.qstage[data-theme=revival] { padding: 28px 24px 24px; border-radius: var(--card-radius); overflow-x: hidden; }
+[data-theme=revival] .flash-deck::before, [data-theme=revival] .flash-deck::after { border: 0; border-radius: var(--card-radius); background: #e6d4ae; box-shadow: none; }
+[data-theme=revival] .flash-deck::after { background: #c9733f; }
+
+/* short laptop screens: everything on one screen, pictures included */
+@media (min-width: 761px) and (max-height: 900px) {
+  .stage[data-theme=revival] { gap: 16px; padding-block: 16px 18px; }
+  .stage[data-theme=revival] .stage-q { padding: 30px 44px 22px; }
+  .stage[data-theme=revival] .stage-img { max-height: 30vh; }
+  .stage[data-theme=revival] .answers .tile { min-height: 92px; padding-block: 12px; }
+}
+@media (max-width: 760px) { [data-theme=revival] .stage-q { padding: 30px 20px 22px; } }
+@media (prefers-reduced-motion: reduce) { [data-theme=revival] :is(.tile, .btn) { transition: none; } }
+
+/* ----- revival's own look ----- */
+/* the question carries a handwritten tag, like a label on a jar */
+[data-theme=revival] .stage-q::before { content: 'tonight\'s question'; content: 'tonight\'s question' / ''; position: absolute; top: -17px; left: 30px; padding: 0 12px; rotate: -2.5deg; font: 400 27px/1.2 var(--hand-face); color: var(--accent); background: #fbf5e6; box-shadow: inset 0 0 0 1px rgba(122, 74, 42, .28); }
+[data-theme=revival] .flash::before { content: ''; position: absolute; right: -16px; top: -22px; width: 74px; height: 74px; rotate: 18deg; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg transform=''%3E%3Cpath d='M50 6C56 14 66 12 66 22C76 22 80 32 72 38C82 42 82 54 72 56C76 66 68 72 60 68C60 76 54 80 52 76L52 96H48L48 76C46 80 40 76 40 68C32 72 24 66 28 56C18 54 18 42 28 38C20 32 24 22 34 22C34 12 44 14 50 6Z' fill='%23c4581f'/%3E%3Cpath d='M50 14V90M50 34L36 28M50 34L64 28M50 48L32 44M50 48L68 44M50 62L38 62M50 62L62 62' stroke='%238a3a12' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; }
+[data-theme=revival] :is(.label, .join-quiz-label, .bar-label) { font-family: var(--hand-face); font-weight: 400; font-size: 1.25em; letter-spacing: .02em; text-transform: none; }
+[data-theme=revival] .chip-wrap:nth-child(3n+2) > .chip { background: var(--fiber), #f1dcae; }
+[data-theme=revival] .chip-wrap:nth-child(3n) > .chip { background: var(--fiber), #e2e8d3; }
+[data-theme=revival] .row b { font-weight: 800; }
+[data-theme=revival] .podium .block .q, [data-theme=revival] .podium .m { color: inherit; }
+.phone[data-theme=revival] .msg h1 { font-size: 42px; }
+.stage[data-theme=revival] .stage-mid:not(:has(.bars, .stage-img, .reveal)) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170'%3E%3Cg transform='translate%2870 20%29 rotate%28-18%29 scale%281.2%29'%3E%3Cpath d='M50 6C56 14 66 12 66 22C76 22 80 32 72 38C82 42 82 54 72 56C76 66 68 72 60 68C60 76 54 80 52 76L52 96H48L48 76C46 80 40 76 40 68C32 72 24 66 28 56C18 54 18 42 28 38C20 32 24 22 34 22C34 12 44 14 50 6Z' fill='%23c4581f'/%3E%3Cpath d='M50 14V90M50 34L36 28M50 34L64 28M50 48L32 44M50 48L68 44M50 62L38 62M50 62L62 62' stroke='%238a3a12' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3C/g%3E%3Cg transform='translate%28140 30%29 scale%281.2%29' stroke='%232f5a3c' stroke-linecap='round' fill='none'%3E%3Cpath d='M10 92Q46 62 90 10' stroke-width='3'/%3E%3Cpath d='M14.8 87.9l14.5 0.6' stroke-width='1.8'/%3E%3Cpath d='M14.8 87.9l1.6 -14.5' stroke-width='1.8'/%3E%3Cpath d='M19.7 83.6l14.1 0.3' stroke-width='1.8'/%3E%3Cpath d='M19.7 83.6l1.3 -14.0' stroke-width='1.8'/%3E%3Cpath d='M24.7 79.1l13.6 0.1' stroke-width='1.8'/%3E%3Cpath d='M24.7 79.1l1.1 -13.6' stroke-width='1.8'/%3E%3Cpath d='M29.8 74.4l13.2 -0.1' stroke-width='1.8'/%3E%3Cpath d='M29.8 74.4l0.9 -13.2' stroke-width='1.8'/%3E%3Cpath d='M34.9 69.6l12.7 -0.2' stroke-width='1.8'/%3E%3Cpath d='M34.9 69.6l0.7 -12.7' stroke-width='1.8'/%3E%3Cpath d='M40.1 64.5l12.3 -0.4' stroke-width='1.8'/%3E%3Cpath d='M40.1 64.5l0.5 -12.3' stroke-width='1.8'/%3E%3Cpath d='M45.3 59.2l11.8 -0.5' stroke-width='1.8'/%3E%3Cpath d='M45.3 59.2l0.3 -11.8' stroke-width='1.8'/%3E%3Cpath d='M50.7 53.7l11.4 -0.6' stroke-width='1.8'/%3E%3Cpath d='M50.7 53.7l0.2 -11.4' stroke-width='1.8'/%3E%3Cpath d='M56.1 48.1l10.9 -0.7' stroke-width='1.8'/%3E%3Cpath d='M56.1 48.1l0.1 -10.9' stroke-width='1.8'/%3E%3Cpath d='M61.6 42.2l10.5 -0.8' stroke-width='1.8'/%3E%3Cpath d='M61.6 42.2l-0.0 -10.5' stroke-width='1.8'/%3E%3Cpath d='M67.1 36.2l10.0 -0.8' stroke-width='1.8'/%3E%3Cpath d='M67.1 36.2l-0.1 -10.0' stroke-width='1.8'/%3E%3Cpath d='M72.7 29.9l9.6 -0.9' stroke-width='1.8'/%3E%3Cpath d='M72.7 29.9l-0.2 -9.6' stroke-width='1.8'/%3E%3Cpath d='M78.4 23.5l9.1 -0.9' stroke-width='1.8'/%3E%3Cpath d='M78.4 23.5l-0.3 -9.1' stroke-width='1.8'/%3E%3Cpath d='M84.2 16.8l8.6 -1.0' stroke-width='1.8'/%3E%3Cpath d='M84.2 16.8l-0.3 -8.7' stroke-width='1.8'/%3E%3C/g%3E%3Cg transform='translate%2810 60%29 rotate%28-58%29 scale%28.8%29'%3E%3Cpath d='M50 6C56 14 66 12 66 22C76 22 80 32 72 38C82 42 82 54 72 56C76 66 68 72 60 68C60 76 54 80 52 76L52 96H48L48 76C46 80 40 76 40 68C32 72 24 66 28 56C18 54 18 42 28 38C20 32 24 22 34 22C34 12 44 14 50 6Z' fill='%23d9a53a'/%3E%3Cpath d='M50 14V90M50 34L36 28M50 34L64 28M50 48L32 44M50 48L68 44M50 62L38 62M50 62L62 62' stroke='%239a7020' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3C/g%3E%3C/svg%3E") 50% 50% / auto min(170px, 100%) no-repeat; }
+@media (max-width: 760px) { .stage[data-theme=revival] .stage-mid:not(:has(.bars, .stage-img, .reveal)) { background-size: auto min(110px, 100%); } }
+[data-theme=revival] .countdown-overlay::before, [data-theme=revival] .countdown-overlay::after { content: ''; position: absolute; width: 150px; height: 150px; top: 8%; left: 4%; rotate: -6deg; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg transform=''%3E%3Cpath d='M50 6C56 14 66 12 66 22C76 22 80 32 72 38C82 42 82 54 72 56C76 66 68 72 60 68C60 76 54 80 52 76L52 96H48L48 76C46 80 40 76 40 68C32 72 24 66 28 56C18 54 18 42 28 38C20 32 24 22 34 22C34 12 44 14 50 6Z' fill='%23c4581f'/%3E%3Cpath d='M50 14V90M50 34L36 28M50 34L64 28M50 48L32 44M50 48L68 44M50 62L38 62M50 62L62 62' stroke='%238a3a12' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+[data-theme=revival] .countdown-overlay::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg transform='' stroke='%232f5a3c' stroke-linecap='round' fill='none'%3E%3Cpath d='M10 92Q46 62 90 10' stroke-width='3'/%3E%3Cpath d='M14.8 87.9l14.5 0.6' stroke-width='1.8'/%3E%3Cpath d='M14.8 87.9l1.6 -14.5' stroke-width='1.8'/%3E%3Cpath d='M19.7 83.6l14.1 0.3' stroke-width='1.8'/%3E%3Cpath d='M19.7 83.6l1.3 -14.0' stroke-width='1.8'/%3E%3Cpath d='M24.7 79.1l13.6 0.1' stroke-width='1.8'/%3E%3Cpath d='M24.7 79.1l1.1 -13.6' stroke-width='1.8'/%3E%3Cpath d='M29.8 74.4l13.2 -0.1' stroke-width='1.8'/%3E%3Cpath d='M29.8 74.4l0.9 -13.2' stroke-width='1.8'/%3E%3Cpath d='M34.9 69.6l12.7 -0.2' stroke-width='1.8'/%3E%3Cpath d='M34.9 69.6l0.7 -12.7' stroke-width='1.8'/%3E%3Cpath d='M40.1 64.5l12.3 -0.4' stroke-width='1.8'/%3E%3Cpath d='M40.1 64.5l0.5 -12.3' stroke-width='1.8'/%3E%3Cpath d='M45.3 59.2l11.8 -0.5' stroke-width='1.8'/%3E%3Cpath d='M45.3 59.2l0.3 -11.8' stroke-width='1.8'/%3E%3Cpath d='M50.7 53.7l11.4 -0.6' stroke-width='1.8'/%3E%3Cpath d='M50.7 53.7l0.2 -11.4' stroke-width='1.8'/%3E%3Cpath d='M56.1 48.1l10.9 -0.7' stroke-width='1.8'/%3E%3Cpath d='M56.1 48.1l0.1 -10.9' stroke-width='1.8'/%3E%3Cpath d='M61.6 42.2l10.5 -0.8' stroke-width='1.8'/%3E%3Cpath d='M61.6 42.2l-0.0 -10.5' stroke-width='1.8'/%3E%3Cpath d='M67.1 36.2l10.0 -0.8' stroke-width='1.8'/%3E%3Cpath d='M67.1 36.2l-0.1 -10.0' stroke-width='1.8'/%3E%3Cpath d='M72.7 29.9l9.6 -0.9' stroke-width='1.8'/%3E%3Cpath d='M72.7 29.9l-0.2 -9.6' stroke-width='1.8'/%3E%3Cpath d='M78.4 23.5l9.1 -0.9' stroke-width='1.8'/%3E%3Cpath d='M78.4 23.5l-0.3 -9.1' stroke-width='1.8'/%3E%3Cpath d='M84.2 16.8l8.6 -1.0' stroke-width='1.8'/%3E%3Cpath d='M84.2 16.8l-0.3 -8.7' stroke-width='1.8'/%3E%3C/g%3E%3C/svg%3E"); top: auto; left: auto; right: 4%; bottom: 8%; rotate: 7deg; }
+@media (max-width: 1100px) { [data-theme=revival] .countdown-overlay::before, [data-theme=revival] .countdown-overlay::after { display: none; } }
+
+/* ===== layout: a letterpress poster ===== */
+/* navigation: a printed masthead with a double rule under it */
+.stage[data-theme=revival] .stage-top { padding-bottom: 12px; box-shadow: 0 3px 0 -1px rgba(122, 74, 42, .45), 0 7px 0 -5px rgba(122, 74, 42, .45); }
+.stage[data-theme=revival] .stage-top .logo { font-size: 30px; letter-spacing: .02em; }
+.phone[data-theme=revival] header { margin: 0 12px; padding-inline: 4px; box-shadow: 0 2px 0 -1px rgba(122, 74, 42, .45), 0 5px 0 -4px rgba(122, 74, 42, .45); }
+/* the question is the poster's headline: no box, just a rule above and below, set large */
+.stage[data-theme=revival] .stage-q { background: none !important; box-shadow: inset 0 3px 0 #2b2015, inset 0 -3px 0 #2b2015 !important; border-radius: 0; font-size: clamp(30px, 3.4vw, 54px); padding: 30px 24px 26px; }
+.stage[data-theme=revival] .stage-q::before { top: -14px; left: 50%; translate: -50% 0; }
+/* answers are painted wooden signs: square ends, a nailed plate for the shape, text set left */
+.stage[data-theme=revival] .answers { gap: 16px 18px; }
+.stage[data-theme=revival] .answers .tile { justify-content: flex-start; text-align: left; padding-left: 22px; }
+.stage[data-theme=revival] .answers .tile:nth-child(1) { rotate: -.5deg; } .stage[data-theme=revival] .answers .tile:nth-child(2) { rotate: .4deg; }
+.stage[data-theme=revival] .answers .tile:nth-child(3) { rotate: .4deg; } .stage[data-theme=revival] .answers .tile:nth-child(4) { rotate: -.4deg; }
+[data-theme=revival] .tile > .shape { box-shadow: inset 0 0 0 2px rgba(255, 248, 230, .35); }
+/* buttons press like a rubber stamp */
+[data-theme=revival] button.tile:active:not(:disabled), [data-theme=revival] .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 2px rgba(255, 248, 230, .16), inset 0 -1px 0 rgba(0, 0, 0, .16); }
+/* pictures are prints with paper corners holding them on */
+[data-theme=revival] :is(.stage-img, .phone-img) { rotate: -1.2deg; background: linear-gradient(135deg, #b9a27a 0 14px, transparent 14px) top left / 30px 30px no-repeat, linear-gradient(-45deg, #b9a27a 0 14px, transparent 14px) bottom right / 30px 30px no-repeat, #fbf5e6; padding: 0; }
+/* phones: the answers are a stacked list of signs, the shape on the left */
+.phone[data-theme=revival] .answers:not(.two) { grid-template-columns: 1fr; gap: 10px; }
+.phone[data-theme=revival] .answers .tile { flex-direction: row; justify-content: flex-start; text-align: left; padding: 10px 16px; }
