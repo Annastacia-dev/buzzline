@@ -4797,11 +4797,32 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .tour-actions .spacer { flex: 1; }
 @media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; animation: none; } }
 
-/* ---------- Countdowns on paper (Inkblot, Doodlebug) ----------
-   On the big screen these themes' countdowns used to flip the whole screen to solid ink (black, or Doodlebug's
-   blue) and back to paper at every question. A full-screen flip like that is the hardest thing to stream when the
-   host casts the tab to a TV: the picture broke up and arrived late right as each question came in. The countdown
-   now stays on the question's own paper, with the number in a solid ink badge so it still reads as the theme. */
+/* ---------- A big screen that casts well ----------
+   When the host casts the tab to a TV, every change on screen has to be streamed as video, so between questions the
+   picture should change as little as the theme allows (measured by playing the same questions in every theme). */
+
+/* Doodles keep still while a question is up: a doodle that never stops moving has to be streamed all the time (six
+   times the video of a still screen in Inkblot). They still move in the lobby and the opening countdown. */
+.stage .stage-mid .doodle, .stage .countdown-overlay:not(.intro) .doodle { animation: none; }
+
+/* Countdowns on the question's own background, so it doesn't change (and change back) at every question. */
 :is([data-theme=inkblot], [data-theme=doodlebug]) .countdown-overlay { background: var(--bg); color: var(--ink); }
 :is([data-theme=inkblot], [data-theme=doodlebug]) .countdown-overlay .shapebox:has(.bignum) > svg path { fill: var(--ink); }
 :is([data-theme=inkblot], [data-theme=doodlebug]) .countdown-overlay .bignum { color: var(--paper); }
+/* Retro and Comic keep their blue screen and speed lines for the opening countdown. */
+[data-theme=retro] .countdown-overlay:not(.intro) {
+  background: conic-gradient(rgba(20, 22, 31, .05) 25%, transparent 0 50%, rgba(20, 22, 31, .05) 0 75%, transparent 0) 0 0 / 8px 8px, var(--bg);
+}
+[data-theme=retro] .countdown-overlay:not(.intro) h1 { color: var(--ink); }
+[data-theme=retro] .countdown-overlay:not(.intro) .shapebox:has(.bignum) { background: var(--title); }
+[data-theme=retro] .countdown-overlay:not(.intro) .bignum { color: #fff; }
+[data-theme=comic] .countdown-overlay:not(.intro) {
+  --page: #ffe066; background: radial-gradient(circle at 50% 42%, var(--page) 30%, transparent 85%), var(--dots), var(--page);
+}
+[data-theme=comic] .countdown-overlay:not(.intro) .shapebox:has(.bignum)::after { background: #fff; }
+
+/* Diary's stitched edge is its own box here: as an outline on the stage, the whole screen was redrawn on every tick of the timer. */
+.stage[data-theme=diary], .stage[data-theme=diary] .countdown-overlay { outline: 0; }
+.stage[data-theme=diary]::after, .stage[data-theme=diary] .countdown-overlay::after {
+  content: ''; position: absolute; inset: 8px; border: 2px dashed rgba(255, 236, 240, .5); pointer-events: none;
+}
