@@ -1,11 +1,17 @@
 import type { Metadata, Viewport } from 'next';
-import { Amatic_SC, Bagel_Fat_One, Cabin, Comfortaa, Instrument_Serif, Reenie_Beanie, Caveat, Old_Standard_TT, UnifrakturMaguntia, Creepster, Graduate, Outfit, Righteous, Baloo_2, Dancing_Script, Fraunces, Mountains_of_Christmas, Nunito, Quicksand, Work_Sans, Bangers, Barlow_Condensed, Bebas_Neue, Courier_Prime, Lora, Playfair_Display, Special_Elite, Bricolage_Grotesque, Cabin_Sketch, Caveat_Brush, Cinzel, Comic_Neue, Alfa_Slab_One, Kalam, Cormorant, DM_Sans, Fredoka, Inter, Patrick_Hand, Schoolbell, Silkscreen, Space_Grotesk, Space_Mono, VT323 } from 'next/font/google';
+import { IM_Fell_English, Alegreya_Sans, Covered_By_Your_Grace, EB_Garamond, Gilda_Display, Nothing_You_Could_Do, Bodoni_Moda, Josefin_Sans, Anton, Orbitron, Exo_2, Amatic_SC, Bagel_Fat_One, Cabin, Comfortaa, Instrument_Serif, Reenie_Beanie, Caveat, Old_Standard_TT, UnifrakturMaguntia, Creepster, Graduate, Outfit, Righteous, Baloo_2, Dancing_Script, Fraunces, Mountains_of_Christmas, Nunito, Quicksand, Work_Sans, Bangers, Barlow_Condensed, Bebas_Neue, Courier_Prime, Lora, Playfair_Display, Special_Elite, Bricolage_Grotesque, Cabin_Sketch, Caveat_Brush, Cinzel, Comic_Neue, Alfa_Slab_One, Kalam, Cormorant, DM_Sans, Fredoka, Inter, Patrick_Hand, Schoolbell, Silkscreen, Space_Grotesk, Space_Mono, VT323 } from 'next/font/google';
 import { SITE, SITE_URL } from '@/lib/site';
 import { shareImage } from '@/lib/og-cards';
 import './globals.css';
 import './themes/glitterati.css';
 import './themes/reblog.css';
 import './themes/dream.css';
+import './themes/revival.css';
+import './themes/anthology.css';
+import './themes/confessions.css';
+import './themes/velvet.css';
+import './themes/backstage.css';
+import './themes/popstar.css';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Suspense } from 'react';
@@ -67,7 +73,7 @@ const spooky = Creepster({ variable: '--font-spooky', subsets: ['latin'], weight
 const newsMast = UnifrakturMaguntia({ variable: '--font-news-mast', subsets: ['latin'], weight: '400', preload: false });
 const newsHead = Playfair_Display({ variable: '--font-news-head', subsets: ['latin'], weight: ['700', '900'], style: ['normal', 'italic'], preload: false });
 const news = Old_Standard_TT({ variable: '--font-news', subsets: ['latin'], weight: ['400', '700'], preload: false });
-// Stick Season: Fraunces (loaded for Fall) and DM Sans, with Caveat only for large decorative accents.
+// Bare Branches: Fraunces (loaded for Fall) and DM Sans, with Caveat only for large decorative accents.
 const stickHand = Caveat({ variable: '--font-stick-hand', subsets: ['latin'], weight: '700', preload: false });
 // Folk: hand-lettered capitals, like a gig poster or a set list, over a friendly humanist sans.
 const folkDisplay = Amatic_SC({ variable: '--font-folk-display', subsets: ['latin'], weight: '700', preload: false });
@@ -79,6 +85,23 @@ const blogSerif = Instrument_Serif({ variable: '--font-blog', subsets: ['latin']
 const blogHand = Reenie_Beanie({ variable: '--font-blog-hand', subsets: ['latin'], weight: '400', preload: false });
 // Digital Dream: round, futuristic letters over Quicksand (loaded for Valentine's).
 const dream = Comfortaa({ variable: '--font-dream', subsets: ['latin'], weight: ['600', '700'], preload: false });
+// Folk Revival: a letterpress serif with handwritten labels, over Alegreya Sans.
+const revivalDisplay = IM_Fell_English({ variable: '--font-revival-display', subsets: ['latin'], weight: '400', style: ['normal', 'italic'], preload: false });
+const revival = Alegreya_Sans({ variable: '--font-revival', subsets: ['latin'], weight: ['500', '700', '800'], preload: false });
+const revivalHand = Covered_By_Your_Grace({ variable: '--font-revival-hand', subsets: ['latin'], weight: '400', preload: false });
+// The Anthology: a book face for everything, with Cormorant (loaded for Tarot) for chapter headings.
+const anthology = EB_Garamond({ variable: '--font-anthology', subsets: ['latin'], weight: ['400', '500', '600', '700'], style: ['normal', 'italic'], preload: false });
+// Bedroom Confessions: a delicate display serif and a light handwriting, over Work Sans (loaded for Fall).
+const confessDisplay = Gilda_Display({ variable: '--font-confess-display', subsets: ['latin'], weight: '400', preload: false });
+const confessHand = Nothing_You_Could_Do({ variable: '--font-confess-hand', subsets: ['latin'], weight: '400', preload: false });
+// Blue Velvet: a high-contrast Hollywood serif over spaced art-deco capitals.
+const velvetDisplay = Bodoni_Moda({ variable: '--font-velvet-display', subsets: ['latin'], weight: ['500', '600', '700'], style: ['normal', 'italic'], preload: false });
+const velvet = Josefin_Sans({ variable: '--font-velvet', subsets: ['latin'], weight: ['400', '600', '700'], preload: false });
+// Backstage: heavy condensed poster type over Barlow Condensed, with Special Elite stamps (both loaded for other themes).
+const backstage = Anton({ variable: '--font-backstage', subsets: ['latin'], weight: '400', preload: false });
+// Popstar: wide futuristic capitals for headings and numbers, Exo 2 for reading.
+const popDisplay = Orbitron({ variable: '--font-pop-display', subsets: ['latin'], weight: ['700', '900'], preload: false });
+const pop = Exo_2({ variable: '--font-pop', subsets: ['latin'], weight: ['500', '700', '800'], style: ['normal', 'italic'], preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -99,7 +122,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, maxi
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${handDisplay.variable} ${hand.variable} ${inkSans.variable} ${inkMono.variable} ${toy.variable} ${pixel.variable} ${pixelCaps.variable} ${chat.variable} ${comicDisplay.variable} ${comic.variable} ${tarotDisplay.variable} ${tarot.variable} ${postDisplay.variable} ${post.variable} ${chalkDisplay.variable} ${chalk.variable} ${typeDisplay.variable} ${type.variable} ${ticketDisplay.variable} ${ticket.variable} ${recipeDisplay.variable} ${recipe.variable} ${xmasDisplay.variable} ${xmas.variable} ${fallDisplay.variable} ${fall.variable} ${easterDisplay.variable} ${loveDisplay.variable} ${love.variable} ${musicDisplay.variable} ${music.variable} ${sportsDisplay.variable} ${spooky.variable} ${newsMast.variable} ${newsHead.variable} ${news.variable} ${folkDisplay.variable} ${folk.variable} ${stickHand.variable} ${glitter.variable} ${blogSerif.variable} ${blogHand.variable} ${dream.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${handDisplay.variable} ${hand.variable} ${inkSans.variable} ${inkMono.variable} ${toy.variable} ${pixel.variable} ${pixelCaps.variable} ${chat.variable} ${comicDisplay.variable} ${comic.variable} ${tarotDisplay.variable} ${tarot.variable} ${postDisplay.variable} ${post.variable} ${chalkDisplay.variable} ${chalk.variable} ${typeDisplay.variable} ${type.variable} ${ticketDisplay.variable} ${ticket.variable} ${recipeDisplay.variable} ${recipe.variable} ${xmasDisplay.variable} ${xmas.variable} ${fallDisplay.variable} ${fall.variable} ${easterDisplay.variable} ${loveDisplay.variable} ${love.variable} ${musicDisplay.variable} ${music.variable} ${sportsDisplay.variable} ${spooky.variable} ${newsMast.variable} ${newsHead.variable} ${news.variable} ${folkDisplay.variable} ${folk.variable} ${stickHand.variable} ${glitter.variable} ${blogSerif.variable} ${blogHand.variable} ${dream.variable} ${revivalDisplay.variable} ${revival.variable} ${revivalHand.variable} ${anthology.variable} ${confessDisplay.variable} ${confessHand.variable} ${velvetDisplay.variable} ${velvet.variable} ${backstage.variable} ${popDisplay.variable} ${pop.variable}`}>
       <body>
         {children}
         <Today />

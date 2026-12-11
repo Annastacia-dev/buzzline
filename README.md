@@ -190,7 +190,7 @@ all side by side.
   across a room). Cards are kraft set lists taped up under a buffalo-check flannel band, and the question is
   "Tonight's set". Answers are flannel, pine, porch light and lake blue, the podium is stacked firewood (snow on the
   winner's pile) and badges are embroidered flannel patches ("Right on", "Next verse", "Tuning up").
-- **Stick Season**: a New England autumn evening once the leaves are down, in its own palette (not the pastels):
+- **Bare Branches**: a New England autumn evening once the leaves are down, in its own palette (not the pastels):
   deep pine green with a faint 35mm grain, a faded line of hills and bare trees, and a few autumn leaves in the
   corners (never behind text on phones). Fraunces for headings, numbers and the question; DM Sans for reading;
   Caveat only for large accent words. The question is a printed notice with a ruled frame. Answers are parchment
@@ -224,7 +224,32 @@ all side by side.
   stars, chrome orbs and a ringed planet, set in Comfortaa and Quicksand. Panels are pearly with an iridescent rim and
   nearly solid, with no live blur, so they stay readable and cheap to cast. The orbs drift in the lobby only.
 
-Those three live in their own files in `app/themes/`; the rest are in `app/globals.css`.
+- **Folk Revival**: a sunlit barn-dance poster in its own palette: warm parchment with film grain, oak leaves and
+  pine sprigs in the margins, IM Fell English letterpress headings, Alegreya Sans text and handwritten labels. Answers
+  are flat rectangular signs in burnt orange, forest green, mustard and barn brown (a stacked list on phones), the
+  question is a ruled poster headline, pictures are prints held by paper corners, and the podium is hay bales.
+- **The Anthology**: a book of poems: cream pages with a ruled frame, Cormorant headings and EB Garamond text,
+  small-caps labels set between rules like chapter headings, a fleuron over each card and an ornament closing it,
+  and pressed ferns and wildflowers drawn in the margins. Answers are quiet ruled rows numbered i–iv with one accent
+  each (forest green, brown, burgundy, slate), and the scoreboard is a table of contents with dotted leaders.
+- **Bedroom Confessions**: a late-afternoon bedroom wall in ivory and dusty pink: soft rounded notes with tape,
+  Polaroids pinned up, handwritten scribbles in Nothing You Could Do, Gilda Display headings and Work Sans text.
+  Answers are soft rounded notes in rose, peach, burgundy and ivory, each stuck up at its own tilt, that straighten
+  when picked.
+- **Blue Velvet**: an old Hollywood film still: midnight blue with grain, letterbox bars, ivory cards framed in a thin
+  gold double rule, Bodoni Moda headings and spaced Josefin Sans capitals. The controls sit up in the black letterbox
+  bar, and the answers are four frames of a film strip in one row, each with a numbered reel mark; the right one
+  fills ivory.
+- **Backstage**: a basement gig: a black wall of photocopied posters, Anton headlines over Barlow Condensed, tape and
+  venue stamps in Special Elite, and the question on a torn flyer. Answers are bold blocks in red, off-white, acid
+  yellow and electric blue; blocks are stacked unevenly and slam down onto their shadow when pressed; the scoreboard is a list of ticket stubs.
+- **Popstar**: a music-TV countdown in brushed silver and icy pink: Orbitron headings and a chrome game PIN over Exo 2, glossy
+  rounded panels with a holographic rim, sparkles in the corners, and chunky 3D buttons in hot pink, electric blue,
+  icy pink and silver that press down when tapped. The controls float in a pill toolbar and pictures play on a TV.
+
+These are original Buzzline designs: no artist names, photos, album art, logos or lyrics.
+
+Those three and the six above live in their own files in `app/themes/`; the rest are in `app/globals.css`.
 
 ### Seasonal effects
 
