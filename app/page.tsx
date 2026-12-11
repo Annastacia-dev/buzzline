@@ -18,7 +18,7 @@ const steps = [
 const features: { title: string; body: string; tint: string; ink: string; icon: IconName }[] = [
   { title: 'AI writes your quiz', body: 'Pick a topic, how many questions and how hard. Claude drafts it; you tweak what you like.', tint: 'var(--lilac)', ink: 'var(--lilac-ink)', icon: 'sparkle' },
   { title: 'Free, no sign-up', body: 'Hosting and playing are free. No accounts, no app, no ads between rounds.', tint: 'var(--sage)', ink: 'var(--sage-ink)', icon: 'smile' },
-  { title: 'Twenty-eight themes', body: 'From Classic pastels to Chalkboard, Newspaper, Folk, Stick Season, Music, Sports, Diary and Puzzle, plus Christmas, Halloween, Fall, Easter and Valentine’s for the seasons, matched across every screen.', tint: 'var(--pink)', ink: 'var(--pink-ink)', icon: 'star' },
+  { title: 'Thirty-one themes', body: 'From Classic pastels to Chalkboard, Newspaper, Folk, Stick Season, Music, Sports, Diary, Glitterati, Reblog Era and Digital Dream, plus Christmas, Halloween, Fall, Easter and Valentine’s for the seasons, matched across every screen.', tint: 'var(--pink)', ink: 'var(--pink-ink)', icon: 'star' },
   { title: 'Speed scoring', body: '500 to 1,000 points per right answer, streak bonuses and double-points rounds.', tint: 'var(--butter)', ink: 'var(--butter-ink)', icon: 'bolt' },
   { title: 'Pictures & grid reveal', body: 'Add a picture to any question, and reveal it tile by tile as the clock runs.', tint: 'var(--peri)', ink: 'var(--peri-ink)', icon: 'cursor' },
   { title: 'Kahoot import', body: 'Bring a Kahoot-style spreadsheet, or share a quiz with a link.', tint: 'var(--peach)', ink: 'var(--peach-ink)', icon: 'flame' },
@@ -54,6 +54,9 @@ const themeSamples: Record<ThemeId, { q: string; answers: string[]; right: numbe
   sports: { q: 'How many players does a football team have on the pitch?', answers: ['9', '10', '11', '12'], right: 2, note: 'Game on. Great for sports clubs, World Cup nights and half-time quizzes.' },
   diary: { q: 'Which word usually opens a diary entry?', answers: ['Hello', 'Dear', 'Today', 'Secret'], right: 1, note: 'Dear diary… Made for sleepovers, book clubs and cosy quiz nights.' },
   puzzle: { q: 'How many pieces are in the classic big-box jigsaw?', answers: ['100', '500', '1,000', '5,000'], right: 2, note: 'Every piece fits. Made for puzzle clubs, brain-teaser rounds and rainy afternoons.' },
+  glitterati: { q: 'What did Y2K stand for?', answers: ['Year 2000', 'Yes 2 Karaoke', 'Yellow 2K', 'Your 2 Keys'], right: 0, note: 'Totally iconic. Made for birthdays, bachelorette parties and 2000s pop rounds.' },
+  reblog: { q: 'What is sharing someone’s post to your own blog called?', answers: ['A remix', 'A reblog', 'A rewind', 'A repeat'], right: 1, note: 'Posted at 2 am. Made for indie music nights, film rounds and fandom quizzes.' },
+  dream: { q: 'What does the “www” in a web address stand for?', answers: ['Wild wide web', 'World web window', 'World Wide Web', 'Web without wires'], right: 2, note: 'Log on and drift off. Made for internet trivia, chill nights and nostalgia rounds.' },
 };
 
 // Structured data for search engines and AI answer engines: the app itself, the site, and the FAQ below.
@@ -266,7 +269,7 @@ export default function Landing() {
                     ? <Scallop color="var(--pink)" size={120} rotate={-18} className={styles.themeDeco} />
                     : <Doodle theme={t.id} name="mascot" size={66} className={`bob ${styles.themeMascot}`} />}
                   <div className={`card ${styles.themeCard}`}>
-                    <div className={styles.liveTop}><span className="pill dark">Q {i + 1} / 12</span><span className={styles.liveTimer}>{[12, 9, 15, 11, 7, 10, 14, 8, 13, 6, 16, 11, 9, 12, 7, 15, 10, 14, 8, 12, 9, 13, 11, 15, 10, 13, 11, 12][i]}</span></div>
+                    <div className={styles.liveTop}><span className="pill dark">Q {i + 1} / 12</span><span className={styles.liveTimer}>{[12, 9, 15, 11, 7, 10, 14, 8, 13, 6, 16, 11, 9, 12, 7, 15, 10, 14, 8, 12, 9, 13, 11, 15, 10, 13, 11, 12, 14, 9, 13][i]}</span></div>
                     <div className={styles.liveQ}>{ex.q}</div>
                     <div className={styles.liveTiles}>
                       {ex.answers.map((a, j) => <div key={a} className={`tile c${j} ${j === ex.right ? 'right' : ''}`}><Shape i={j} />{a}</div>)}

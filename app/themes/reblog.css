@@ -1,0 +1,208 @@
+/* ---------- Reblog Era: an indie blog, 2012 to 2015 ----------
+   Its own palette: faded charcoal (--bg) under film grain, warm off-white posts (--paper) in near-black (--ink), with
+   dusty rose (--rose), muted blue (--blue) and burgundy (--wine). Every question is an ask from anonymous with its
+   timestamp and tags; type is an editorial serif over a condensed sans; taped black-and-white snapshots (all drawn
+   here: no photos) fill the margins. Flat cards, thin borders, quiet hovers. Text straight on the charcoal takes
+   --on-dark. */
+[data-theme=reblog] {
+  --bg: #38363a; --paper: #f3eee6; --ink: #1d1b1e; --muted: #625c5f; --line: #cfc7bb;
+  --rose: #d2a3a4; --blue: #4d6478; --wine: #6b2833; --on-dark: #f3eee6; --muted-dark: #cdc6c0;
+  --butter: #ebe1d0; --butter-ink: #4d3c20;
+  --sage:   #dbe2d6; --sage-ink:   #2f5138;
+  --olive:  #ddd6ca;
+  --lilac:  #dcd8dc; --lilac-ink:  #3c363f;
+  --peri:   #d5dce2; --peri-ink:   #33485a;
+  --pink:   #ead2d0; --pink-ink:   #6b2833;
+  --peach:  #ead9cd; --peach-ink:  #5f3826;
+  --mint:   #d8e1da; --mint-ink:   #2f5138;
+  --coral:  #e7cbc8; --coral-ink:  #6b2833;
+  --good: #3a6647; --bad: #8f2f3c;
+  --font-display: var(--font-blog), Georgia, serif;
+  --font-main: var(--font-ticket), 'Arial Narrow', sans-serif;
+  --radius: 3px;
+  --post: inset 0 0 0 1px rgba(29, 27, 30, .18), 0 14px 26px -18px rgba(0, 0, 0, .8);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .97  0 0 0 0 .95  0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  --snap1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='184' height='220' viewBox='0 0 184 220'%3E%3Crect x='2' y='12' width='180' height='206' fill='%23eee8de' stroke='%231d1b1e' stroke-opacity='.25'/%3E%3Csvg x='12' y='24' width='160' height='150' viewBox='0 0 160 150'%3E%3Crect width='160' height='150' fill='%23222124'/%3E%3Cpath d='M0 0H160L104 52H56Z' fill='%2339373b'/%3E%3Cpath d='M0 0L56 52V92L0 150Z' fill='%232c2a2e'/%3E%3Cpath d='M160 0L104 52V92L160 150Z' fill='%234a474b'/%3E%3Crect x='56' y='52' width='48' height='40' fill='%23cfcac3'/%3E%3Cpath d='M56 70H104L108 75H52Z' fill='%2396908f'/%3E%3Cpath d='M52 75H108L113 83H47Z' fill='%236d696c'/%3E%3Cpath d='M47 83H113L120 92H40Z' fill='%2396908f'/%3E%3Cpath d='M40 92H120L127 102H33Z' fill='%236d696c'/%3E%3Cpath d='M33 102H127L134 113H26Z' fill='%2396908f'/%3E%3Cpath d='M26 113H134L143 125H17Z' fill='%236d696c'/%3E%3Cpath d='M17 125H143L151 137H9Z' fill='%2396908f'/%3E%3Cpath d='M9 137H151L160 150H0Z' fill='%236d696c'/%3E%3Cpath d='M104 60L160 52M56 60L0 52' stroke='%23a19b9c' stroke-width='2.5'/%3E%3C/svg%3E%3Cpath d='M30 198c6-12 10-10 8 0s8 2 12-6 6 8 12 4 8-10 12-2 10 4 16-2 8 6 16 2 14-8 22-2' fill='none' stroke='%234a474b' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='60' y='0' width='64' height='22' fill='%23d2a3a4' fill-opacity='.85'/%3E%3C/svg%3E");
+  --snap2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='184' height='220' viewBox='0 0 184 220'%3E%3Crect x='2' y='12' width='180' height='206' fill='%23eee8de' stroke='%231d1b1e' stroke-opacity='.25'/%3E%3Csvg x='12' y='24' width='160' height='150' viewBox='0 0 160 150'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%236c6a70'/%3E%3Cstop offset='1' stop-color='%23c9bdb9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='150' fill='url%28%23s%29'/%3E%3Ccircle cx='42' cy='88' r='15' fill='%23ece5dc'/%3E%3Cpath d='M0 150V124L30 116 60 124 96 112 130 122 160 114V150Z' fill='%23222124'/%3E%3Cpath d='M116 150V30M96 44H136M100 58H132' stroke='%231d1b1e' stroke-width='4'/%3E%3Cpath d='M0 22Q60 52 98 43T160 30M0 34Q60 66 98 45T160 44M0 58Q60 76 102 58T160 60' fill='none' stroke='%231d1b1e' stroke-width='1.4'/%3E%3Cg fill='%231d1b1e'%3E%3Cellipse cx='30' cy='33' rx='5' ry='3.4'/%3E%3Cellipse cx='42' cy='37' rx='5' ry='3.4'/%3E%3Cellipse cx='62' cy='42' rx='5' ry='3.4'/%3E%3C/g%3E%3C/svg%3E%3Cpath d='M10 18C4 13 0 10 0 5.5C0 2 2.6 0 5.2 0C7.4 0 9 1.4 10 3.4C11 1.4 12.6 0 14.8 0C17.4 0 20 2 20 5.5C20 10 16 13 10 18Z' transform='translate%2882 186%29' fill='none' stroke='%236b2833' stroke-width='1.8'/%3E%3Crect x='60' y='0' width='64' height='22' fill='%238fa3b3' fill-opacity='.85'/%3E%3C/svg%3E");
+  --snap3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='184' height='220' viewBox='0 0 184 220'%3E%3Crect x='2' y='12' width='180' height='206' fill='%23eee8de' stroke='%231d1b1e' stroke-opacity='.25'/%3E%3Csvg x='12' y='24' width='160' height='150' viewBox='0 0 160 150'%3E%3Crect width='160' height='150' fill='%23b9b1ab'/%3E%3Cpath d='M0 0H160V70L0 110Z' fill='%23cbc4bd'/%3E%3Ccircle cx='78' cy='76' r='60' fill='%231d1b1e'/%3E%3Cg fill='none' stroke='%233b383d' stroke-width='1.2'%3E%3Ccircle cx='78' cy='76' r='52'/%3E%3Ccircle cx='78' cy='76' r='44'/%3E%3Ccircle cx='78' cy='76' r='36'/%3E%3Ccircle cx='78' cy='76' r='28'/%3E%3C/g%3E%3Cpath d='M78 16A60 60 0 0 1 128 42L94 66A19 19 0 0 0 78 57Z' fill='%23fff' fill-opacity='.12'/%3E%3Ccircle cx='78' cy='76' r='19' fill='%239a8486'/%3E%3Ccircle cx='78' cy='76' r='3' fill='%23efe9e0'/%3E%3Cpath d='M142 8L136 62 110 92' fill='none' stroke='%236d696c' stroke-width='5'/%3E%3C/svg%3E%3Cpath d='M30 198c6-12 10-10 8 0s8 2 12-6 6 8 12 4 8-10 12-2 10 4 16-2 8 6 16 2 14-8 22-2' fill='none' stroke='%234a474b' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='60' y='0' width='64' height='22' fill='%23d9d2c6' fill-opacity='.85'/%3E%3C/svg%3E");
+  font-family: var(--font-main); font-weight: 500; font-synthesis-weight: none; color: var(--ink);
+}
+:is(.stage, .phone, .qstage, .join-page)[data-theme=reblog], .phone[data-theme=reblog][data-mood], [data-theme=reblog] .countdown-overlay {
+  color: var(--on-dark);
+  background: var(--grain) 0 0 / 180px 180px, radial-gradient(ellipse at 50% 30%, rgba(210, 163, 164, .13), transparent 65%), linear-gradient(var(--t1, #434045), var(--t2, #2d2b2f));
+}
+/* snapshots either side of the countdown, and one in the empty middle of a question without a picture */
+[data-theme=reblog] .countdown-overlay::before, [data-theme=reblog] .countdown-overlay::after { content: ''; position: absolute; width: 190px; height: 228px; background: var(--snap1) center / contain no-repeat; top: 7%; left: 4%; rotate: -6deg; }
+[data-theme=reblog] .countdown-overlay::after { background-image: var(--snap2); top: auto; left: auto; right: 4%; bottom: 7%; rotate: 5deg; }
+.stage[data-theme=reblog] .stage-mid:not(:has(.bars, .stage-img, .reveal)) { background: var(--snap3) 50% 50% / auto min(236px, 100%) no-repeat; }
+.phone[data-theme=reblog][data-mood=locked] { --t1: #3f4c58; --t2: #28313a; }
+.phone[data-theme=reblog][data-mood=good] { --t1: #45604d; --t2: #283a2f; }
+.phone[data-theme=reblog][data-mood=bad] { --t1: #5c2f37; --t2: #321c21; }
+.phone[data-theme=reblog]:is([data-mood=rank], [data-mood=end]) { --t1: #6a5556; --t2: #37303a; }
+
+/* type */
+[data-theme=reblog] :is(h1, h2, h3, .logo, .stage-q, .qtext, .bignum, .pin, .podium .m, .name, .stat b, .ring span, .row .r) { font-family: var(--font-display); font-weight: 400; letter-spacing: -.015em; }
+[data-theme=reblog] .logo { text-transform: lowercase; font-size: 30px; }
+.phone[data-theme=reblog] .logo { font-size: 26px !important; }
+[data-theme=reblog] :is(.stage-q, .qtext), [data-theme=reblog] .countdown-overlay h1 { line-height: 1.08; }
+[data-theme=reblog] em, [data-theme=reblog] .it { font-family: inherit; font-style: italic; font-weight: inherit; letter-spacing: inherit; color: var(--rose); }
+[data-theme=reblog] :is(.msg, .card, .flash, form, .pinbox) :is(em, .it) { color: var(--wine); }
+[data-theme=reblog] .logo .dot { background: var(--rose); width: 7px; height: 7px; }
+[data-theme=reblog] :is(.order-hint, .order-prompt > p, .bar-label, .team-note, .intro-sub), :is(.qstage, .stage)[data-theme=reblog] .muted:not(:is(.flash, .card, .stat, .row, .type-answer, .pinbox) .muted), .join-page[data-theme=reblog] > .muted { color: var(--muted-dark); opacity: 1; }
+.join-page[data-theme=reblog] > .muted a, .join-page[data-theme=reblog] > .logo { color: var(--on-dark) !important; }
+[data-theme=reblog] .join-quiz-miss { color: var(--on-dark); }
+[data-theme=reblog] :is(.pill, .label, .join-quiz-label, .bar-label, .stat span) { font-family: var(--font-main); font-weight: 500; letter-spacing: .04em; }
+
+/* posts: flat off-white cards with a hairline border */
+[data-theme=reblog] :is(.stage-q, .pinbox, .stat, .card, .flash, .type-prompt, .type-answer, .locked-text, .join-quiz-tag, .row, .team-bar), .join-page[data-theme=reblog] form.card, .phone[data-theme=reblog] .msg {
+  background: var(--paper) !important; color: var(--ink); border: 0; border-radius: 3px; box-shadow: var(--post); }
+/* the question is an ask: who sent it above, when and its tags below (decoration, so hidden from screen readers) */
+[data-theme=reblog] .stage-q { position: relative; padding: 50px 40px 54px; font-size: clamp(36px, 4.2vw, 62px); }
+[data-theme=reblog] .stage-q::before { content: 'anonymous asked:'; content: 'anonymous asked:' / ''; position: absolute; top: 16px; left: 24px; font: 700 20px/1 var(--font-main); letter-spacing: .02em; color: var(--wine); }
+[data-theme=reblog] .stage-q::after { content: 'posted 11:47 pm     #quiz night   #no googling'; content: 'posted 11:47 pm     #quiz night   #no googling' / ''; white-space: pre; position: absolute; left: 24px; right: 24px; bottom: 0; padding: 10px 0 12px; border-top: 1px solid var(--line); overflow: hidden; text-align: left; font: 500 18px/1 var(--font-main); letter-spacing: .03em; color: var(--muted); }
+[data-theme=reblog] .stat span { color: var(--muted); font-size: 19px; }
+[data-theme=reblog] .stat b { font-size: 60px; }
+[data-theme=reblog] .pinbox .label { color: var(--muted); font-size: 18px; }
+[data-theme=reblog] .pinbox .url { font-family: var(--font-main); font-weight: 700; font-size: 27px; }
+[data-theme=reblog] .pinbox > .sticker { display: none; }
+[data-theme=reblog] .qr { background: #fff; border-radius: 0; box-shadow: 0 0 0 1px var(--line), 0 8px 14px -8px rgba(0, 0, 0, .5); padding: 12px 12px 8px; }
+[data-theme=reblog] .qr span { font: 400 30px/1 var(--font-blog-hand), cursive; }
+[data-theme=reblog] .qr span::before { display: none; }
+[data-theme=reblog] :is(.stage-img, .phone-img, .reveal, .q-img) { border-radius: 0; border: 10px solid #f7f3ec; border-bottom-width: 30px; background: #f7f3ec; box-shadow: var(--post); }
+
+/* answers: flat blocks in burgundy, blue, rose and paper */
+[data-theme=reblog] .c0 { --fill: var(--wine); --on: #f9f4ec; }
+[data-theme=reblog] .c1 { --fill: var(--blue); --on: #ffffff; }
+[data-theme=reblog] .c2 { --fill: var(--rose); --on: #1d1b1e; }
+[data-theme=reblog] .c3 { --fill: #e9e2d7; --on: #1d1b1e; }
+[data-theme=reblog] .tile { background: var(--fill, var(--paper)); color: var(--on, var(--ink)); border: 0; border-radius: 3px; font-weight: 700; letter-spacing: .01em; overflow-wrap: anywhere; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); transition: box-shadow .15s, opacity .25s; }
+.stage[data-theme=reblog] .answers .tile { font-size: clamp(22px, 2.5vw, 38px); min-height: 104px; }
+.phone[data-theme=reblog] .tile { font-size: 21px; line-height: 1.12; }
+[data-theme=reblog] .tile > .shape { fill: var(--on, var(--ink)); background: none; border-radius: 0; padding: 7px; box-shadow: inset 0 0 0 1px currentColor; }
+[data-theme=reblog] button.tile:hover { box-shadow: inset 0 0 0 3px var(--on, var(--ink)); }
+[data-theme=reblog] button.tile:focus-visible { outline: 3px solid var(--on-dark); outline-offset: 3px; }
+[data-theme=reblog] .tile.right { box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px #f9f4ec; }
+[data-theme=reblog] .tile.dim { opacity: .34; }
+[data-theme=reblog] .tile .tick { background: #f9f4ec; color: var(--good); box-shadow: 0 0 0 1.5px var(--good); }
+[data-theme=reblog] :is(.flash, .card) .tile.right { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--good); }
+[data-theme=reblog] .pans-tile { color: var(--on, var(--ink)); background: var(--fill, #fff) !important; border-radius: 3px; font-size: 19px; }
+[data-theme=reblog] .pans-tile > :first-child { color: inherit; fill: currentColor; }
+[data-theme=reblog] .order-n, [data-theme=reblog] .solution-order li b { background: var(--ink); color: var(--paper); border-radius: 2px; }
+[data-theme=reblog] .solution-order li:is(.c0, .c1, .c2, .c3), [data-theme=reblog] :where(.solution-order li) { background: var(--paper); color: var(--ink); border-radius: 3px; box-shadow: var(--post); }
+[data-theme=reblog] .bars > div { color: var(--on-dark); font-family: var(--font-main); font-weight: 700; font-size: 28px; }
+[data-theme=reblog] .bars .col { border-radius: 0; color: var(--on); background: var(--fill) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+[data-theme=reblog] .bars > div:nth-child(n) .shape { fill: var(--on-dark); }
+[data-theme=reblog] .ans-edit label { border-radius: 3px; background: var(--fill); }
+[data-theme=reblog] .ans-edit input[type=text] { color: var(--ink); background: #fffdf9; border-radius: 2px; font-size: 18px; }
+
+/* lobby: every player on a strip of paper; scoreboard: one long list, like notes under a post */
+[data-theme=reblog] .chip-wrap:nth-child(n) > .chip { background: var(--paper); color: var(--ink); border-radius: 2px; font-size: 22px; box-shadow: var(--post); rotate: 0deg; }
+[data-theme=reblog] .chip-wrap:nth-child(4n+2) > .chip { background: #e4cfcd; rotate: -1.5deg; }
+[data-theme=reblog] .chip-wrap:nth-child(5n) > .chip { background: #d3dae0; rotate: 1deg; }
+[data-theme=reblog] .chip:is(:hover, [aria-expanded=true]) { outline: 2px solid var(--on-dark); }
+[data-theme=reblog] .chips.crowd .chip-wrap:nth-child(n) > .chip { font-size: 17px; }
+[data-theme=reblog] .avatar { filter: saturate(.7); }
+[data-theme=reblog] .board { gap: 0; }
+[data-theme=reblog] .row { border-radius: 0; box-shadow: inset 0 -1px 0 var(--line); font-size: 25px; padding: 13px 24px 13px 14px; }
+[data-theme=reblog] .row:nth-child(n) .r { background: none; color: var(--muted); font-size: 34px; border-radius: 0; font-style: italic; }
+.stage[data-theme=reblog]:not(:has(.podium)) .row:nth-child(1) .r { color: var(--wine); }
+.stage[data-theme=reblog]:not(:has(.podium)) .row:nth-child(1) { box-shadow: inset 6px 0 0 var(--wine), inset 0 -1px 0 var(--line); }
+[data-theme=reblog] .row b { font-family: var(--font-main); font-weight: 700; }
+[data-theme=reblog] .row .g { border-radius: 2px; font-size: 18px; }
+/* the podium: three prints taped up, the winner's in burgundy */
+[data-theme=reblog] .podium .name { font-size: 36px; }
+[data-theme=reblog] .podium .block { border-radius: 0; color: var(--ink); background: #f7f3ec !important; box-shadow: var(--post); position: relative; padding-top: 34px; font-size: 20px; }
+[data-theme=reblog] .podium .block::before { content: ''; position: absolute; top: 9px; left: 50%; width: 62px; height: 18px; translate: -50% 0; rotate: -3deg; background: var(--rose); opacity: .85; }
+[data-theme=reblog] .podium > div:nth-child(3) .block { background: #d3dae0 !important; }
+[data-theme=reblog] .podium > .first .block, [data-theme=reblog] .podium > .first.in .block { background: var(--wine) !important; color: #f9f4ec; box-shadow: var(--post); }
+
+/* team standings: deeper team colours, to show on the pale track */
+[data-theme=reblog] .team-bar .tb { --pink: #b87274; --lilac: #857b8c; --butter: #b59a62; --sage: #7d9a86; background: #ddd5c8; }
+
+/* controls: quiet rectangles */
+[data-theme=reblog] .btn { background: var(--rose); color: var(--ink); border-radius: 3px; font-family: var(--font-main); font-weight: 700; font-size: 20px; letter-spacing: .02em; box-shadow: none; }
+[data-theme=reblog] .btn.small { font-size: 17px; }
+[data-theme=reblog] .btn:hover:not(:disabled) { background: #dfb6b6; transform: none; }
+[data-theme=reblog] :is(.btn.light, .btn.ghost) { background: transparent; color: var(--on-dark); box-shadow: inset 0 0 0 1px rgba(243, 238, 230, .6); }
+[data-theme=reblog] :is(.btn.light, .btn.ghost):hover:not(:disabled) { background: rgba(243, 238, 230, .14); }
+[data-theme=reblog] :is(.card, .flash, .msg, form, .alert-body) .btn { background: var(--ink); color: var(--paper); }
+[data-theme=reblog] :is(.card, .flash, .msg, form, .alert-body) .btn:hover:not(:disabled) { background: var(--wine); }
+[data-theme=reblog] :is(.card, .flash, .msg, form, .alert-body) :is(.btn.light, .btn.ghost) { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+[data-theme=reblog] :is(.card, .flash, .msg, form, .alert-body) :is(.btn.light, .btn.ghost):hover:not(:disabled) { background: rgba(29, 27, 30, .08); }
+[data-theme=reblog] :is(.card, .flash, .msg, form, .alert-body, .stage-top) .btn:is(.danger, .danger-solid) { background: var(--bad); color: #fff; }
+[data-theme=reblog] :is(.btn, .pill):focus-visible { outline: 3px solid var(--on-dark); outline-offset: 3px; }
+[data-theme=reblog] :is(.card, .flash, .msg, form, .alert-body) :is(.btn, .pill):focus-visible { outline-color: var(--ink); }
+[data-theme=reblog] .pill { background: rgba(243, 238, 230, .08); color: var(--on-dark); box-shadow: inset 0 0 0 1px rgba(243, 238, 230, .38); border-radius: 3px; font-size: 16px; }
+[data-theme=reblog] :is(.card, .flash, .msg, .pinbox, form, .stage-q) .pill { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(29, 27, 30, .4); }
+[data-theme=reblog] .pill.dark { background: var(--rose) !important; color: var(--ink); box-shadow: none; }
+[data-theme=reblog] .field { background: #fffdf9 !important; color: var(--ink); border: 1px solid #8b8385 !important; border-radius: 2px; font-family: var(--font-main); font-weight: 700; }
+[data-theme=reblog] .field:focus { outline: 2px solid var(--wine); outline-offset: 1px; }
+[data-theme=reblog] .bar { height: 5px; border-radius: 0; background: rgba(243, 238, 230, .22); }
+[data-theme=reblog] .bar > div { border-radius: 0; background: var(--rose); }
+[data-theme=reblog] .ring { background: none; color: var(--on-dark); }
+[data-theme=reblog] .ring circle { stroke: rgba(243, 238, 230, .2); stroke-width: 3px; }
+[data-theme=reblog] .ring circle + circle { stroke: var(--on-dark); stroke-linecap: butt; }
+/* the last quarter: the line thickens and blushes */
+[data-theme=reblog] .ring circle + circle[stroke='var(--bad)'] { stroke: #f0a3a8; stroke-width: 8px; }
+[data-theme=reblog] .ring:has(circle[stroke='var(--bad)']) span { color: #f3b4b8; }
+[data-theme=reblog] .ring span { font-size: 66px; }
+[data-theme=reblog] .avatar-pick > div { background: #e7e0d5; border-radius: 2px; }
+[data-theme=reblog] .ring-label, [data-theme=reblog] :is(.calm-toggle, .read-aloud, .lock-toggle)[aria-pressed=true], [data-theme=reblog] .lock-toggle.on { background: var(--rose); color: var(--ink); }
+
+/* shared parts that sit on --bg expect a light page: give them paper */
+[data-theme=reblog] :is(.team-col, .report-body, .pans-type) { color: var(--ink); }
+[data-theme=reblog] :is(.report-body, .pans-type) { background: #e2dacd; border-radius: 3px; }
+[data-theme=reblog] .report-body .label { color: var(--muted); }
+[data-theme=reblog] .report-body .muted { color: var(--muted) !important; }
+[data-theme=reblog] .dist li:is(:hover, :focus-visible) { background: #e2dacd; }
+[data-theme=reblog] .team-bar b { font-family: var(--font-main); font-weight: 700; }
+[data-theme=reblog] .report-body .pill { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(29, 27, 30, .4); }
+[data-theme=reblog] .report-body em { color: var(--wine); }
+[data-theme=reblog] .report-body .btn { background: var(--ink); color: var(--paper); }
+[data-theme=reblog] .report-body .btn.light { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+[data-theme=reblog] .report-body .btn:focus-visible { outline-color: var(--ink); }
+[data-theme=reblog] .iconbtn { background: #e2dacd; color: var(--ink); border-radius: 3px; }
+[data-theme=reblog] .iconbtn:hover:not(:disabled) { background: var(--rose); }
+
+/* Classic's blobs become taped-up snapshots; a badge is a plain paper disc */
+[data-theme=reblog] .shapebox > svg { display: none; }
+[data-theme=reblog] .countdown-overlay > .shapebox { display: none; }
+[data-theme=reblog] .shapebox:not(:has(> div)) { background: var(--snap1) center / contain no-repeat; rotate: -7deg; }
+[data-theme=reblog] .shapebox:not(:has(> div)) + .shapebox:not(:has(> div)) { background-image: var(--snap2); rotate: 8deg; }
+[data-theme=reblog] .shapebox:has(> div) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23fffdf9'/%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%231d1b1e' stroke-width='1.2'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='%231d1b1e' stroke-width='.6'/%3E%3C/svg%3E") center / contain no-repeat; }
+[data-theme=reblog] .shapebox:has(> div) :is(.bignum, .result) { color: var(--ink); }
+.phone[data-theme=reblog][data-mood=good] .shapebox:has(> div) :is(.bignum, .result) { color: var(--good); }
+.phone[data-theme=reblog][data-mood=bad] .shapebox:has(> div) :is(.bignum, .result) { color: var(--bad); }
+
+/* phones: each message is a post, with its notes underneath */
+.phone[data-theme=reblog] .msg { position: relative; margin: 10px 6px 8px; padding: 24px 16px 50px; }
+.phone[data-theme=reblog] .msg::after { content: '1,024 notes'; content: '1,024 notes' / ''; position: absolute; left: 16px; right: 16px; bottom: 0; padding: 10px 0 12px; border-top: 1px solid var(--line); text-align: left; font: 500 16px/1 var(--font-main); letter-spacing: .03em; color: var(--muted); }
+.phone[data-theme=reblog] .msg > * { flex-shrink: 0; max-width: 100%; }
+.phone[data-theme=reblog] .msg h1 { font-size: 48px; }
+.phone[data-theme=reblog] .msg p { font-size: 20px; }
+.phone[data-theme=reblog][data-mood=play] .qtext { font-size: 28px; }
+.phone[data-theme=reblog] .msg .tile { width: 124px; height: 124px; flex: none; border-radius: 3px !important; justify-content: center; }
+.phone[data-theme=reblog] .msg .tile > .shape { box-shadow: none; }
+.phone[data-theme=reblog] footer { background: #1d1b1e; color: var(--on-dark); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(243, 238, 230, .25); font-size: 19px; }
+.phone[data-theme=reblog][data-mood=end] .msg { gap: 7px; padding-top: 16px; }
+.phone[data-theme=reblog][data-mood=end] .msg > .shapebox { zoom: .6; }
+
+/* long answers: a smaller badge and tighter padding keep all four above the footer */
+.phone[data-theme=reblog] .bar { flex: none; }
+.phone[data-theme=reblog] .answers:has(.shape) .tile { padding: 10px; gap: 8px; line-height: 1.14; }
+.phone[data-theme=reblog] .answers .tile > .shape { width: 40px; height: 40px; }
+
+/* studio preview */
+.qstage[data-theme=reblog] { padding: 28px 24px 24px; border-radius: 6px; overflow-x: hidden; }
+[data-theme=reblog] .flash-deck::before, [data-theme=reblog] .flash-deck::after { border: 0; border-radius: 3px; background: #d8d2c8; box-shadow: var(--post); }
+[data-theme=reblog] .flash-deck::after { background: var(--rose); }
+@media (max-width: 1100px) { [data-theme=reblog] .countdown-overlay::before, [data-theme=reblog] .countdown-overlay::after { display: none; } }
+/* short laptop screens: everything on one screen, pictures included */
+@media (min-width: 761px) and (max-height: 900px) {
+  .stage[data-theme=reblog] { gap: 16px; padding-block: 16px 18px; }
+  .stage[data-theme=reblog] .stage-q { padding: 42px 40px 48px; font-size: clamp(34px, 3.8vw, 56px); }
+  .stage[data-theme=reblog] .stage-img { max-height: 30vh; }
+  .stage[data-theme=reblog] .answers .tile { min-height: 92px; padding-block: 12px; }
+}
+@media (max-width: 760px) { .join-page[data-theme=reblog] > .shapebox { scale: .62; } [data-theme=reblog] .stage-q { padding: 46px 20px 50px; } .stage[data-theme=reblog] .stage-mid:not(:has(.bars, .stage-img, .reveal)) { background-size: auto min(130px, 100%); } }
+@media (prefers-reduced-motion: reduce) { [data-theme=reblog] .tile { transition: none; } }

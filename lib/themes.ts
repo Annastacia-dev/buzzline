@@ -30,6 +30,9 @@ export const THEMES = [
   { id: 'sports', name: 'Sports', blurb: 'A striped pitch with chalk lines, an LED scoreboard for the question and team jerseys for answers', swatch: ['#2f8f46', '#13213c', '#ffd23f', '#d7263d'] },
   { id: 'diary', name: 'Diary', blurb: 'A pink suede diary with stitched edges and pen doodles: notes taped in with washi tape, and badges are hearts', swatch: ['#cf7d8a', '#fbeeea', '#9c2445', '#241318'] },
   { id: 'puzzle', name: 'Puzzle', blurb: 'A plain white jigsaw in black type: every card is a piece, the answers fit together and badges are the missing piece', swatch: ['#f4f3ef', '#fbfaf7', '#cbc6bd', '#111111'] },
+  { id: 'glitterati', name: 'Glitterati', blurb: 'A glamorous 2000s homepage: blush pink and glossy hot-pink capsules, chrome frames, sparkles, hearts and butterflies', swatch: ['#ffdcea', '#d6106f', '#c9c6d6', '#c9b2f5'] },
+  { id: 'reblog', name: 'Reblog Era', blurb: 'A 2014 indie blog: faded charcoal and film grain, taped-up black-and-white photos, questions from anonymous in an editorial serif', swatch: ['#38363a', '#f3eee6', '#d2a3a4', '#6b2833'] },
+  { id: 'dream', name: 'Digital Dream', blurb: 'The early internet, half asleep: lavender skies and clouds, chrome orbs and stars, pearly panels with luminous edges', swatch: ['#c9c2ff', '#b5dcff', '#a9efe6', '#6a3cf0'] },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]['id'];
@@ -42,6 +45,7 @@ const GROUPS = [
   { id: 'nostalgic', name: 'Nostalgic & Travel', blurb: 'Physical memorabilia, vintage technology, photography and travel ephemera.' },
   { id: 'pop', name: 'Pop Culture & Entertainment', blurb: 'Inspired by media, entertainment, communication and popular culture.' },
   { id: 'fandom', name: 'Music & Fandom', blurb: 'Looks for fans, drawn from the mood of the music they love.' },
+  { id: 'y2k', name: 'Y2K & Internet Culture', blurb: 'Glitter graphics, reblogs and daydreams from the early web.' },
   { id: 'personal', name: 'Personal & Lifestyle', blurb: 'Everyday personal objects and activities.' },
   { id: 'atmospheric', name: 'Mystical & Atmospheric', blurb: 'Immersive, atmospheric and visually distinctive looks.' },
   { id: 'seasonal', name: 'Seasonal & Celebratory', blurb: 'Holidays and seasonal occasions.' },
@@ -54,6 +58,7 @@ const GROUP_OF: Record<ThemeId, (typeof GROUPS)[number]['id']> = {
   retro: 'nostalgic', polaroid: 'nostalgic', postcard: 'nostalgic', ticket: 'nostalgic',
   messages: 'pop', comic: 'pop', music: 'pop', sports: 'pop',
   folk: 'fandom', stick: 'fandom',
+  glitterati: 'y2k', reblog: 'y2k', dream: 'y2k',
   diary: 'personal', recipe: 'personal',
   tarot: 'atmospheric', glass: 'atmospheric',
   christmas: 'seasonal', halloween: 'seasonal', fall: 'seasonal', easter: 'seasonal', valentine: 'seasonal',
@@ -72,13 +77,16 @@ export const themeOf = (v: unknown): ThemeId =>
   THEMES.some(t => t.id === v) ? (v as ThemeId) : (typeof v === 'string' && RENAMED[v]) || DEFAULT_THEME;
 
 /** The ink colour for things drawn outside CSS, such as the lobby QR code. */
-export const themeInk = (t: ThemeId) => (t === 'doodlebug' ? '#1f3fb9' : t === 'inkblot' ? '#111111' : t === 'glass' ? '#2c1d63' : t === 'music' ? '#241c2e' : t === 'sports' ? '#13213c' : t === 'diary' ? '#241318' : t === 'puzzle' ? '#111111' : t === 'newspaper' ? '#141414' : t === 'folk' ? '#2b2118' : t === 'stick' ? '#293b32' : t === 'halloween' ? '#1d1226' : t === 'christmas' ? '#2a1a14' : t === 'fall' ? '#3b2416' : t === 'easter' ? '#3c3350' : t === 'valentine' ? '#5a1530' : t === 'typewriter' ? '#26221d' : t === 'ticket' ? '#1d1530' : t === 'recipe' ? '#2b2420' : t === 'chalkboard' ? '#1f3a2c' : t === 'postcard' ? '#24324f' : t === 'messages' ? '#111114' : t === 'comic' ? '#14110f' : t === 'tarot' ? '#2b1c46' : t === 'polaroid' ? '#35291f' : t === 'receipt' ? '#27282b' : t === 'retro' ? '#14161f' : t === 'toybox' ? '#3a3d6b' : '#161616');
+export const themeInk = (t: ThemeId) => (t === 'doodlebug' ? '#1f3fb9' : t === 'inkblot' ? '#111111' : t === 'glass' ? '#2c1d63' : t === 'music' ? '#241c2e' : t === 'sports' ? '#13213c' : t === 'diary' ? '#241318' : t === 'puzzle' ? '#111111' : t === 'newspaper' ? '#141414' : t === 'folk' ? '#2b2118' : t === 'stick' ? '#293b32' : t === 'glitterati' ? '#4a0d33' : t === 'reblog' ? '#1d1b1e' : t === 'dream' ? '#2a1b66' : t === 'halloween' ? '#1d1226' : t === 'christmas' ? '#2a1a14' : t === 'fall' ? '#3b2416' : t === 'easter' ? '#3c3350' : t === 'valentine' ? '#5a1530' : t === 'typewriter' ? '#26221d' : t === 'ticket' ? '#1d1530' : t === 'recipe' ? '#2b2420' : t === 'chalkboard' ? '#1f3a2c' : t === 'postcard' ? '#24324f' : t === 'messages' ? '#111114' : t === 'comic' ? '#14110f' : t === 'tarot' ? '#2b1c46' : t === 'polaroid' ? '#35291f' : t === 'receipt' ? '#27282b' : t === 'retro' ? '#14161f' : t === 'toybox' ? '#3a3d6b' : '#161616');
 
-/** Confetti for themes whose own palette isn't the pastels (the rest use the default). Newspaper: ticker tape; Folk: snow and flannel; Stick Season: autumn leaves. */
+/** Confetti for themes whose own palette isn't the pastels (the rest use the default). Newspaper: ticker tape; Folk: snow and flannel; Stick Season: autumn leaves; Glitterati: pink and silver glitter; Reblog Era: torn paper; Digital Dream: holographic foil. */
 export const CONFETTI: Partial<Record<ThemeId, readonly string[]>> = {
   newspaper: ['#f8f4ea', '#f8f4ea', '#e9e3d3', '#141414', '#141414', '#c4161c', '#f2c4a4', '#d6d1c4'],
   folk: ['#fbfaf6', '#fbfaf6', '#fbfaf6', '#a3352c', '#2f4a3b', '#e0a83e', '#56728c', '#f3ead6'],
   stick: ['#a45f42', '#a45f42', '#c49a65', '#c49a65', '#d9a35b', '#8a4a2f', '#536b52', '#e9dfc9'],
+  glitterati: ['#ff4fa3', '#ff4fa3', '#d6106f', '#ffffff', '#ffffff', '#d9d7e4', '#b8b4c8', '#c9b2f5'],
+  reblog: ['#f3eee6', '#f3eee6', '#d8d2c8', '#d2a3a4', '#d2a3a4', '#6b2833', '#4d6478', '#1d1b1e'],
+  dream: ['#ffffff', '#cdbcff', '#cdbcff', '#b5dcff', '#a9efe6', '#ffcdea', '#8f6bff', '#e9e4ff'],
 };
 
 /** Themes with their own drawings in lib/doodles.tsx (the others decorate with shapes or colour). */
