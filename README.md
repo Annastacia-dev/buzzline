@@ -190,7 +190,7 @@ all side by side.
   across a room). Cards are kraft set lists taped up under a buffalo-check flannel band, and the question is
   "Tonight's set". Answers are flannel, pine, porch light and lake blue, the podium is stacked firewood (snow on the
   winner's pile) and badges are embroidered flannel patches ("Right on", "Next verse", "Tuning up").
-- **Stick Season**: a New England autumn evening once the leaves are down, in its own palette (not the pastels):
+- **Bare Branches**: a New England autumn evening once the leaves are down, in its own palette (not the pastels):
   deep pine green with a faint 35mm grain, a faded line of hills and bare trees, and a few autumn leaves in the
   corners (never behind text on phones). Fraunces for headings, numbers and the question; DM Sans for reading;
   Caveat only for large accent words. The question is a printed notice with a ruled frame. Answers are parchment

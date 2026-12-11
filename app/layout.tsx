@@ -73,7 +73,7 @@ const spooky = Creepster({ variable: '--font-spooky', subsets: ['latin'], weight
 const newsMast = UnifrakturMaguntia({ variable: '--font-news-mast', subsets: ['latin'], weight: '400', preload: false });
 const newsHead = Playfair_Display({ variable: '--font-news-head', subsets: ['latin'], weight: ['700', '900'], style: ['normal', 'italic'], preload: false });
 const news = Old_Standard_TT({ variable: '--font-news', subsets: ['latin'], weight: ['400', '700'], preload: false });
-// Stick Season: Fraunces (loaded for Fall) and DM Sans, with Caveat only for large decorative accents.
+// Bare Branches: Fraunces (loaded for Fall) and DM Sans, with Caveat only for large decorative accents.
 const stickHand = Caveat({ variable: '--font-stick-hand', subsets: ['latin'], weight: '700', preload: false });
 // Folk: hand-lettered capitals, like a gig poster or a set list, over a friendly humanist sans.
 const folkDisplay = Amatic_SC({ variable: '--font-folk-display', subsets: ['latin'], weight: '700', preload: false });
