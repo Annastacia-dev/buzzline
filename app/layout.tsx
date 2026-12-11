@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Amatic_SC, Cabin, Caveat, Old_Standard_TT, UnifrakturMaguntia, Creepster, Graduate, Outfit, Righteous, Baloo_2, Dancing_Script, Fraunces, Mountains_of_Christmas, Nunito, Quicksand, Work_Sans, Bangers, Barlow_Condensed, Bebas_Neue, Courier_Prime, Lora, Playfair_Display, Special_Elite, Bricolage_Grotesque, Cabin_Sketch, Caveat_Brush, Cinzel, Comic_Neue, Alfa_Slab_One, Kalam, Cormorant, DM_Sans, Fredoka, Inter, Patrick_Hand, Schoolbell, Silkscreen, Space_Grotesk, Space_Mono, VT323 } from 'next/font/google';
+import { Amatic_SC, Bagel_Fat_One, Cabin, Comfortaa, Instrument_Serif, Reenie_Beanie, Caveat, Old_Standard_TT, UnifrakturMaguntia, Creepster, Graduate, Outfit, Righteous, Baloo_2, Dancing_Script, Fraunces, Mountains_of_Christmas, Nunito, Quicksand, Work_Sans, Bangers, Barlow_Condensed, Bebas_Neue, Courier_Prime, Lora, Playfair_Display, Special_Elite, Bricolage_Grotesque, Cabin_Sketch, Caveat_Brush, Cinzel, Comic_Neue, Alfa_Slab_One, Kalam, Cormorant, DM_Sans, Fredoka, Inter, Patrick_Hand, Schoolbell, Silkscreen, Space_Grotesk, Space_Mono, VT323 } from 'next/font/google';
 import { SITE, SITE_URL } from '@/lib/site';
 import { shareImage } from '@/lib/og-cards';
 import './globals.css';
+import './themes/glitterati.css';
+import './themes/reblog.css';
+import './themes/dream.css';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Suspense } from 'react';
@@ -69,6 +72,13 @@ const stickHand = Caveat({ variable: '--font-stick-hand', subsets: ['latin'], we
 // Folk: hand-lettered capitals, like a gig poster or a set list, over a friendly humanist sans.
 const folkDisplay = Amatic_SC({ variable: '--font-folk-display', subsets: ['latin'], weight: '700', preload: false });
 const folk = Cabin({ variable: '--font-folk', subsets: ['latin'], weight: ['500', '600', '700'], preload: false });
+// Glitterati: a fat rounded display over Nunito (loaded for Christmas).
+const glitter = Bagel_Fat_One({ variable: '--font-glitter', subsets: ['latin'], weight: '400', preload: false });
+// Reblog Era: an editorial serif over Barlow Condensed (loaded for Concert ticket), with scribbled notes.
+const blogSerif = Instrument_Serif({ variable: '--font-blog', subsets: ['latin'], weight: '400', style: ['normal', 'italic'], preload: false });
+const blogHand = Reenie_Beanie({ variable: '--font-blog-hand', subsets: ['latin'], weight: '400', preload: false });
+// Digital Dream: round, futuristic letters over Quicksand (loaded for Valentine's).
+const dream = Comfortaa({ variable: '--font-dream', subsets: ['latin'], weight: ['600', '700'], preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -89,7 +99,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, maxi
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${handDisplay.variable} ${hand.variable} ${inkSans.variable} ${inkMono.variable} ${toy.variable} ${pixel.variable} ${pixelCaps.variable} ${chat.variable} ${comicDisplay.variable} ${comic.variable} ${tarotDisplay.variable} ${tarot.variable} ${postDisplay.variable} ${post.variable} ${chalkDisplay.variable} ${chalk.variable} ${typeDisplay.variable} ${type.variable} ${ticketDisplay.variable} ${ticket.variable} ${recipeDisplay.variable} ${recipe.variable} ${xmasDisplay.variable} ${xmas.variable} ${fallDisplay.variable} ${fall.variable} ${easterDisplay.variable} ${loveDisplay.variable} ${love.variable} ${musicDisplay.variable} ${music.variable} ${sportsDisplay.variable} ${spooky.variable} ${newsMast.variable} ${newsHead.variable} ${news.variable} ${folkDisplay.variable} ${folk.variable} ${stickHand.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${handDisplay.variable} ${hand.variable} ${inkSans.variable} ${inkMono.variable} ${toy.variable} ${pixel.variable} ${pixelCaps.variable} ${chat.variable} ${comicDisplay.variable} ${comic.variable} ${tarotDisplay.variable} ${tarot.variable} ${postDisplay.variable} ${post.variable} ${chalkDisplay.variable} ${chalk.variable} ${typeDisplay.variable} ${type.variable} ${ticketDisplay.variable} ${ticket.variable} ${recipeDisplay.variable} ${recipe.variable} ${xmasDisplay.variable} ${xmas.variable} ${fallDisplay.variable} ${fall.variable} ${easterDisplay.variable} ${loveDisplay.variable} ${love.variable} ${musicDisplay.variable} ${music.variable} ${sportsDisplay.variable} ${spooky.variable} ${newsMast.variable} ${newsHead.variable} ${news.variable} ${folkDisplay.variable} ${folk.variable} ${stickHand.variable} ${glitter.variable} ${blogSerif.variable} ${blogHand.variable} ${dream.variable}`}>
       <body>
         {children}
         <Today />

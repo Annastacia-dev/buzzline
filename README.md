@@ -213,6 +213,18 @@ all side by side.
 - **Puzzle**: a plain white jigsaw set in black Inter capitals, with a script word for emphasis. Faint cut lines run across
   the background, every card is a piece with a tab on top, the four answers fit together with no gap and are told apart
   by their black shapes, and badges are the missing piece: a piece-shaped hole onto a dark photo.
+- **Glitterati**: a glamorous 2000s homepage in its own palette (not the pastels): blush, hot pink, chrome silver and
+  lilac, set in Bagel Fat One and Nunito. Panels sit in a chrome frame with a pink glow and star and heart stickers,
+  answers are glossy capsules, big headings are chrome (the question stays in plain ink) and badges are glossy hearts.
+- **Reblog Era**: an indie blog from 2012 to 2015 in its own palette (not the pastels): faded charcoal with film grain,
+  off-white posts, dusty rose, muted blue and burgundy, set in Instrument Serif and Barlow Condensed. The question is an
+  ask from anonymous with a timestamp and tags, taped black-and-white snapshots (drawn, not photos) fill the gaps and
+  the scoreboard is one long list.
+- **Digital Dream**: a sleepy early-internet sky in its own palette (not the pastels): lavender to pale blue with clouds,
+  stars, chrome orbs and a ringed planet, set in Comfortaa and Quicksand. Panels are pearly with an iridescent rim and
+  nearly solid, with no live blur, so they stay readable and cheap to cast. The orbs drift in the lobby only.
+
+Those three live in their own files in `app/themes/`; the rest are in `app/globals.css`.
 
 ### Seasonal effects
 
