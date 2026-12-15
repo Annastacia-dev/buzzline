@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BarChart, LineChart, RankBars, type Row, type Series } from './Charts';
 import RangePicker, { presets, todayLocal, type Range } from './RangePicker';
+import Feedback, { type Item } from './Feedback';
 
 type Totals = {
   visits: number; visitors: number; quizzes: number; creators: number; hosted: number; hosts: number;
@@ -151,6 +152,20 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
   }, [onExpired]);
   useEffect(() => { void load(range); }, [range, load]);
 
+  const [view, setView] = useState<'usage' | 'feedback'>('usage');
+  const [inbox, setInbox] = useState<Item[] | null>(null);
+  const [inboxErr, setInboxErr] = useState('');
+  const loadInbox = useCallback(async () => {
+    setInboxErr('');
+    try { setInbox((await call<{ items: Item[] }>('/api/admin/feedback')).items); }
+    catch (e) {
+      if ((e as { status?: number }).status === 401) onExpired();
+      else setInboxErr((e as Error).message);
+    }
+  }, [onExpired]);
+  useEffect(() => { void loadInbox(); }, [loadInbox]);
+  const unread = inbox?.filter(i => i.status === 'new').length ?? 0;
+
   const t = s?.totals, p = s?.previous;
   const weekly = (s?.days ?? 0) > 90;
   const rows = s ? toRows(s.daily, weekly) : [];
@@ -166,17 +181,24 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
           <Link href="/" className="logo">Buzzline<span className="dot" /></Link>
           <span className="pill">Admin</span>
         </div>
-        <RangePicker value={range} onChange={setRange} />
+        {view === 'usage' ? <RangePicker value={range} onChange={setRange} /> : <span />}
         <div className="adm-who">
           <span title={email}>{email}</span>
           <button type="button" className="btn ghost small" onClick={onSignOut}>Sign out</button>
         </div>
       </header>
+      <nav className="adm-tabs" aria-label="Admin sections">
+        <button type="button" className={view === 'usage' ? 'on' : ''} aria-current={view === 'usage' ? 'page' : undefined} onClick={() => setView('usage')}>Usage</button>
+        <button type="button" className={view === 'feedback' ? 'on' : ''} aria-current={view === 'feedback' ? 'page' : undefined} onClick={() => setView('feedback')}>
+          Feedback {unread > 0 && <span className="adm-badge">{unread} new</span>}
+        </button>
+      </nav>
 
-      {err && <p className="error" role="alert">{err} <button type="button" className="adm-link" onClick={() => load(range)}>Try again</button></p>}
-      {!s && !err && <p className="adm-empty">Loading…</p>}
+      {view === 'feedback' && <Feedback items={inbox} error={inboxErr} onChange={setInbox} onRetry={loadInbox} />}
+      {view === 'usage' && err && <p className="error" role="alert">{err} <button type="button" className="adm-link" onClick={() => load(range)}>Try again</button></p>}
+      {view === 'usage' && !s && !err && <p className="adm-empty">Loading…</p>}
 
-      {s && t && p && (
+      {view === 'usage' && s && t && p && (
         <div className={`adm-body ${loading ? 'loading' : ''}`} aria-busy={loading}>
           <div className="adm-kpis">
             <Kpi name="Unique visitors" value={t.visitors} before={p.visitors} note={plural(t.visits, 'page view')} />

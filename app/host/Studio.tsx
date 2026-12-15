@@ -574,6 +574,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
           <button type="button" className="side-restore" onClick={() => fileRef.current?.click()}>Restore a backup</button>
           <button type="button" onClick={() => addQuiz(sampleQuiz(), 'sample')}>Add sample</button>
           <button type="button" onClick={() => setTouring(true)}>Take the tour</button>
+          <a href="/feedback?from=/host">Send feedback</a>
           <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={e => { restoreFile(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
       </aside>

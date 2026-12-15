@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import styles from './site.module.css';
 
-type Page = 'home' | 'quiz' | 'host';
+type Page = 'home' | 'quiz' | 'host' | 'feedback';
 
 /* eslint-disable @next/next/no-img-element -- the Buzzline mark is a small static SVG */
 const Mark = ({ size }: { size: number }) => <img src="/brand/buzzline-mark.svg" alt="Buzzline" width={size} height={size} />;
@@ -40,6 +40,7 @@ export function SiteFooter() {
         <Link href="/join">Join a game</Link>
         <Link href="/quiz">Ready-made quizzes</Link>
         <Link href="/#faq">FAQ</Link>
+        <Link href="/feedback">Send feedback</Link>
       </nav>
       <span>Made for classrooms, team socials and quiz nights.</span>
     </footer>
