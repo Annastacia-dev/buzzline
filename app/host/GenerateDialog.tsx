@@ -19,9 +19,9 @@ type PictureMode = (typeof PICTURES)[number][0];
 const PICTURE_IDEAS = ['Flags of the world', 'Famous landmarks', 'Famous paintings', 'Animals'];
 
 /** "Generate with AI": topic, number of questions, seconds per question → a quiz written by Claude. */
-export default function GenerateDialog({ onDone, onClose }: { onDone: (q: Quiz) => void; onClose: () => void }) {
+export default function GenerateDialog({ onDone, onClose, initialTopic = '' }: { onDone: (q: Quiz) => void; onClose: () => void; initialTopic?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [topic, setTopic] = useState('');
+  const [topic, setTopic] = useState(initialTopic);
   const [count, setCount] = useState(10);
   const [time, setTime] = useState(10);
   const [difficulty, setDifficulty] = useState('mixed');

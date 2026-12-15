@@ -13,9 +13,10 @@ export default function QuickJoin() {
   };
   return (
     <form className={styles.quickJoin} onSubmit={submit}>
-      <input value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))} inputMode="numeric" maxLength={6}
-        placeholder="Game PIN" aria-label="Game PIN" />
-      <button className="btn" type="submit">Join</button>
+      <label htmlFor="quick-pin">Got a PIN?</label>
+      <input id="quick-pin" value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))} inputMode="numeric" maxLength={6}
+        placeholder="6 digits" />
+      <button type="submit">Join</button>
     </form>
   );
 }
