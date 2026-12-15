@@ -304,7 +304,7 @@ export default function ImportDialog({ onImport, onRestore, onClose }: {
           {phase.kind === 'fail' && <>
             <button type="button" className="btn light" onClick={close}>Close</button>
             {phase.deck
-              ? <button type="button" className="btn" autoFocus onClick={() => setPhase({ kind: 'slides', file: phase.file, deck: phase.deck! })}>✨ Write questions with AI</button>
+              ? <button type="button" className="btn" autoFocus onClick={() => setPhase({ kind: 'slides', file: phase.file, deck: phase.deck! })}>Write questions with AI</button>
               : <button type="button" className="btn" onClick={() => setPhase({ kind: 'pick' })} autoFocus>Try another file</button>}
           </>}
         </div>
@@ -354,7 +354,7 @@ function AiOptions({ deck, note, onGo, onCancel }: {
       </fieldset>
       <div className="alert-actions">
         <button type="button" className="btn light" onClick={onCancel}>Back</button>
-        <button type="submit" className="btn" disabled={!kinds.length}>✨ Write the quiz</button>
+        <button type="submit" className="btn" disabled={!kinds.length}>Write the quiz</button>
       </div>
     </form>
   );

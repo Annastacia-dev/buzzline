@@ -3,7 +3,10 @@ import Link from 'next/link';
 import { CATEGORIES, PACKS } from '@/lib/packs';
 import { SITE, SITE_URL } from '@/lib/site';
 import styles from './quiz.module.css';
-import { QuizFooter, QuizNav } from './chrome';
+import TopicStart from '@/app/TopicStart';
+import { SiteFooter, SiteNav } from '@/app/SiteChrome';
+import site from '@/app/site.module.css';
+import { poster } from '@/lib/fonts';
 
 export const metadata: Metadata = {
   title: 'Free ready-made quizzes with answers',
@@ -22,9 +25,10 @@ const jsonLd = {
 
 export default function QuizIndex() {
   return (
+    <div className={`${site.site} ${poster.variable}`}>
+    <SiteNav page="quiz" />
     <div className={styles.page}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <QuizNav />
       <header className={styles.head}>
         <span className={styles.tag}>🎄 Christmas packs are in</span>
         <h1>Ready-made quizzes, free to host</h1>
@@ -50,9 +54,10 @@ export default function QuizIndex() {
       <section className={styles.cta}>
         <h2>Got a topic of your own?</h2>
         <p>Type it in and AI writes the quiz in under a minute.</p>
-        <Link href="/host?ai" className="btn">✨ Create a free quiz with AI</Link>
+        <TopicStart id="topic-quiz" tone="dark" />
       </section>
-      <QuizFooter />
+    </div>
+    <SiteFooter />
     </div>
   );
 }

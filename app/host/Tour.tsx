@@ -13,7 +13,7 @@ const STEPS: Step[] = [
   { title: 'Welcome to your studio', body: 'This is where you make quizzes and start games. Here’s a quick look around: it takes about 30 seconds, and you can skip it any time.' },
   { target: '[data-tour=create]', title: 'Start a quiz', body: 'Begin from scratch, have AI write one from a topic, or import a spreadsheet or a PowerPoint deck.' },
   { target: '.qlist-head, .qlist', title: 'Your quizzes', body: 'Everything you make is listed here. Click one to open it. Folders keep them tidy: drag a quiz into one.' },
-  { target: '.editor .tabs', title: 'Preview or edit', body: 'Preview shows each question the way it looks on the big screen. Edit quiz is where you change questions, answers and time limits.' },
+  { target: '.editor .tabs', title: 'Preview or edit', body: 'Preview shows each question the way it looks on the big screen. Edit is where you change questions, answers and time limits.' },
   { target: '.qrail', title: 'Your questions', body: 'Click a question to jump to it, or drag it to change the order.' },
   { target: '.style-pick', title: 'Make it yours', body: 'Pick a theme for the big screen and every phone, and add decorations or falling snow, leaves or confetti.' },
   { target: '.team-switch', title: 'Solo or teams', body: 'Everyone plays for themselves, or players are split into teams as they join.' },

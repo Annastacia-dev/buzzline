@@ -15,6 +15,8 @@ import { READY_MS, type HostView, type EndView, type Quiz } from '@/lib/types';
 import QRCode from 'qrcode';
 import { Blob, Icon, Scallop, Sticker } from '@/lib/deco';
 import Studio from './Studio';
+import { SiteFooter, SiteNav } from '../SiteChrome';
+import site from '../site.module.css';
 import { Doodle } from '@/lib/doodles';
 import { CONFETTI, themeInk } from '@/lib/themes';
 import { GridReveal, clearedAt, revealSeed } from '@/lib/reveal';
@@ -52,7 +54,7 @@ export default function HostPage() {
 
   // Render a loading shell (not null) before the session is read, so the server has something to prerender.
   if (!ready) return <div className="center" aria-busy="true"><div className="spinner" /></div>;
-  if (!session) return <Studio onHost={host} error={error} />;
+  if (!session) return <div className={site.site}><SiteNav page="host" /><Studio onHost={host} error={error} /><SiteFooter /></div>;
   return <Stage session={session} onLeave={leave} />;
 }
 
