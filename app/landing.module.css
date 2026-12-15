@@ -21,16 +21,6 @@
 .under { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 3px; text-underline-offset: 5px; }
 .under:hover { text-decoration-color: var(--ink); }
 
-/* nav */
-.navBar { border-bottom: var(--rule); }
-.nav { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 14px; }
-.mark { display: block; line-height: 0; transition: transform .15s; }
-.mark:hover { transform: rotate(-6deg); }
-.navLinks { display: flex; gap: 28px; }
-.navLinks a, .navJoin { color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; }
-.navLinks a:hover, .navJoin:hover { text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 3px; text-underline-offset: 6px; }
-.navCta { display: flex; align-items: center; gap: 22px; }
-
 /* ---------- hero ---------- */
 .hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 56px; align-items: center; padding-block: 56px 96px; }
 .heroText { display: grid; gap: 26px; justify-items: start; }
@@ -229,12 +219,6 @@
 .closing .wrap { display: grid; gap: 34px; justify-items: start; }
 .closing p { margin: 0; font-weight: 700; font-size: 18px; }
 
-.footer { display: flex; justify-content: space-between; align-items: center; gap: 14px 24px; flex-wrap: wrap; padding-block: 30px 40px; font-size: 14px; color: #4a4538; }
-.footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
-.footer nav a { color: var(--ink); font-weight: 700; text-decoration: none; }
-.footer nav a:hover { text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 2px; }
-.footer :global(.logo) { font-size: 22px; }
-
 /* ---------- smaller screens ---------- */
 @media (max-width: 1040px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 90px; }
@@ -249,7 +233,6 @@
   .faqHead { position: static; }
 }
 @media (max-width: 900px) {
-  .navLinks { display: none; }
   .how ol { grid-template-columns: minmax(0, 1fr); }
   .how li, .how li:first-child { padding: 26px 0 30px; }
   .how li + li { border-left: 0; border-top: 2px solid var(--ink); }
@@ -257,7 +240,6 @@
 }
 @media (max-width: 640px) {
   .wrap { padding-inline: 18px; }
-  .navJoin { display: none; }
   .hero { padding-block: 18px 70px; gap: 74px; }
   .topic { grid-template-columns: minmax(0, 1fr); }
   .topic label { padding: 14px 16px 0; }

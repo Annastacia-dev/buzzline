@@ -47,7 +47,7 @@ async function ResultView({ params }: { params: PageProps<'/r/[code]'>['params']
       <div className="result-cta">
         <h2>Think you can <em>beat that?</em></h2>
         <p>Make your own quiz in a minute: type a topic and AI writes it. Free, no sign-up.</p>
-        <Link href="/host?ai" className="btn">✨ Create a free quiz with AI</Link>
+        <Link href="/host?ai" className="btn">Make your own quiz <span aria-hidden>→</span></Link>
         <Link href="/join" className="result-join">Got a game PIN? Join a game →</Link>
       </div>
     </div>

@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { blankQuestion, sampleQuiz } from '@/lib/sample';
 import type { Quiz, Question } from '@/lib/types';
 import { useAlertDialog } from '@/lib/dialog';
@@ -9,7 +8,6 @@ import { TIMES } from '@/lib/spreadsheet';
 import ImportDialog from './ImportDialog';
 import MoreMenu from './MoreMenu';
 import { Tour, TOUR_KEY } from './Tour';
-import { downloadTemplate } from '@/lib/template';
 import { QuizSelect } from '@/lib/select';
 import { api, beacon, Shape } from '@/lib/client';
 import { shrinkImage } from '@/lib/images';
@@ -60,7 +58,9 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
   const [dialog, ask, askText] = useAlertDialog();
   const [selId, setSelId] = useState<string>('');
   const [generating, setGenerating] = useState(false);
-  const [aiTopic, setAiTopic] = useState(''); // a topic the landing page sent along with ?ai=
+  const [aiTopic, setAiTopic] = useState(''); // a topic the landing page sent along with ?ai=, or one typed in the sidebar
+  const [startTopic, setStartTopic] = useState('');
+  const writeAbout = (t: string) => { setAiTopic(t.trim().slice(0, 200)); setGenerating(true); };
   // Preview shows a quiz without giving away the answers; "Edit quiz" shows answers and every control.
   const [tab, setTab] = useState<'preview' | 'edit'>('preview');
   // The question shown in the main card; the rail on the left lists them all.
@@ -507,11 +507,23 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
       {touring && !generating && !importing && !syncOpen && <Tour onClose={() => setTouring(false)} />}
       {generating && <GenerateDialog initialTopic={aiTopic} onClose={() => { setGenerating(false); setAiTopic(''); }} onDone={q => { setGenerating(false); setAiTopic(''); addQuiz(q, 'ai'); }} />}
       <aside className="side">
-        <Link href="/" className="logo">Buzzline<span className="dot" /></Link>
-        <button className="btn small" data-tour="create" onClick={() => addQuiz(undefined, 'blank')}>+ New quiz</button>
-        <button className="btn small ai" data-tour="create" onClick={() => setGenerating(true)}>✨ Generate with AI</button>
-        <button className="btn ghost small" data-tour="create" onClick={() => setImporting(true)} title="A Kahoot-format .xlsx spreadsheet, or a PowerPoint .pptx (question slides, or any deck for Claude to turn into a quiz)">⇪ Import</button>
-        <button type="button" className="linkbtn" onClick={downloadTemplate}>Download spreadsheet template</button>
+        <section className="start" data-tour="create" aria-labelledby="start-h">
+          <h3 id="start-h">Start a quiz</h3>
+          <form className="start-topic" onSubmit={e => { e.preventDefault(); writeAbout(startTopic); setStartTopic(''); }}>
+            <label htmlFor="start-topic">AI writes it about</label>
+            <div>
+              <input id="start-topic" value={startTopic} onChange={e => setStartTopic(e.target.value)} placeholder="any topic" maxLength={200} autoComplete="off" />
+              <button type="submit" aria-label="Write a quiz with AI">Go <span aria-hidden>→</span></button>
+            </div>
+          </form>
+          <div className="start-ideas" aria-label="Topic ideas">
+            {['Pub quiz classics', 'Movie quotes', 'World capitals'].map(t => <button key={t} type="button" onClick={() => writeAbout(t)}>{t}</button>)}
+          </div>
+          <div className="start-row">
+            <button type="button" onClick={() => addQuiz(undefined, 'blank')}>Blank quiz</button>
+            <button type="button" onClick={() => setImporting(true)} title="A Kahoot-format .xlsx spreadsheet, or a PowerPoint .pptx (question slides, or any deck for Claude to turn into a quiz)">Import</button>
+          </div>
+        </section>
         <div className="qlist-head">
           <h3>Your quizzes</h3>
           <button type="button" className="linkbtn" onClick={() => newFolder()}>+ New folder</button>
@@ -553,15 +565,15 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
             <div className={`qfolder loose drop-out ${dropOn === '' ? 'drop' : ''}`} {...dropTarget('')}>Drop here to take it out of its folder</div>
           )}
         </div>
-        <div data-tour="save" style={{ marginTop: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button className="btn ghost small" onClick={() => addQuiz(sampleQuiz(), 'sample')}>Add sample</button>
-          <button className="btn ghost small" onClick={backup} title="Download all your quizzes as one file. Import restores it in any browser.">⤓ Back up</button>
-          <button className={`btn ghost small sync-btn ${syncSecret ? 'on' : ''}`} onClick={() => setSyncOpen(true)}
+        <div className="side-utils" data-tour="save">
+          <button type="button" className={`sync-btn ${syncSecret ? 'on' : ''}`} onClick={() => setSyncOpen(true)}
             title={syncSecret ? 'Synced with your other devices' : 'Use these quizzes on other devices'}>
-            ☁️ {syncSecret ? 'Synced' : 'Sync devices'}
+            {syncSecret ? 'Synced' : 'Sync devices'}
           </button>
-          <button type="button" className="linkbtn side-restore" onClick={() => fileRef.current?.click()}>Restore a backup</button>
-          <button type="button" className="linkbtn" onClick={() => setTouring(true)}>Take the tour</button>
+          <button type="button" onClick={backup} title="Download all your quizzes as one file. Import restores it in any browser.">Back up</button>
+          <button type="button" className="side-restore" onClick={() => fileRef.current?.click()}>Restore a backup</button>
+          <button type="button" onClick={() => addQuiz(sampleQuiz(), 'sample')}>Add sample</button>
+          <button type="button" onClick={() => setTouring(true)}>Take the tour</button>
           <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={e => { restoreFile(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
       </aside>
@@ -569,42 +581,54 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
       {quiz && cq ? (
         <section className="editor">
           <div className="editor-top">
-            <input className="field" value={quiz.title} onChange={e => update(z => ({ ...z, title: e.target.value }))} placeholder="Quiz title" aria-label="Quiz title" title="Click to rename" maxLength={120} />
-            <QuizSelect size="sm" className="folder-pick" icon="📁" label="Folder for this quiz" value={quiz.folder ?? ''}
-              onChange={v => (v === NEW_FOLDER ? newFolder(quiz.id) : moveQuiz(quiz.id!, v || undefined))}
-              options={[{ value: '', label: 'No folder' }, ...folders.map(f => ({ value: f, label: f })), { value: NEW_FOLDER, label: 'New folder…', icon: '＋' }]} />
-            <StylePicker theme={theme} effect={effect} fall={fall} onTheme={setTheme} onEffect={setEffect} onFall={setFall} />
-            <TeamSwitch teams={teams} onChange={setTeams} />
-            <button className="btn" data-tour="host" onClick={() => {
+            <div className="title-block">
+              <input className="field quiz-title" value={quiz.title} onChange={e => update(z => ({ ...z, title: e.target.value }))} placeholder="Quiz title" aria-label="Quiz title" title="Click to rename" maxLength={120} />
+              <div className="title-meta">
+                <span className="quiz-meta">
+                  {quiz.questions.length} question{quiz.questions.length === 1 ? '' : 's'} · about {Math.max(1, Math.round(quiz.questions.reduce((t, q) => t + q.time + 15, 0) / 60))} min
+                  {timesHosted(quiz) > 0 && <span title="Games that reached the podium. Games ended early don’t count."> · {hostedLabel(quiz)}</span>}
+                </span>
+                <QuizSelect size="sm" className="folder-pick" icon="📁" label="Folder for this quiz" value={quiz.folder ?? ''}
+                  onChange={v => (v === NEW_FOLDER ? newFolder(quiz.id) : moveQuiz(quiz.id!, v || undefined))}
+                  options={[{ value: '', label: 'No folder' }, ...folders.map(f => ({ value: f, label: f })), { value: NEW_FOLDER, label: 'New folder…', icon: '＋' }]} />
+                <div className="bar-actions">
+                  <button type="button" onClick={share} aria-busy={sharing} title="Copy a link that opens a copy of this quiz in anyone's studio">Share</button>
+                  <button type="button" onClick={challenge} aria-busy={challenging} title="A link anyone can play alone on their phone, any time, with a shared leaderboard">Challenge link</button>
+                  <button type="button" className="danger" onClick={remove}>Delete</button>
+                </div>
+                {/* Phones: the same three actions, folded into a menu. */}
+                <MoreMenu items={[
+                  { label: 'Share', onClick: share, busy: sharing },
+                  { label: 'Challenge link', onClick: challenge, busy: challenging },
+                  { label: 'Delete quiz', onClick: remove, danger: true },
+                ]} />
+              </div>
+            </div>
+            <button className="btn host-btn" data-tour="host" onClick={() => {
               // Saved first (an untouched sample isn't yet), so the finished game has a quiz to be counted on.
               commit(l => l);
               onHost({ ...quiz, theme, effect, fall }, teams);
             }}>Host this quiz <span aria-hidden>→</span></button>
           </div>
+          {/* The quiz in the order you make it: its questions, how it looks, who plays. Hosting is the button above. */}
           <div className="editor-bar">
-            <div className="tabs" role="tablist" aria-label="Quiz view">
-              <button type="button" role="tab" id="tab-preview" aria-selected={tab === 'preview'} aria-controls="quiz-panel"
-                className={tab === 'preview' ? 'on' : ''} onClick={() => setTab('preview')}>👀 Preview</button>
-              <button type="button" role="tab" id="tab-edit" aria-selected={tab === 'edit'} aria-controls="quiz-panel"
-                className={tab === 'edit' ? 'on' : ''} onClick={() => setTab('edit')}>✏️ Edit quiz</button>
+            <div className="step">
+              <span className="step-l"><b>1</b> Questions</span>
+              <div className="tabs" role="tablist" aria-label="Quiz view">
+                <button type="button" role="tab" id="tab-preview" aria-selected={tab === 'preview'} aria-controls="quiz-panel"
+                  className={tab === 'preview' ? 'on' : ''} onClick={() => setTab('preview')}>Preview</button>
+                <button type="button" role="tab" id="tab-edit" aria-selected={tab === 'edit'} aria-controls="quiz-panel"
+                  className={tab === 'edit' ? 'on' : ''} onClick={() => setTab('edit')}>Edit</button>
+              </div>
             </div>
-            <span className="muted quiz-meta">
-              {quiz.questions.length} question{quiz.questions.length === 1 ? '' : 's'} · about {Math.max(1, Math.round(quiz.questions.reduce((t, q) => t + q.time + 15, 0) / 60))} min
-              {timesHosted(quiz) > 0 && <span title="Games that reached the podium. Games ended early don’t count."> · {hostedLabel(quiz)}</span>}
-            </span>
-            <span className="spacer" />
-            <button className="btn small bar-add" onClick={addQuestion}>+ Add question</button>
-            <div className="bar-actions">
-              <button className="btn ghost small" onClick={share} aria-busy={sharing} title="Copy a link that opens a copy of this quiz in anyone's studio">🔗 Share</button>
-              <button className="btn ghost small" onClick={challenge} aria-busy={challenging} title="A link anyone can play alone on their phone, any time, with a shared leaderboard">🏁 Challenge link</button>
-              <button className="btn ghost small" onClick={remove}>Delete quiz</button>
+            <div className="step">
+              <span className="step-l"><b>2</b> Look</span>
+              <StylePicker theme={theme} effect={effect} fall={fall} onTheme={setTheme} onEffect={setEffect} onFall={setFall} />
             </div>
-            {/* Phones: the same three actions, folded into a menu. */}
-            <MoreMenu items={[
-              { label: '🔗 Share', onClick: share, busy: sharing },
-              { label: '🏁 Challenge link', onClick: challenge, busy: challenging },
-              { label: '🗑 Delete quiz', onClick: remove, danger: true },
-            ]} />
+            <div className="step">
+              <span className="step-l"><b>3</b> Players</span>
+              <TeamSwitch teams={teams} onChange={setTeams} />
+            </div>
           </div>
           {error && <div className="card error" style={{ padding: 14 }}>{error}</div>}
 
@@ -649,7 +673,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
 
             <div id="quiz-panel" role="tabpanel" aria-labelledby={tab === 'edit' ? 'tab-edit' : 'tab-preview'} className="qstage" ref={stageRef} data-theme={theme}>
               {tab === 'preview'
-                ? <p className="muted preview-note">Answers are hidden here so the quiz stays a surprise. Open <b>Edit quiz</b> to see and change them.</p>
+                ? <p className="muted preview-note">Answers are hidden here so the quiz stays a surprise. Switch to <b>Edit</b> to see and change them.</p>
                 : <p className="muted preview-note">Drag questions in the list to reorder them. The filled circle marks the correct answer.</p>}
               <div className={`flash-deck ${tab}`}>
                 <SeasonalEffect effect={effect} fall={fall} contained />

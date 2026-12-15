@@ -72,7 +72,7 @@ export default function GenerateDialog({ onDone, onClose, initialTopic = '' }: {
       onCancel={e => { e.preventDefault(); close(); }}
       onClick={e => { if (e.target === e.currentTarget && !busy) close(); }}>
       <form className="alert-body" onSubmit={submit} aria-busy={busy}>
-        <h2 id="gen-title">✨ Generate with AI</h2>
+        <h2 id="gen-title">Write a quiz with AI</h2>
         {!busy && <p>Pick a topic and Claude writes the questions. You can edit everything afterwards.</p>}
 
         <label className="gen-field">

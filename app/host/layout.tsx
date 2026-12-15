@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { SITE } from '@/lib/site';
 import { shareImage } from '@/lib/og-cards';
+import { poster } from '@/lib/fonts';
+import './studio.css';
 
 const description = 'Free quiz maker: write questions, generate a quiz with AI or import a Kahoot spreadsheet, then host it live while players answer on their phones.';
 
@@ -13,5 +15,6 @@ export const metadata: Metadata = {
 };
 
 export default function HostLayout({ children }: LayoutProps<'/host'>) {
-  return children;
+  // display: contents, so the wrapper only carries the studio's headline font and adds no box of its own.
+  return <div className={poster.variable} style={{ display: 'contents' }}>{children}</div>;
 }

@@ -1,0 +1,47 @@
+// The navbar and footer shared by Buzzline's site pages: the landing page, the ready-made quizzes and the studio.
+// (Game screens such as /join and /play wear the quiz's own theme instead.)
+import Link from 'next/link';
+import styles from './site.module.css';
+
+type Page = 'home' | 'quiz' | 'host';
+
+/* eslint-disable @next/next/no-img-element -- the Buzzline mark is a small static SVG */
+const Mark = ({ size }: { size: number }) => <img src="/brand/buzzline-mark.svg" alt="Buzzline" width={size} height={size} />;
+
+export function SiteNav({ page }: { page: Page }) {
+  const home = page === 'home' ? '' : '/';
+  return (
+    <div className={styles.navBar}>
+      <nav className={styles.nav} aria-label="Main">
+        <Link href="/" className={styles.mark}><Mark size={46} /></Link>
+        <div className={styles.navLinks}>
+          <a href={`${home}#how`}>How it works</a>
+          <a href={`${home}#themes`}>Themes</a>
+          <Link href="/quiz" aria-current={page === 'quiz' ? 'page' : undefined}>Ready-made quizzes</Link>
+          <a href={`${home}#faq`}>FAQ</a>
+        </div>
+        <div className={styles.navCta}>
+          <Link href="/join" className={styles.navJoin}>Join a game</Link>
+          {page === 'host'
+            ? <span className={styles.navHere}>Studio</span>
+            : <Link href="/host" className={styles.inkBtn}>Host a quiz</Link>}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className={styles.footer}>
+      <Link href="/" className={styles.mark}><Mark size={40} /></Link>
+      <nav aria-label="Footer">
+        <Link href="/host">Host a quiz</Link>
+        <Link href="/join">Join a game</Link>
+        <Link href="/quiz">Ready-made quizzes</Link>
+        <Link href="/#faq">FAQ</Link>
+      </nav>
+      <span>Made for classrooms, team socials and quiz nights.</span>
+    </footer>
+  );
+}

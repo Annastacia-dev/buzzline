@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Archivo, Caveat } from 'next/font/google';
 import { Shape } from '@/lib/client';
 import { Scallop } from '@/lib/deco';
 import { Avatar } from '@/lib/avatars';
@@ -12,10 +11,9 @@ import ThemePicker from './ThemePicker';
 import TopicStart from './TopicStart';
 import { themeSamples } from './themeSamples';
 import styles from './landing.module.css';
+import { poster, scribble } from '@/lib/fonts';
+import { SiteFooter, SiteNav } from './SiteChrome';
 
-// The landing page's own voice: a condensed poster face for headlines, and a marker hand for the odd note in the margin.
-const poster = Archivo({ variable: '--font-poster', subsets: ['latin'], axes: ['wdth'] });
-const scribble = Caveat({ variable: '--font-scribble', subsets: ['latin'], weight: '700' });
 
 // Topics on the ticker; each one opens the AI writer with it filled in.
 const TOPICS = ['90s pop', 'Capital cities', 'The Office', 'Dinosaurs', 'The periodic table', 'Premier League', 'Disney films',
@@ -90,22 +88,7 @@ export default function Landing() {
     <div className={`${styles.page} ${poster.variable} ${scribble.variable}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
-      <div className={styles.navBar}>
-      <nav className={`${styles.wrap} ${styles.nav}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG mark */}
-        <Link href="/" className={styles.mark}><img src="/brand/buzzline-mark.svg" alt="Buzzline" width={46} height={46} /></Link>
-        <div className={styles.navLinks}>
-          <a href="#how">How it works</a>
-          <a href="#themes">Themes</a>
-          <Link href="/quiz">Ready-made quizzes</Link>
-          <a href="#faq">FAQ</a>
-        </div>
-        <div className={styles.navCta}>
-          <Link href="/join" className={styles.navJoin}>Join a game</Link>
-          <Link href="/host" className={styles.inkBtn}>Host a quiz</Link>
-        </div>
-      </nav>
-      </div>
+      <SiteNav page="home" />
 
       {/* ---------- hero: the promise on the left, a question you can actually play on the right ---------- */}
       <header className={`${styles.wrap} ${styles.hero}`}>
@@ -234,16 +217,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer className={`${styles.wrap} ${styles.footer}`}>
-        <span className="logo">Buzzline<span className="dot" /></span>
-        <nav aria-label="Footer">
-          <Link href="/host">Host a quiz</Link>
-          <Link href="/join">Join a game</Link>
-          <Link href="/quiz">Ready-made quizzes</Link>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <span>Made for classrooms, team socials and quiz nights.</span>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

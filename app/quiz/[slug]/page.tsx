@@ -5,7 +5,9 @@ import { CATEGORIES, PACKS, packBySlug } from '@/lib/packs';
 import { KINDS, kindOf } from '@/lib/kinds';
 import { SITE, SITE_URL } from '@/lib/site';
 import { THEMES } from '@/lib/themes';
-import { QuizFooter, QuizNav } from '../chrome';
+import { SiteFooter, SiteNav } from '@/app/SiteChrome';
+import site from '@/app/site.module.css';
+import { poster } from '@/lib/fonts';
 import styles from '../quiz.module.css';
 
 /** Every ready-made quiz is built into a static page. */
@@ -52,9 +54,10 @@ export default async function PackPage({ params }: PageProps<'/quiz/[slug]'>) {
   };
 
   return (
+    <div className={`${site.site} ${poster.variable}`}>
+    <SiteNav page="quiz" />
     <div className={styles.page}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <QuizNav />
       <header className={styles.head}>
         <span className={styles.crumbs}><Link href="/quiz">Ready-made quizzes</Link> · {cat.title}</span>
         <h1><span aria-hidden>{pack.emoji}</span> {pack.title}</h1>
@@ -120,7 +123,8 @@ export default async function PackPage({ params }: PageProps<'/quiz/[slug]'>) {
           </div>
         </section>
       )}
-      <QuizFooter />
+    </div>
+    <SiteFooter />
     </div>
   );
 }

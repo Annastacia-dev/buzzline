@@ -1,0 +1,50 @@
+/* Buzzline's site look, shared by the landing page, the ready-made quizzes and the studio:
+   cream paper, ink rules, hard offset shadows, a condensed poster face for headlines and one hot coral. */
+.site {
+  --cream: #fff3df; --coral: #f05b35; --yolk: #f5d66f; --mint-hi: #bde9d9; --rule: 3px solid var(--ink);
+  background: var(--cream); color: var(--ink); min-height: 100vh; min-height: 100dvh; overflow-x: clip;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: 28px; }
+.poster { font-family: var(--font-poster), var(--font-display), sans-serif; font-stretch: 72%; font-weight: 900; text-transform: uppercase; }
+
+.inkBtn {
+  display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; font: inherit; font-weight: 700;
+  padding: 11px 20px; border: 0; border-radius: 12px; text-decoration: none; cursor: pointer; white-space: nowrap;
+  box-shadow: 4px 4px 0 var(--coral, #f05b35); transition: transform .12s, box-shadow .12s;
+}
+.inkBtn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--coral, #f05b35); }
+.inkBtn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--coral, #f05b35); }
+
+/* navbar */
+.navBar, .footer { --cream: #fff3df; --coral: #f05b35; --yolk: #f5d66f; }
+.navBar { background: var(--cream); border-bottom: 3px solid var(--ink); }
+.nav { max-width: 1240px; margin: 0 auto; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.mark { display: block; line-height: 0; flex: none; transition: transform .15s; }
+.mark:hover { transform: rotate(-6deg); }
+.navLinks { display: flex; gap: 28px; }
+.navLinks a, .navJoin { color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; }
+.navLinks a:hover, .navJoin:hover, .navLinks a[aria-current=page] {
+  text-decoration: underline; text-decoration-color: var(--coral, #f05b35); text-decoration-thickness: 3px; text-underline-offset: 6px;
+}
+.navCta { display: flex; align-items: center; gap: 22px; }
+.navHere {
+  font-family: var(--font-poster), var(--font-display), sans-serif; font-stretch: 72%; font-weight: 900; text-transform: uppercase;
+  font-size: 20px; padding: 6px 14px; background: var(--yolk, #f5d66f); border: 2px solid var(--ink); border-radius: 8px; rotate: -2deg;
+}
+
+/* footer */
+.footer {
+  max-width: 1240px; margin: 0 auto; padding: 26px 28px 40px; display: flex; justify-content: space-between; align-items: center;
+  gap: 14px 24px; flex-wrap: wrap; font-size: 14px; color: #4a4538;
+}
+.footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.footer nav a { color: var(--ink); font-weight: 700; text-decoration: none; }
+.footer nav a:hover { text-decoration: underline; text-decoration-color: var(--coral, #f05b35); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+@media (max-width: 900px) { .navLinks { display: none; } }
+@media (max-width: 640px) {
+  .wrap { padding-inline: 18px; }
+  .nav { padding-inline: 18px; }
+  .footer { padding-inline: 18px; }
+  .navJoin { display: none; }
+}
