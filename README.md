@@ -136,8 +136,8 @@ Each server instance allows 10 generations per visitor per hour. Without `ANTHRO
 
 Pick a theme from the dropdown next to **Host this quiz** in the studio. The choice is remembered in the browser and
 stays as you switch quizzes; the preview, the host screen and every player's phone use it. The join page takes on the
-game's theme as soon as the PIN matches a game (including PINs that arrive in a link), and the landing page shows them
-all side by side.
+game's theme as soon as the PIN matches a game (including PINs that arrive in a link), and the landing page lets you
+re-dress one sample question in any of them.
 
 - **Classic** (default): cream paper, pastel blocks, black pills and stickers.
 - **Doodlebug**: blue ink on beige paper, handwriting (Caveat Brush and Patrick Hand) and wobbly hand-drawn outlines,

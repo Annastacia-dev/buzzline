@@ -60,6 +60,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
   const [dialog, ask, askText] = useAlertDialog();
   const [selId, setSelId] = useState<string>('');
   const [generating, setGenerating] = useState(false);
+  const [aiTopic, setAiTopic] = useState(''); // a topic the landing page sent along with ?ai=
   // Preview shows a quiz without giving away the answers; "Edit quiz" shows answers and every control.
   const [tab, setTab] = useState<'preview' | 'edit'>('preview');
   // The question shown in the main card; the rail on the left lists them all.
@@ -124,8 +125,10 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
     setSelId(list[0].id!);
     openSharedLink(list);
     openPack(list);
-    // /host?ai (the landing page's main button) opens Generate with AI straight away.
-    if (new URLSearchParams(location.search).has('ai')) {
+    // /host?ai (the landing page's topic box) opens Generate with AI straight away, with ?ai=<topic> filled in.
+    const ai = new URLSearchParams(location.search).get('ai');
+    if (ai !== null) {
+      setAiTopic(ai.slice(0, 200));
       setGenerating(true);
       history.replaceState(null, '', location.pathname);
     }
@@ -502,7 +505,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
       {syncOpen && <SyncDialog secret={syncSecret} status={syncStatus} onEnable={enableSync} onDisable={disableSync} onClose={() => setSyncOpen(false)} />}
       {importing && <ImportDialog onClose={() => setImporting(false)} onImport={q => addQuiz(q, 'import')} onRestore={list => { setImporting(false); restore(list); }} />}
       {touring && !generating && !importing && !syncOpen && <Tour onClose={() => setTouring(false)} />}
-      {generating && <GenerateDialog onClose={() => setGenerating(false)} onDone={q => { setGenerating(false); addQuiz(q, 'ai'); }} />}
+      {generating && <GenerateDialog initialTopic={aiTopic} onClose={() => { setGenerating(false); setAiTopic(''); }} onDone={q => { setGenerating(false); setAiTopic(''); addQuiz(q, 'ai'); }} />}
       <aside className="side">
         <Link href="/" className="logo">Buzzline<span className="dot" /></Link>
         <button className="btn small" data-tour="create" onClick={() => addQuiz(undefined, 'blank')}>+ New quiz</button>
