@@ -4,6 +4,9 @@ import { connection } from 'next/server';
 import { gameTitle } from '@/lib/game';
 import { SITE } from '@/lib/site';
 import JoinForm from './JoinForm';
+import { SiteFooter, SiteNav } from '@/app/SiteChrome';
+import site from '@/app/site.module.css';
+import { poster } from '@/lib/fonts';
 
 /**
  * A game link (/join?pin=123456) shared in a chat previews as that quiz: its name, and a share image in its
@@ -34,9 +37,11 @@ async function PerRequest() {
 
 export default function JoinPage() {
   return (
-    <>
+    <div className={`${site.site} ${poster.variable}`}>
+      <SiteNav page="join" />
       <JoinForm />
+      <SiteFooter />
       <Suspense><PerRequest /></Suspense>
-    </>
+    </div>
   );
 }

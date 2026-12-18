@@ -1,9 +1,9 @@
 // The navbar and footer shared by Buzzline's site pages: the landing page, the ready-made quizzes and the studio.
-// (Game screens such as /join and /play wear the quiz's own theme instead.)
+// (/join takes on a quiz's theme under the navbar once its PIN matches; /play and the host's stage wear it throughout.)
 import Link from 'next/link';
 import styles from './site.module.css';
 
-type Page = 'home' | 'quiz' | 'host' | 'feedback';
+type Page = 'home' | 'quiz' | 'host' | 'feedback' | 'join';
 
 /* eslint-disable @next/next/no-img-element -- the Buzzline mark is a small static SVG */
 const Mark = ({ size }: { size: number }) => <img src="/brand/buzzline-mark.svg" alt="Buzzline" width={size} height={size} />;
@@ -21,7 +21,7 @@ export function SiteNav({ page }: { page: Page }) {
           <a href={`${home}#faq`}>FAQ</a>
         </div>
         <div className={styles.navCta}>
-          <Link href="/join" className={styles.navJoin}>Join a game</Link>
+          {page !== 'join' && <Link href="/join" className={styles.navJoin}>Join a game</Link>}
           {page === 'host'
             ? <span className={styles.navHere}>Studio</span>
             : <Link href="/host" className={styles.inkBtn}>Host a quiz</Link>}
