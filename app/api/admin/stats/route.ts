@@ -24,14 +24,17 @@ function midnight(tz: string, date: string, plus = 0) {
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_DAYS = 731; // two years
 
-async function stats(from: number, to: number, tz: string) {
-  const { data, error } = await db().rpc('buzz_admin_stats', { p_from: new Date(from).toISOString(), p_to: new Date(to).toISOString(), p_tz: tz });
+/** 'all' for everything, or one game: 'quiz' or 'draw' (Draw & Guess). */
+const GAMES = ['all', 'quiz', 'draw'];
+
+async function stats(from: number, to: number, tz: string, game: string) {
+  const { data, error } = await db().rpc('buzz_admin_stats', { p_from: new Date(from).toISOString(), p_to: new Date(to).toISOString(), p_tz: tz, p_game: game });
   if (error) throw new Error(error.message);
   return data;
 }
 
 /**
- * GET /api/admin/stats?from=2026-11-01&to=2026-11-26&tz=Africa/Nairobi → numbers for those whole days in tz (both
+ * GET /api/admin/stats?from=2026-11-01&to=2026-11-26&tz=Africa/Nairobi&game=draw → numbers for those whole days in tz (both
  * included; a range reaching today stops at now), and the totals for the same number of days just before, for the
  * "vs previous" comparison. The older ?days=30 (the last 30 days, today included) still works.
  */
@@ -42,6 +45,7 @@ export async function GET(req: Request) {
     let tz = q.get('tz') || 'UTC';
     if (tz.length > 64) throw new GameError('Bad time zone', 400);
     try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); } catch { tz = 'UTC'; }
+    const game = GAMES.includes(q.get('game') ?? '') ? q.get('game')! : 'all';
     const now = Date.now();
     const today = dateIn(tz, now);
 
@@ -60,7 +64,7 @@ export async function GET(req: Request) {
     if (days > MAX_DAYS) throw new GameError('Pick a range of two years or less', 400);
     const prevFrom = midnight(tz, fromDate, -days);
 
-    const [cur, prev] = await Promise.all([stats(from, to, tz), stats(prevFrom, from, tz)]);
-    return { days, tz, from: new Date(from).toISOString(), fromDate, toDate, ...cur, previous: prev.totals };
+    const [cur, prev] = await Promise.all([stats(from, to, tz, game), stats(prevFrom, from, tz, game)]);
+    return { days, tz, game, from: new Date(from).toISOString(), fromDate, toDate, ...cur, previous: prev.totals };
   }, { 'Cache-Control': 'no-store' });
 }

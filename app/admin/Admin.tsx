@@ -11,8 +11,10 @@ type Totals = {
   games: number; finished: number; players: number; playersInGames: number; challenges: number; runs: number; runsFinished: number; ai: number;
 };
 type Day = { day: string; visits: number; visitors: number; quizzes: number; creators: number; games: number; players: number; runs: number };
+type GameRow = { game: string; hosted: number; games: number; finished: number; players: number };
 type Stats = {
-  days: number; from: string; totals: Totals; previous: Totals; daily: Day[];
+  days: number; from: string; game: 'all' | 'quiz' | 'draw'; totals: Totals; previous: Totals; daily: Day[];
+  words?: Record<string, number>; byGame?: GameRow[];
   sources: Record<string, number>; pages: { path: string; visits: number; visitors: number }[]; referrers: { ref: string; visits: number }[];
 };
 
@@ -139,24 +141,54 @@ function Kpi({ name, value, before, note }: { name: string; value: number; befor
   );
 }
 
+type View = 'all' | 'quiz' | 'draw' | 'feedback';
+const VIEWS: { id: View; name: string; group: 'Usage' | 'Inbox' }[] = [
+  { id: 'all', name: 'Overview', group: 'Usage' },
+  { id: 'quiz', name: 'Quiz', group: 'Usage' },
+  { id: 'draw', name: 'Draw & Guess', group: 'Usage' },
+  { id: 'feedback', name: 'Feedback', group: 'Inbox' },
+];
+const GAME_NAMES: Record<string, string> = { quiz: 'Quiz', draw: 'Draw & Guess' };
+const WORD_NAMES: Record<string, string> = { pack: 'Word pack', ai: 'AI from a topic', own: 'Their own words' };
+const HEADLINES: Record<View, React.ReactNode> = {
+  all: <>How it&rsquo;s <em>going</em></>,
+  quiz: <>The <em>quiz</em></>,
+  draw: <>Draw <em>&amp;</em> Guess</>,
+  feedback: <>What people <em>say</em></>,
+};
+/** The view in the address (#draw), so a reload or a shared link opens the same one. */
+const viewFromHash = (): View => {
+  const h = typeof location === 'undefined' ? '' : location.hash.slice(1);
+  return VIEWS.some(v => v.id === h) ? (h as View) : 'all';
+};
+
 function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: () => void; onExpired: () => void }) {
+  const [view, setViewState] = useState<View>('all');
+  useEffect(() => {
+    setViewState(viewFromHash());
+    const on = () => setViewState(viewFromHash());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  const setView = (v: View) => { history.replaceState(null, '', v === 'all' ? location.pathname : `#${v}`); setViewState(v); };
+  const game = view === 'feedback' ? null : view;
+
   const [range, setRange] = useState<Range>(() => presets(todayLocal()).find(p => p.id === '30')!.range);
   const [s, setS] = useState<Stats | null>(null);
   const [err, setErr] = useState('');
   const [loading, setLoading] = useState(false);
-  const load = useCallback(async (r: Range) => {
+  const load = useCallback(async (r: Range, g: string) => {
     setLoading(true); setErr('');
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-      setS(await call<Stats>(`/api/admin/stats?from=${r.from}&to=${r.to}&tz=${encodeURIComponent(tz)}`));
+      setS(await call<Stats>(`/api/admin/stats?from=${r.from}&to=${r.to}&tz=${encodeURIComponent(tz)}&game=${g}`));
     } catch (e) {
       if ((e as { status?: number }).status === 401) onExpired();
       else setErr((e as Error).message);
     } finally { setLoading(false); }
   }, [onExpired]);
-  useEffect(() => { void load(range); }, [range, load]);
+  useEffect(() => { if (game) void load(range, game); }, [range, game, load]);
 
-  const [view, setView] = useState<'usage' | 'feedback'>('usage');
   const [inbox, setInbox] = useState<Item[] | null>(null);
   const [inboxErr, setInboxErr] = useState('');
   const loadInbox = useCallback(async () => {
@@ -170,83 +202,132 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
   useEffect(() => { void loadInbox(); }, [loadInbox]);
   const unread = inbox?.filter(i => i.status === 'new').length ?? 0;
 
-  const t = s?.totals, p = s?.previous;
-  const weekly = (s?.days ?? 0) > 90;
-  const rows = s ? toRows(s.daily, weekly) : [];
-  const per = weekly ? 'per week' : 'per day';
-  const visits: Series[] = [{ key: 'visits', name: 'Page views', color: C[1] }, { key: 'visitors', name: 'Unique visitors', color: C[2] }];
-  const playing: Series[] = [{ key: 'players', name: 'Players in live games', color: C[1] }, { key: 'runs', name: 'Challenge plays', color: C[3] }];
-  const sources = s ? Object.entries(s.sources).map(([k, v]) => ({ name: SOURCE_NAMES[k] ?? k, value: v })).sort((a, b) => b.value - a.value) : [];
+  // Numbers for another game than the one picked are still on screen while it loads: show them faded.
+  const stale = !s || s.game !== game;
 
   return (
-    <>
-    <div className="adm-bar">
-      <header className="adm-top">
+    <div className="adm-shell">
+      <aside className="adm-side" aria-label="Admin">
         <div className="adm-brand">
           <Link href="/" className="adm-mark"><Mark size={44} /></Link>
           <span className="adm-tag">Admin</span>
         </div>
+        <nav className="adm-nav" aria-label="Admin sections">
+          {(['Usage', 'Inbox'] as const).map(group => (
+            <div key={group} className="adm-nav-group">
+              <span className="adm-nav-label">{group}</span>
+              {VIEWS.filter(v => v.group === group).map(v => (
+                <button key={v.id} type="button" className={view === v.id ? 'on' : ''} aria-current={view === v.id ? 'page' : undefined} onClick={() => setView(v.id)}>
+                  <span className={`adm-nav-dot ${v.id}`} aria-hidden />{v.name}
+                  {v.id === 'feedback' && unread > 0 && <span className="adm-badge">{unread}</span>}
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
         <div className="adm-who">
           <span title={email}>{email}</span>
           <button type="button" className="adm-out" onClick={onSignOut}>Sign out</button>
         </div>
-      </header>
-    </div>
-    <main className="adm">
-      <div className="adm-head">
-        <h1>{view === 'usage' ? <>How it&rsquo;s <em>going</em></> : <>What people <em>say</em></>}</h1>
-        <div className="adm-head-tools">
-          <nav className="adm-tabs" aria-label="Admin sections">
-            <button type="button" className={view === 'usage' ? 'on' : ''} aria-current={view === 'usage' ? 'page' : undefined} onClick={() => setView('usage')}>Usage</button>
-            <button type="button" className={view === 'feedback' ? 'on' : ''} aria-current={view === 'feedback' ? 'page' : undefined} onClick={() => setView('feedback')}>
-              Feedback {unread > 0 && <span className="adm-badge">{unread} new</span>}
-            </button>
-          </nav>
-          {view === 'usage' && <RangePicker value={range} onChange={setRange} />}
+      </aside>
+
+      <main className="adm">
+        <div className="adm-head">
+          <h1>{HEADLINES[view]}</h1>
+          {game && <RangePicker value={range} onChange={setRange} />}
         </div>
+
+        {view === 'feedback' && <Feedback items={inbox} error={inboxErr} onChange={setInbox} onRetry={loadInbox} />}
+        {game && err && <p className="error" role="alert">{err} <button type="button" className="adm-link" onClick={() => load(range, game)}>Try again</button></p>}
+        {game && !s && !err && <p className="adm-empty">Loading…</p>}
+        {game && s && <Usage s={s} game={game} busy={loading || stale} />}
+      </main>
+    </div>
+  );
+}
+
+/** The usage numbers: everything, or one game's. */
+function Usage({ s, game, busy }: { s: Stats; game: 'all' | 'quiz' | 'draw'; busy: boolean }) {
+  const t = s.totals, p = s.previous;
+  const weekly = s.days > 90;
+  const rows = toRows(s.daily, weekly);
+  const per = weekly ? 'per week' : 'per day';
+  const visits: Series[] = [{ key: 'visits', name: 'Page views', color: C[1] }, { key: 'visitors', name: 'Unique visitors', color: C[2] }];
+  const playing: Series[] = game === 'draw'
+    ? [{ key: 'players', name: 'Players in games', color: C[1] }]
+    : [{ key: 'players', name: 'Players in live games', color: C[1] }, { key: 'runs', name: 'Challenge plays', color: C[3] }];
+  const sources = Object.entries(s.sources).map(([k, v]) => ({ name: SOURCE_NAMES[k] ?? k, value: v })).sort((a, b) => b.value - a.value);
+  const words = Object.entries(s.words ?? {}).map(([k, v]) => ({ name: WORD_NAMES[k] ?? k, value: v })).sort((a, b) => b.value - a.value);
+  const perGame = t.games ? `${(t.playersInGames / t.games).toFixed(1)} per game on average` : undefined;
+  const pagesNote = game === 'draw' ? 'Visits to /draw' : game === 'quiz' ? 'Visits to the studio, ready-made quizzes and challenge links' : null;
+
+  return (
+    <div className={`adm-body ${busy ? 'loading' : ''}`} aria-busy={busy}>
+      <div className="adm-kpis">
+        <Kpi name="Unique visitors" value={t.visitors} before={p.visitors} note={pagesNote ? `${plural(t.visits, 'page view')} · ${pagesNote.toLowerCase()}` : plural(t.visits, 'page view')} />
+        {game !== 'draw' && <Kpi name="Quizzes created" value={t.quizzes} before={p.quizzes} note={`by ${plural(t.creators, 'person', 'people')}`} />}
+        {game === 'draw' && <Kpi name="Games set up" value={t.hosted} before={p.hosted} note={`by ${plural(t.hosts, 'person', 'people')}`} />}
+        <Kpi name="Games played" value={t.games} before={p.games} note={`${fmt(t.finished)} played to the end`} />
+        <Kpi name="Players in games" value={t.players} before={p.players} note={perGame} />
+        {game !== 'draw' && <Kpi name="Challenge plays" value={t.runs} before={p.runs} note={`${plural(t.challenges, 'link')} made · ${fmt(t.runsFinished)} finished`} />}
+        {game === 'draw'
+          ? <Kpi name="AI word lists" value={t.ai} before={p.ai} note="Lists of words written from a topic" />
+          : <Kpi name="People hosting" value={t.hosts} before={p.hosts} note={`${plural(t.hosted, 'game')} set up · ${plural(t.ai, 'AI quiz', 'AI quizzes')}`} />}
       </div>
 
-      {view === 'feedback' && <Feedback items={inbox} error={inboxErr} onChange={setInbox} onRetry={loadInbox} />}
-      {view === 'usage' && err && <p className="error" role="alert">{err} <button type="button" className="adm-link" onClick={() => load(range)}>Try again</button></p>}
-      {view === 'usage' && !s && !err && <p className="adm-empty">Loading…</p>}
+      {game === 'all' && s.byGame && <ByGame rows={s.byGame} />}
 
-      {view === 'usage' && s && t && p && (
-        <div className={`adm-body ${loading ? 'loading' : ''}`} aria-busy={loading}>
-          <div className="adm-kpis">
-            <Kpi name="Unique visitors" value={t.visitors} before={p.visitors} note={plural(t.visits, 'page view')} />
-            <Kpi name="Quizzes created" value={t.quizzes} before={p.quizzes} note={`by ${plural(t.creators, 'person', 'people')}`} />
-            <Kpi name="Games played" value={t.games} before={p.games} note={`${fmt(t.finished)} played to the end`} />
-            <Kpi name="Players in games" value={t.players} before={p.players} note={t.games ? `${(t.playersInGames / t.games).toFixed(1)} per game on average` : undefined} />
-            <Kpi name="Challenge plays" value={t.runs} before={p.runs} note={`${plural(t.challenges, 'link')} made · ${fmt(t.runsFinished)} finished`} />
-            <Kpi name="People hosting" value={t.hosts} before={p.hosts} note={`${plural(t.hosted, 'game')} set up · ${plural(t.ai, 'AI quiz', 'AI quizzes')}`} />
-          </div>
-
-          <LineChart title="Visits" sub={`Page views and unique visitors ${per}`} series={visits} rows={rows} />
-          <div className="adm-grid">
-            <BarChart title="Games played" sub={`Live games started ${per}`} series={[{ key: 'games', name: 'Games played', color: C[1] }]} rows={rows} />
-            <BarChart title="People playing" sub={`Players who joined a live game, and challenge-link plays, ${per}`} series={playing} rows={rows} />
-            <BarChart title="Quizzes created" sub={`New quizzes in the studio ${per}`} series={[{ key: 'quizzes', name: 'Quizzes created', color: C[1] }]} rows={rows} />
-            <RankBars title="Where quizzes came from" sub="Every quiz added to a studio this period" items={sources} color={C[1]} />
-          </div>
-          <div className="adm-grid">
-            <section className="adm-card">
-              <header className="adm-card-head"><div><h2>Top pages</h2><p>Page views and unique visitors</p></div></header>
-              {s.pages.length === 0 ? <p className="adm-empty">No visits yet in this period.</p> : (
-                <table className="adm-table">
-                  <thead><tr><th>Page</th><th>Views</th><th>Visitors</th></tr></thead>
-                  <tbody>{s.pages.map(x => <tr key={x.path}><td><code>{x.path}</code></td><td>{fmt(x.visits)}</td><td>{fmt(x.visitors)}</td></tr>)}</tbody>
-                </table>
-              )}
-            </section>
-            <RankBars title="Where visitors came from" sub="Other sites that linked here (direct visits not counted)" items={s.referrers.map(r => ({ name: r.ref, value: r.visits }))} color={C[2]} />
-          </div>
-          <p className="adm-foot">
-            Counted by Buzzline itself, without cookies or stored IP addresses. A unique visitor is one browser on one day, so a person who comes
-            back on three days counts three times. Numbers start from when tracking went live.
-          </p>
+      <LineChart title="Visits" sub={pagesNote ? `${pagesNote}, ${per}` : `Page views and unique visitors ${per}`} series={visits} rows={rows} />
+      <div className="adm-grid">
+        <BarChart title="Games played" sub={`Live games started ${per}`} series={[{ key: 'games', name: 'Games played', color: C[1] }]} rows={rows} />
+        <BarChart title="People playing" sub={game === 'draw' ? `Players who joined a game ${per}` : `Players who joined a live game, and challenge-link plays, ${per}`} series={playing} rows={rows} />
+        {game === 'draw'
+          ? <RankBars title="Where the words came from" sub="Every Draw & Guess game set up this period" items={words} color={C[1]} />
+          : <>
+              <BarChart title="Quizzes created" sub={`New quizzes in the studio ${per}`} series={[{ key: 'quizzes', name: 'Quizzes created', color: C[1] }]} rows={rows} />
+              <RankBars title="Where quizzes came from" sub="Every quiz added to a studio this period" items={sources} color={C[1]} />
+            </>}
+      </div>
+      {game === 'all' && (
+        <div className="adm-grid">
+          <section className="adm-card">
+            <header className="adm-card-head"><div><h2>Top pages</h2><p>Page views and unique visitors</p></div></header>
+            {s.pages.length === 0 ? <p className="adm-empty">No visits yet in this period.</p> : (
+              <table className="adm-table">
+                <thead><tr><th>Page</th><th>Views</th><th>Visitors</th></tr></thead>
+                <tbody>{s.pages.map(x => <tr key={x.path}><td><code>{x.path}</code></td><td>{fmt(x.visits)}</td><td>{fmt(x.visitors)}</td></tr>)}</tbody>
+              </table>
+            )}
+          </section>
+          <RankBars title="Where visitors came from" sub="Other sites that linked here (direct visits not counted)" items={s.referrers.map(r => ({ name: r.ref, value: r.visits }))} color={C[2]} />
         </div>
       )}
-    </main>
-    </>
+      <p className="adm-foot">
+        Counted by Buzzline itself, without cookies or stored IP addresses. A unique visitor is one browser on one day, so a person who comes
+        back on three days counts three times. Numbers start from when tracking went live.
+        {game !== 'all' && ' Games have been counted per game only since this page could split them; earlier games all count as quiz.'}
+      </p>
+    </div>
+  );
+}
+
+/** Overview only: each game side by side. */
+function ByGame({ rows }: { rows: GameRow[] }) {
+  return (
+    <section className="adm-card">
+      <header className="adm-card-head"><div><h2>By game</h2><p>Each game this period</p></div></header>
+      <table className="adm-table">
+        <thead><tr><th>Game</th><th>Set up</th><th>Played</th><th>Finished</th><th>Players</th><th>Players per game</th></tr></thead>
+        <tbody>
+          {rows.map(r => (
+            <tr key={r.game}>
+              <td><span className={`adm-nav-dot ${r.game}`} aria-hidden /> {GAME_NAMES[r.game] ?? r.game}</td>
+              <td>{fmt(r.hosted)}</td><td>{fmt(r.games)}</td><td>{fmt(r.finished)}</td><td>{fmt(r.players)}</td>
+              <td>{r.games ? (r.players / r.games).toFixed(1) : '–'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
