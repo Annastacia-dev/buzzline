@@ -16,11 +16,12 @@ export function SiteNav({ page }: { page: Page }) {
         <Link href="/" className={styles.mark}><Mark size={46} /></Link>
         <div className={styles.navLinks}>
           <a href={`${home}#games`}>Games</a>
-          <Link href="/draw" aria-current={page === 'draw' ? 'page' : undefined}>Draw &amp; Guess</Link>
-          <Link href="/who" aria-current={page === 'who' ? 'page' : undefined}>Who Said It</Link>
-          <a href={`${home}#themes`}>Themes</a>
+          {/* As the window narrows, Themes and FAQ go first, then the single games (Games leads to them all). */}
+          <Link href="/draw" className={styles.navGame} aria-current={page === 'draw' ? 'page' : undefined}>Draw &amp; Guess</Link>
+          <Link href="/who" className={styles.navGame} aria-current={page === 'who' ? 'page' : undefined}>Who Said It</Link>
+          <a href={`${home}#themes`} className={styles.navExtra}>Themes</a>
           <Link href="/quiz" aria-current={page === 'quiz' ? 'page' : undefined}>Ready-made quizzes</Link>
-          <a href={`${home}#faq`}>FAQ</a>
+          <a href={`${home}#faq`} className={styles.navExtra}>FAQ</a>
         </div>
         <div className={styles.navCta}>
           {page !== 'join' && <Link href="/join" className={styles.navJoin}>Join a game</Link>}
