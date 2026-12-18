@@ -142,6 +142,21 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 /* ---------- host: game stage ---------- */
 .stage { min-height: 100vh; display: flex; flex-direction: column; padding: 22px 32px 28px; gap: 22px; position: relative; overflow: hidden; }
 .stage-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; position: relative; z-index: 1; }
+.stage-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.lobby-title { font-size: 40px; overflow-wrap: anywhere; }
+.lobby-row { max-width: 1100px; width: 100%; margin: 0 auto; }
+.lobby-start { font-size: 22px; padding: 18px 44px; }
+/* Hosting from a phone: the controls wrap under the logo, and the lobby stacks. */
+@media (max-width: 760px) {
+  .stage-top:has(> .stage-controls) { flex-wrap: wrap; row-gap: 10px; }
+  .stage-controls { gap: 8px; justify-content: flex-start; }
+  .lobby-title { font-size: 28px; }
+  .lobby-row { flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .lobby-start { flex: 1 1 100%; justify-content: center; font-size: 20px; padding: 16px 24px; }
+  .pinbox { padding: 22px 18px; gap: 22px; border-radius: 28px; text-align: center; }
+  .pinbox .url { font-size: 19px; overflow-wrap: anywhere; }
+  .pinbox > .sticker { scale: .65; translate: 14px 10px; }
+}
 .stage-q {
   background: var(--paper); border-radius: var(--radius); padding: 30px 36px; text-align: center; line-height: 1.1;
   font-family: var(--font-display); font-size: clamp(26px, 3.6vw, 50px); font-weight: 800; letter-spacing: -0.03em;
@@ -167,6 +182,13 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
 .pinbox .label { font-size: 15px; font-weight: 500; color: var(--butter-ink); }
 .pinbox .pin { font-family: var(--font-display); font-size: clamp(54px, 8vw, 96px); font-weight: 800; letter-spacing: .02em; line-height: 1; }
 .pinbox .url { font-family: var(--font-display); font-size: 24px; font-weight: 700; }
+.share-invite { position: relative; margin-top: 12px; }
+.share-invite-pop { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: max-content; max-width: min(340px, 86vw); display: grid; gap: 10px;
+  padding: 14px; border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink), 0 16px 34px rgba(0, 0, 0, .18); text-align: left; }
+.share-invite-pop p { margin: 0; font-size: 14px; font-weight: 600; }
+.share-invite-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.share-invite-row a { text-decoration: none; }
+.share-invite-x { margin-left: auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 20px; cursor: pointer; }
 .chips { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-content: flex-start; }
 .chip { padding: 10px 20px; border-radius: 14px; font-weight: 700; font-size: 20px; background: var(--paper); transition: transform .15s; }
 .chip-wrap:nth-child(5n+1) > .chip { background: var(--lilac); } .chip-wrap:nth-child(5n+2) > .chip { background: var(--pink); }

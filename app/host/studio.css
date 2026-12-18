@@ -122,7 +122,10 @@
   .step-l { font-size: 0; gap: 0; } /* just the numbers */
 }
 @media (max-width: 760px) {
+  /* One column: rows only as tall as their content (no stretched gaps), and nothing wider than the screen. */
+  .studio { grid-template-columns: minmax(0, 1fr); min-height: 0; align-content: start; }
   .studio .side { border-right: 0; border-bottom: var(--rule); }
+  .studio .side-utils { margin-top: 0; }
   .studio .editor-top { flex-wrap: wrap; }
   .studio .editor-top .quiz-title { font-size: 30px; }
   .studio .editor-top > .host-btn { flex: 1 1 100%; justify-content: center; }
@@ -137,4 +140,27 @@
 }
 @media (max-width: 560px) {
   .studio .editor-bar .style-pick .qsel-val { display: none; }
+  /* Look and Players share a row under the Preview / Edit tabs. */
+  .studio .editor-bar { column-gap: 0; }
+  .studio .editor-bar .step:nth-child(2) { padding-right: 8px; }
+  .studio .editor-bar .step:nth-child(3) { padding-left: 8px; flex: 0 1 auto; min-width: 0; }
+  .studio .editor-bar .step { gap: 6px; }
+  /* Question card controls: number and time, then the type, then the rest. */
+  .studio .qcard-head { row-gap: 8px; }
+  .studio .qcard-head .kind-pick { order: 1; flex: 1 1 100%; }
+  .studio .qcard-head > label, .studio .qcard-head > .iconbtn { order: 2; }
+  .studio .qcard-head .kind-pick .qsel-btn { width: 100%; justify-content: space-between; }
+  .studio .qstage-nav > span, .studio .qstage-nav > p { white-space: nowrap; }
+}
+@media (max-width: 420px) {
+  .studio .editor-top .quiz-title { font-size: 26px; width: 100%; min-width: 0; }
+  .studio .title-meta { flex-wrap: wrap; }
+  .studio .title-meta .quiz-meta { flex: 1 1 100%; }
+  .studio .title-meta .more-menu { margin-left: auto; }
+  .studio .qstage-nav { gap: 8px; }
+  .studio .qstage-nav .btn.small { padding-inline: 12px; }
+}
+@media (max-width: 360px) {
+  .studio .qstage-nav > span { display: none; } /* the question rail above already shows where you are */
+  .studio .editor-bar .step:nth-child(3) { padding-left: 0; border-left: 0; } /* on its own row here */
 }

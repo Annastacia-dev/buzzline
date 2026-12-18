@@ -15,6 +15,7 @@ import { READY_MS, type HostView, type EndView, type Quiz } from '@/lib/types';
 import QRCode from 'qrcode';
 import { Blob, Icon, Scallop, Sticker } from '@/lib/deco';
 import Studio from './Studio';
+import ShareInvite from './ShareInvite';
 import { SiteFooter, SiteNav } from '../SiteChrome';
 import site from '../site.module.css';
 import { Doodle } from '@/lib/doodles';
@@ -107,7 +108,7 @@ function Stage({ session, onLeave }: { session: HostSession; onLeave: () => void
       <SeasonalEffect effect={h.effect} fall={h.fall} />
       <div className="stage-top">
         <div className="logo">Buzzline<span className="dot" /></div>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <div className="stage-controls">
           {h.qIndex >= 0 && <span className="pill">Question {Math.min(h.qIndex + 1, h.total)} / {h.total}</span>}
           <span className="pill">PIN {h.pin}</span>
           <button type="button" className={`pill auto-toggle ${auto ? 'on' : ''}`} aria-pressed={auto} onClick={() => setAuto(!auto)}
@@ -225,20 +226,21 @@ function Lobby({ h, act, busy }: ScreenProps) {
           <div className="label">Join at</div>
           <div className="url">{bare(joinUrl)}</div>
           {urls && urls.length > 1 && <div className="label" style={{ marginTop: 4 }}>or {urls.slice(1).map(bare).join(', ')}</div>}
+          <ShareInvite link={urls ? `${joinUrl}/join?pin=${h.pin}` : ''} title={h.title} pin={h.pin} />
         </div>
         <div>
           <div className="label">Game PIN</div>
           <div className="pin">{h.pin.slice(0, 3)} {h.pin.slice(3)}</div>
         </div>
       </div>
-      <div style={{ textAlign: 'center', position: 'relative' }}><h2 style={{ fontSize: 40 }}>{h.title}</h2></div>
-      <div className="stage-top" style={{ maxWidth: 1100, width: '100%', margin: '0 auto', position: 'relative' }}>
+      <div style={{ textAlign: 'center', position: 'relative' }}><h2 className="lobby-title">{h.title}</h2></div>
+      <div className="stage-top lobby-row">
         <div className="stat"><b>{h.players.length}</b><span>player{h.players.length === 1 ? '' : 's'}</span></div>
         <button type="button" className={`pill auto-toggle names-toggle ${h.randomNames ? 'on' : ''}`} aria-pressed={h.randomNames} onClick={() => act('names')}
           title="Give everyone who joins from now on a random, friendly nickname instead of choosing their own">
           <span className="switch" aria-hidden />🎲 Random names
         </button>
-        <button className="btn" onClick={() => act('start')} disabled={!h.players.length} aria-busy={busy === 'start'} style={{ fontSize: 22, padding: '18px 44px' }}>Start game <span aria-hidden>→</span></button>
+        <button className="btn lobby-start" onClick={() => act('start')} disabled={!h.players.length} aria-busy={busy === 'start'}>Start game <span aria-hidden>→</span></button>
       </div>
       {h.teams ? (
         <div className="team-lobby" style={{ flex: 1 }}>

@@ -1,0 +1,75 @@
+/* /join. Before a PIN matches: the site look (app/site.module.css). After: the quiz's theme, via the global
+   .center / .join-page / .card / .field / .btn classes, with these few layout tweaks (the *Themed classes). */
+.page {
+  display: grid; align-content: start; justify-items: center; gap: 20px; text-align: center;
+  padding: 50px 20px 60px; max-width: 1240px; margin: 0 auto;
+}
+.themed { min-height: calc(100dvh - 80px); position: relative; overflow: hidden; padding-block: 40px; }
+.hidden { display: none; }
+
+.copy { display: grid; justify-items: center; gap: 16px; }
+.copyThemed { display: grid; justify-items: center; }
+.tag {
+  display: inline-flex; background: var(--yolk); padding: 6px 14px; border: 2px solid var(--ink); border-radius: 6px;
+  font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; rotate: -2deg;
+}
+.title {
+  margin: 0; font-family: var(--font-poster), var(--font-display), sans-serif; font-stretch: 66%; font-weight: 900; text-transform: uppercase;
+  font-size: clamp(60px, 11vw, 120px); line-height: .86;
+}
+.title em { font: inherit; font-style: normal; color: var(--coral); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+.titleThemed { font-size: clamp(44px, 12vw, 64px); line-height: .95; margin: 0; }
+.lede { margin: 0; font-size: 18px; line-height: 1.5; color: #3f3a2f; max-width: 420px; }
+.miss { color: #4a4538; }
+
+.form {
+  width: min(400px, 100%); display: grid; gap: 8px; text-align: left; padding: 22px; background: #fff; border: 3px solid var(--ink);
+  border-radius: 18px; box-shadow: 8px 8px 0 var(--ink);
+}
+.formThemed { width: min(380px, 100%); display: grid; gap: 10px; background: var(--butter); padding: 16px; z-index: 1; }
+.form .label { font-weight: 800; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.formThemed .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.form .label + * { margin-bottom: 8px; }
+
+.pin, .name {
+  width: 100%; min-width: 0; font: inherit; color: var(--ink); background: var(--cream); border: 2.5px solid var(--ink); border-radius: 12px;
+  padding: 12px 14px; text-align: center;
+}
+.pin { font-family: var(--font-poster), var(--font-display), sans-serif; font-stretch: 80%; font-weight: 900; font-size: 44px; letter-spacing: .14em; line-height: 1; padding-block: 14px; }
+.pin::placeholder { color: #d6cab2; }
+.name { font-weight: 700; font-size: 19px; }
+.pin:focus, .name:focus { outline: 3px solid var(--coral); outline-offset: 1px; }
+.pinThemed { text-align: center; letter-spacing: .18em; font-family: var(--font-display); font-weight: 800; font-size: 28px; border: 0; }
+.nameThemed { text-align: center; font-weight: 700; font-size: 18px; border: 0; }
+
+.go {
+  display: inline-flex; justify-content: center; align-items: center; gap: 10px; margin-top: 4px; border: 3px solid var(--ink); border-radius: 12px;
+  background: var(--coral); color: var(--ink); cursor: pointer; padding: 12px 20px;
+  font-family: var(--font-poster), var(--font-display), sans-serif; font-stretch: 72%; font-weight: 900; text-transform: uppercase; font-size: 28px;
+  box-shadow: 5px 5px 0 var(--ink); transition: transform .12s, box-shadow .12s;
+}
+.go:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+.go:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+.go:disabled { opacity: .6; cursor: default; }
+.goThemed { padding: 17px; }
+
+.host { margin: 6px 0 0; font-size: 15px; color: #4a4538; }
+.host a { color: var(--ink); font-weight: 700; text-decoration-color: var(--coral); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.hostThemed a { color: var(--ink); font-weight: 700; }
+
+.steps {
+  list-style: none; margin: 26px 0 0; padding: 22px 0 0; border-top: 3px solid var(--ink); width: min(760px, 100%);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-weight: 700; font-size: 15px;
+}
+.steps li { display: grid; justify-items: center; gap: 8px; }
+.steps b {
+  font-family: var(--font-poster), var(--font-display), sans-serif; font-stretch: 72%; font-weight: 900; font-size: 40px; line-height: .8;
+  color: transparent; -webkit-text-stroke: 1.5px var(--ink);
+}
+
+@media (max-width: 640px) {
+  .page { padding: 32px 18px 44px; }
+  .form { padding: 18px; box-shadow: 5px 5px 0 var(--ink); }
+  .steps { grid-template-columns: 1fr; gap: 12px; }
+  .steps li { grid-template-columns: 40px 1fr; justify-items: start; align-items: center; text-align: left; }
+}

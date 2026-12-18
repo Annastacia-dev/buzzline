@@ -7,6 +7,7 @@ import { Blob, Scallop } from '@/lib/deco';
 import { Doodle } from '@/lib/doodles';
 import { DEFAULT_THEME, hasDoodles, themeOf, type ThemeId } from '@/lib/themes';
 import { SeasonalEffect, effectsOf, type EffectId, type FallId } from '@/lib/effects';
+import s from './join.module.css';
 
 /** The join form. Once the PIN matches a game, the page takes on that quiz's theme. */
 export default function JoinForm() {
@@ -65,18 +66,27 @@ export default function JoinForm() {
     }
   }
 
+  // Until the PIN finds a game the page wears the site look (navbar, cream, poster type). Once it does, the area
+  // under the navbar takes on that quiz's theme, so players see what they're joining. Only class names change
+  // between the two, never the elements, so typing isn't interrupted.
+  const themed = !!shown?.title;
+  const c = (site: string, game: string) => (themed ? game : site);
+
   return (
-    <div className="center join-page" data-theme={theme} style={{ position: 'relative', overflow: 'hidden' }}>
-      <SeasonalEffect effect={shown?.effect} fall={shown?.fall} />
-      {!hasDoodles(theme) ? <>
+    <main className={c(s.page, `center join-page ${s.themed}`)} data-theme={themed ? theme : undefined}>
+      {themed && <SeasonalEffect effect={shown?.effect} fall={shown?.fall} />}
+      {themed && (!hasDoodles(theme) ? <>
         <Blob color="var(--olive)" size={220} style={{ position: 'absolute', top: -70, right: -50 }} />
         <Scallop color="var(--pink)" size={200} rotate={20} style={{ position: 'absolute', bottom: -60, left: -50 }} />
       </> : <>
         <Doodle theme={theme} name="sparkles" size={110} rotate={8} className="float wiggle" style={{ top: '6%', right: '6%' }} />
         <Doodle theme={theme} name="mascot" size={150} className="float bob" style={{ bottom: '4%', left: '4%' }} />
-      </>}
-      <Link href="/" className="logo" style={{ position: 'relative' }}>Buzzline<span className="dot" /></Link>
-      <h1 style={{ fontSize: 'clamp(44px, 12vw, 64px)', lineHeight: .95, position: 'relative' }}>Ready to<br /><em>buzz in?</em></h1>
+      </>)}
+      <div className={c(s.copy, s.copyThemed)}>
+        <span className={c(s.tag, s.hidden)}>No app, no account</span>
+        <h1 className={c(s.title, s.titleThemed)}>Ready to<br /><em>buzz in?</em></h1>
+        <p className={c(s.lede, s.hidden)}>Type the 6-digit PIN from the big screen, pick a nickname, and answer on this phone.</p>
+      </div>
       <div className="join-quiz" aria-live="polite">
         {shown?.title && (
           <span className="join-quiz-tag pop" key={shown.pin}>
@@ -86,21 +96,26 @@ export default function JoinForm() {
             <b>{shown.title}</b>
           </span>
         )}
-        {shown?.missing && <span className="join-quiz-miss">No game with that PIN yet. Check the big screen.</span>}
+        {shown?.missing && <span className={`join-quiz-miss ${s.miss}`}>No game with that PIN yet. Check the big screen.</span>}
       </div>
-      <form className="card" onSubmit={submit} autoComplete="off"
-        style={{ width: 'min(380px, 100%)', display: 'grid', gap: 10, background: 'var(--butter)', padding: 16, position: 'relative', zIndex: 1 }}>
-        <input className="field" value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))} inputMode="numeric" maxLength={6}
-          placeholder="Game PIN" required autoFocus
-          style={{ textAlign: 'center', letterSpacing: '.18em', fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 28, border: 0 }} />
+      <form className={c(s.form, `card ${s.formThemed}`)} onSubmit={submit} autoComplete="off">
+        <label className={s.label} htmlFor="join-pin">Game PIN</label>
+        <input id="join-pin" className={c(s.pin, `field ${s.pinThemed}`)} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
+          inputMode="numeric" maxLength={6} placeholder="123456" required autoFocus />
+        <label className={s.label} htmlFor="join-name">{shown?.randomNames ? 'Nickname' : 'Your nickname'}</label>
         {shown?.randomNames
           ? <div className="join-random">🎲 You&rsquo;ll get a random nickname</div>
-          : <input className="field" value={name} onChange={e => setName(e.target.value)} maxLength={16}
-              placeholder="Nickname" required style={{ textAlign: 'center', fontWeight: 700, fontSize: 18, border: 0 }} />}
-        <button className="btn" type="submit" disabled={busy} style={{ padding: 17 }}>{busy ? 'Joining…' : <>Join game <span aria-hidden>→</span></>}</button>
-        {err && <div className="error" style={{ color: 'var(--coral-ink)' }}>{err}</div>}
+          : <input id="join-name" className={c(s.name, `field ${s.nameThemed}`)} value={name} onChange={e => setName(e.target.value)} maxLength={16}
+              placeholder="Nickname" required />}
+        <button className={c(s.go, `btn ${s.goThemed}`)} type="submit" disabled={busy}>{busy ? 'Joining…' : <>Join game <span aria-hidden>→</span></>}</button>
+        {err && <div className="error" role="alert" style={{ color: 'var(--coral-ink)' }}>{err}</div>}
       </form>
-      <div className="muted" style={{ position: 'relative' }}>Running the game? <Link href="/host" style={{ color: 'var(--ink)', fontWeight: 700 }}>Host a quiz →</Link></div>
-    </div>
+      <p className={c(s.host, `muted ${s.hostThemed}`)}>Running the game? <Link href="/host">Host a quiz →</Link></p>
+      <ol className={c(s.steps, s.hidden)} aria-label="How joining works">
+        <li><b>1</b>Find the PIN on the big screen</li>
+        <li><b>2</b>Pick a nickname</li>
+        <li><b>3</b>Answer on your phone</li>
+      </ol>
+    </main>
   );
 }
