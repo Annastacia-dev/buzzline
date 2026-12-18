@@ -11,7 +11,7 @@ const Mark = ({ size }: { size: number }) => <img src="/brand/buzzline-mark.svg"
 export function SiteNav({ page }: { page: Page }) {
   const home = page === 'home' ? '' : '/';
   return (
-    <div className={styles.navBar}>
+    <div className={styles.navBar} data-site-nav>
       <nav className={styles.nav} aria-label="Main">
         <Link href="/" className={styles.mark}><Mark size={46} /></Link>
         <div className={styles.navLinks}>

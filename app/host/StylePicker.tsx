@@ -66,7 +66,9 @@ export function StylePicker({ theme, effect, fall, onTheme, onEffect, onFall }: 
     const fit = setTimeout(() => {
       const r = panel.current?.getBoundingClientRect();
       if (!r) return;
-      const by = r.top < 12 ? r.top - 12 : r.bottom > innerHeight - 12 ? Math.min(r.bottom - innerHeight + 12, r.top - 12) : 0;
+      // Below the sticky site navbar, where there is one.
+      const top = (document.querySelector('[data-site-nav]')?.getBoundingClientRect().bottom ?? 0) + 12;
+      const by = r.top < top ? r.top - top : r.bottom > innerHeight - 12 ? Math.min(r.bottom - innerHeight + 12, r.top - top) : 0;
       if (by) window.scrollBy({ top: by, behavior: 'smooth' });
     }, 200);
     return () => { clearTimeout(fit); document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };

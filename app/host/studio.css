@@ -2,7 +2,9 @@
    Same voice as the landing page: cream paper, ink rules, a condensed poster face, hard offset shadows and one coral.
    The order of the page follows making a quiz: start one, then its questions, its look and its players, then host. */
 .studio { --cream: #fff3df; --coral: #f05b35; --rule: 3px solid var(--ink); background: var(--cream); }
-.studio .editor-bar { background: var(--cream); }
+.studio .editor-bar { background: var(--cream); top: var(--site-nav-h, 0px); }
+/* The sidebar sticks below the site navbar (side by side layouts only). */
+@media (min-width: 761px) { .studio .side { top: var(--site-nav-h, 0px); height: calc(100dvh - var(--site-nav-h, 0px)); } }
 
 /* ---------- sidebar ---------- */
 .studio .side { background: #fff; border-right: var(--rule); gap: 22px; padding: 18px 18px 20px; }
