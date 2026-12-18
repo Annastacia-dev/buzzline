@@ -13,7 +13,7 @@ type Totals = {
 type Day = { day: string; visits: number; visitors: number; quizzes: number; creators: number; games: number; players: number; runs: number };
 type GameRow = { game: string; hosted: number; games: number; finished: number; players: number };
 type Stats = {
-  days: number; from: string; game: 'all' | 'quiz' | 'draw'; totals: Totals; previous: Totals; daily: Day[];
+  days: number; from: string; game: Game; totals: Totals; previous: Totals; daily: Day[];
   words?: Record<string, number>; byGame?: GameRow[];
   sources: Record<string, number>; pages: { path: string; visits: number; visitors: number }[]; referrers: { ref: string; visits: number }[];
 };
@@ -141,19 +141,23 @@ function Kpi({ name, value, before, note }: { name: string; value: number; befor
   );
 }
 
-type View = 'all' | 'quiz' | 'draw' | 'feedback';
+type Game = 'all' | 'quiz' | 'draw' | 'who';
+type View = Game | 'feedback';
 const VIEWS: { id: View; name: string; group: 'Usage' | 'Inbox' }[] = [
   { id: 'all', name: 'Overview', group: 'Usage' },
   { id: 'quiz', name: 'Quiz', group: 'Usage' },
   { id: 'draw', name: 'Draw & Guess', group: 'Usage' },
+  { id: 'who', name: 'Who Said It', group: 'Usage' },
   { id: 'feedback', name: 'Feedback', group: 'Inbox' },
 ];
-const GAME_NAMES: Record<string, string> = { quiz: 'Quiz', draw: 'Draw & Guess' };
+const GAME_NAMES: Record<string, string> = { quiz: 'Quiz', draw: 'Draw & Guess', who: 'Who Said It' };
 const WORD_NAMES: Record<string, string> = { pack: 'Word pack', ai: 'AI from a topic', own: 'Their own words' };
+const QUESTION_NAMES: Record<string, string> = { pack: 'Question pack', own: 'Their own questions' };
 const HEADLINES: Record<View, React.ReactNode> = {
   all: <>How it&rsquo;s <em>going</em></>,
   quiz: <>The <em>quiz</em></>,
   draw: <>Draw <em>&amp;</em> Guess</>,
+  who: <>Who said <em>it?</em></>,
   feedback: <>What people <em>say</em></>,
 };
 /** The view in the address (#draw), so a reload or a shared link opens the same one. */
@@ -247,31 +251,34 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
 }
 
 /** The usage numbers: everything, or one game's. */
-function Usage({ s, game, busy }: { s: Stats; game: 'all' | 'quiz' | 'draw'; busy: boolean }) {
+function Usage({ s, game, busy }: { s: Stats; game: Game; busy: boolean }) {
+  // Draw & Guess and Who Said It: games of their own, without quizzes or challenge links.
+  const party = game === 'draw' || game === 'who';
   const t = s.totals, p = s.previous;
   const weekly = s.days > 90;
   const rows = toRows(s.daily, weekly);
   const per = weekly ? 'per week' : 'per day';
   const visits: Series[] = [{ key: 'visits', name: 'Page views', color: C[1] }, { key: 'visitors', name: 'Unique visitors', color: C[2] }];
-  const playing: Series[] = game === 'draw'
+  const playing: Series[] = party
     ? [{ key: 'players', name: 'Players in games', color: C[1] }]
     : [{ key: 'players', name: 'Players in live games', color: C[1] }, { key: 'runs', name: 'Challenge plays', color: C[3] }];
   const sources = Object.entries(s.sources).map(([k, v]) => ({ name: SOURCE_NAMES[k] ?? k, value: v })).sort((a, b) => b.value - a.value);
-  const words = Object.entries(s.words ?? {}).map(([k, v]) => ({ name: WORD_NAMES[k] ?? k, value: v })).sort((a, b) => b.value - a.value);
+  const words = Object.entries(s.words ?? {}).map(([k, v]) => ({ name: (game === 'who' ? QUESTION_NAMES : WORD_NAMES)[k] ?? k, value: v })).sort((a, b) => b.value - a.value);
   const perGame = t.games ? `${(t.playersInGames / t.games).toFixed(1)} per game on average` : undefined;
-  const pagesNote = game === 'draw' ? 'Visits to /draw' : game === 'quiz' ? 'Visits to the studio, ready-made quizzes and challenge links' : null;
+  const pagesNote = party ? `Visits to /${game}` : game === 'quiz' ? 'Visits to the studio, ready-made quizzes and challenge links' : null;
 
   return (
     <div className={`adm-body ${busy ? 'loading' : ''}`} aria-busy={busy}>
       <div className="adm-kpis">
         <Kpi name="Unique visitors" value={t.visitors} before={p.visitors} note={pagesNote ? `${plural(t.visits, 'page view')} · ${pagesNote.toLowerCase()}` : plural(t.visits, 'page view')} />
-        {game !== 'draw' && <Kpi name="Quizzes created" value={t.quizzes} before={p.quizzes} note={`by ${plural(t.creators, 'person', 'people')}`} />}
-        {game === 'draw' && <Kpi name="Games set up" value={t.hosted} before={p.hosted} note={`by ${plural(t.hosts, 'person', 'people')}`} />}
+        {!party && <Kpi name="Quizzes created" value={t.quizzes} before={p.quizzes} note={`by ${plural(t.creators, 'person', 'people')}`} />}
+        {party && <Kpi name="Games set up" value={t.hosted} before={p.hosted} note={`by ${plural(t.hosts, 'person', 'people')}`} />}
         <Kpi name="Games played" value={t.games} before={p.games} note={`${fmt(t.finished)} played to the end`} />
         <Kpi name="Players in games" value={t.players} before={p.players} note={perGame} />
-        {game !== 'draw' && <Kpi name="Challenge plays" value={t.runs} before={p.runs} note={`${plural(t.challenges, 'link')} made · ${fmt(t.runsFinished)} finished`} />}
-        {game === 'draw'
-          ? <Kpi name="AI word lists" value={t.ai} before={p.ai} note="Lists of words written from a topic" />
+        {!party && <Kpi name="Challenge plays" value={t.runs} before={p.runs} note={`${plural(t.challenges, 'link')} made · ${fmt(t.runsFinished)} finished`} />}
+        {party
+          ? <Kpi name={game === 'who' ? 'AI question lists' : 'AI word lists'} value={t.ai} before={p.ai}
+              note={game === 'who' ? 'Questions written from a topic' : 'Lists of words written from a topic'} />
           : <Kpi name="People hosting" value={t.hosts} before={p.hosts} note={`${plural(t.hosted, 'game')} set up · ${plural(t.ai, 'AI quiz', 'AI quizzes')}`} />}
       </div>
 
@@ -280,9 +287,10 @@ function Usage({ s, game, busy }: { s: Stats; game: 'all' | 'quiz' | 'draw'; bus
       <LineChart title="Visits" sub={pagesNote ? `${pagesNote}, ${per}` : `Page views and unique visitors ${per}`} series={visits} rows={rows} />
       <div className="adm-grid">
         <BarChart title="Games played" sub={`Live games started ${per}`} series={[{ key: 'games', name: 'Games played', color: C[1] }]} rows={rows} />
-        <BarChart title="People playing" sub={game === 'draw' ? `Players who joined a game ${per}` : `Players who joined a live game, and challenge-link plays, ${per}`} series={playing} rows={rows} />
-        {game === 'draw'
-          ? <RankBars title="Where the words came from" sub="Every Draw & Guess game set up this period" items={words} color={C[1]} />
+        <BarChart title="People playing" sub={party ? `Players who joined a game ${per}` : `Players who joined a live game, and challenge-link plays, ${per}`} series={playing} rows={rows} />
+        {party
+          ? <RankBars title={game === 'who' ? 'Where the questions came from' : 'Where the words came from'}
+              sub={`Every ${GAME_NAMES[game]} game set up this period`} items={words} color={C[1]} />
           : <>
               <BarChart title="Quizzes created" sub={`New quizzes in the studio ${per}`} series={[{ key: 'quizzes', name: 'Quizzes created', color: C[1] }]} rows={rows} />
               <RankBars title="Where quizzes came from" sub="Every quiz added to a studio this period" items={sources} color={C[1]} />

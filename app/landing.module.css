@@ -319,11 +319,16 @@
 
 /* ---------- the games ---------- */
 .games { padding-block: 110px 10px; }
-.games ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.games ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
 .games li { display: grid; grid-template-rows: auto 1fr; border: 3px solid var(--ink); border-radius: 20px; background: #fff; box-shadow: 8px 8px 0 var(--ink); overflow: hidden; }
 .gameArt { position: relative; display: grid; place-items: center; padding: 24px; border-bottom: 3px solid var(--ink); height: 240px; }
 .gameQuiz .gameArt { background: var(--yolk); }
 .gameDraw .gameArt { background: var(--mint-hi, #bfe7d6); }
+.gameWho .gameArt { background: #e4d6f7; align-content: center; gap: 18px; }
+.artQuote { max-width: 250px; background: #fff; border: 3px solid var(--ink); border-radius: 18px 18px 18px 4px; padding: 12px 16px; font-weight: 700;
+  font-size: 16px; line-height: 1.35; rotate: -2deg; box-shadow: 5px 5px 0 var(--ink); }
+.artFaces { width: 190px; }
+.gameWho .gameTag { background: var(--coral); color: var(--ink); border: 2px solid var(--ink); }
 .artTiles { display: grid; grid-template-columns: repeat(2, 92px); gap: 10px; rotate: -3deg; }
 .artTiles span { display: grid; place-items: center; height: 66px; border-radius: 12px; border: 3px solid var(--ink); color: #fff; }
 .artTiles svg { width: 28px; height: 28px; }

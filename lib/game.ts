@@ -4,7 +4,7 @@
 import crypto from 'crypto';
 import { db, notify } from './supabase-server';
 import { track } from './track';
-import { READY_MS, INTRO_MS, type Quiz, type Question, type HostView, type PlayerView, type State, type GameAnalytics } from './types';
+import { READY_MS, INTRO_MS, type Quiz, type Question, type HostView, type PlayerView, type State, type GameAnalytics, type GameMode } from './types';
 import { avatarCount, validAvatar } from './avatars';
 import { themeOf } from './themes';
 import { effectsOf } from './effect-ids';
@@ -13,6 +13,8 @@ import { answersShown, checkedKinds, solvedKinds, choiceFor, kindError, kindOf, 
 import { smallestTeam, teamBoard, teamBoardFrom, validTeams } from './teams';
 import { nameProblem, randomName } from './names';
 import { hintOf } from './draw';
+import { WHO_MAX, WHO_MIN_PLAYERS } from './who';
+import { NSFW_MESSAGE, isNsfw, quizProblem } from './nsfw';
 
 interface GameRow {
   pin: string; host_token: string; quiz: Quiz; state: State; q_index: number; q_start: string | null; updated_at: string; teams: number;
@@ -38,6 +40,10 @@ const token = () => crypto.randomBytes(12).toString('hex');
 const fail = (e: { message: string } | null) => { if (e) throw new Error(e.message); };
 
 export function validateQuiz(quiz: Quiz | undefined): string | null {
+  // Who Said It has no questions until it starts: they're made from what the players write.
+  if (quiz?.mode === 'who') {
+    return Array.isArray(quiz.who?.prompts) && quiz.who.prompts.some(p => String(p ?? '').trim()) ? null : 'Add at least one question for players to answer';
+  }
   if (!quiz || !Array.isArray(quiz.questions) || quiz.questions.length === 0) return 'Quiz needs at least one question';
   if (quiz.questions.length > 100) return 'Quiz can have at most 100 questions';
   for (const [i, q] of quiz.questions.entries()) {
@@ -96,6 +102,9 @@ async function startQuestion(g: GameRow, fromState: State) {
     const { data: ps, error: pErr } = await db().from('buzz_players').select('id').eq('pin', g.pin).order('joined_at');
     fail(pErr);
     drawer = ps?.length ? (ps[next % ps.length].id as string) : null;
+  } else if (g.quiz.questions[next]?.kind === 'who') {
+    // Who Said It: the writer of this round's answer sits it out, like a drawer (the database scores them for who they fooled).
+    drawer = g.quiz.questions[next].by ?? null;
   }
   const { data, error } = await db().from('buzz_games')
     .update({ state: 'question', q_index: next, q_start: new Date(Date.now() + wait).toISOString(), updated_at: new Date().toISOString(), drawer })
@@ -159,16 +168,35 @@ export async function playerResult(pinIn: unknown, id: unknown, token: unknown) 
 export function cleanQuiz(quiz: Quiz): Quiz {
   const err = validateQuiz(quiz);
   if (err) throw new GameError(err, 400);
+  // Hosting, challenge links and shared quizzes all come through here: nothing unsuitable goes on a big screen.
+  const bad = quizProblem(quiz);
+  if (bad) throw new GameError(`${bad} has a word that isn’t suitable for all ages. Please change it and try again.`, 400);
   const draw = quiz.mode === 'draw';
+  const look = {
+    theme: themeOf(quiz.theme),
+    ...(({ effect, fall }) => ({ ...(effect !== 'none' ? { effect } : {}), ...(fall !== 'none' ? { fall } : {}) }))(effectsOf(quiz)),
+  };
+  if (quiz.mode === 'who') {
+    const w = quiz.who!;
+    const clamp = (n: unknown, lo: number, hi: number, d: number) => Math.min(hi, Math.max(lo, Math.round(Number(n)) || d));
+    return {
+      mode: 'who', title: String(quiz.title || 'Who Said It').slice(0, 80), ...look,
+      who: {
+        prompts: w.prompts.map(p => String(p ?? '').replace(/\s+/g, ' ').trim().slice(0, 120)).filter(Boolean).slice(0, 5),
+        rounds: clamp(w.rounds, 3, 30, 10), time: clamp(w.time, 10, 60, 20),
+      },
+      questions: [],
+    };
+  }
   if (draw && quiz.questions.some(q => kindOf(q) !== 'draw')) throw new GameError('Every Draw & Guess round needs a word', 400);
   return {
     ...(draw ? { mode: 'draw' as const } : {}),
     title: String(quiz.title || (draw ? 'Draw & Guess' : 'Untitled quiz')).slice(0, 80),
-    theme: themeOf(quiz.theme),
-    ...(({ effect, fall }) => ({ ...(effect !== 'none' ? { effect } : {}), ...(fall !== 'none' ? { fall } : {}) }))(effectsOf(quiz)),
+    ...look,
     questions: quiz.questions.map((q): Question => {
       const image = validImage(q.image);
       const kind = kindOf(q);
+      if (kind === 'who') throw new GameError('Who Said It rounds are made by the game itself', 400);
       if (kind === 'draw') {
         if (!draw) throw new GameError('Drawing rounds only work in a Draw & Guess game', 400);
         return { q: '', answers: [String(q.answers[0]).replace(/\s+/g, ' ').trim().slice(0, 40)], correct: 0, kind, time: Math.min(180, Math.max(30, Number(q.time) || 80)) };
@@ -208,8 +236,8 @@ export async function createGame(quiz: Quiz, teamsIn?: unknown) {
  * went back to the join page and joined again is one person, so that earlier player is removed rather than left on
  * the list as a second, idle player.
  */
-/** Which game a quiz is, for usage stats: 'draw' (Draw & Guess) or 'quiz'. Events from before games were tagged count as quiz. */
-export const gameOf = (quiz: Pick<Quiz, 'mode'> | undefined | null) => (quiz?.mode === 'draw' ? 'draw' : 'quiz');
+/** Which game a quiz is, for usage stats: 'draw' (Draw & Guess), 'who' (Who Said It) or 'quiz'. Events from before games were tagged count as quiz. */
+export const gameOf = (quiz: Pick<Quiz, 'mode'> | undefined | null): GameMode => (quiz?.mode === 'draw' || quiz?.mode === 'who' ? quiz.mode : 'quiz');
 
 export async function join(pinIn: unknown, nameIn: unknown, before?: unknown) {
   const g = await mustGame(pinIn);
@@ -287,6 +315,7 @@ const ANSWER_ERRORS: Record<string, GameError> = {
   bad_choice: new GameError('Bad choice', 400),
   already: new GameError('Already answered'),
   not_in_game: new GameError('Not in this game', 403),
+  drawer: new GameError('This one’s yours! Sit back and watch.'),
 };
 
 /**
@@ -326,8 +355,10 @@ export async function hostAction(pin: unknown, tok: unknown, action: unknown, pl
       const { count } = await db().from('buzz_players').select('id', { count: 'exact', head: true }).eq('pin', g.pin);
       if (!count) throw new GameError('Wait for at least one player');
       if (g.quiz.mode === 'draw' && count < 2) throw new GameError('Draw & Guess needs at least two players: one draws, the others guess');
-      const r = await startQuestion(g, 'lobby');
-      track('game_started', null, { meta: { pin: g.pin, players: count, questions: g.quiz.questions.length, teams: g.teams ?? 0, game: gameOf(g.quiz) } });
+      if (g.quiz.mode === 'who' && count < WHO_MIN_PLAYERS) throw new GameError('Who Said It needs at least three players');
+      const ready = g.quiz.mode === 'who' ? await buildWhoRounds(g) : g;
+      const r = await startQuestion(ready, 'lobby');
+      track('game_started', null, { meta: { pin: g.pin, players: count, questions: ready.quiz.questions.length, teams: g.teams ?? 0, game: gameOf(g.quiz) } });
       return r;
     }
     case 'skip':
@@ -379,12 +410,88 @@ export async function hostAction(pin: unknown, tok: unknown, action: unknown, pl
   throw new GameError('Unknown action', 400);
 }
 
+// ---------- Who Said It ----------
+
+function shuffled<T>(xs: T[]) {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/** Saves a player's answers to the game's prompts (in the lobby; they can change them until the game starts). */
+export async function saveWrites(pinIn: unknown, id: unknown, tok: unknown, answersIn: unknown) {
+  const g = await mustGame(pinIn);
+  if (g.quiz.mode !== 'who') throw new GameError('This game has nothing to write', 400);
+  if (g.state !== 'lobby') throw new GameError('The game has started, so answers are locked in');
+  const { data: p, error } = await db().from('buzz_players').select('id').eq('pin', g.pin).eq('id', String(id)).eq('token', String(tok)).maybeSingle();
+  fail(error);
+  if (!p) throw ANSWER_ERRORS.not_in_game;
+  const list = Array.isArray(answersIn) ? answersIn : [];
+  const rows = (g.quiz.who?.prompts ?? []).map((_, prompt) => ({
+    pin: g.pin, player: p.id as string, prompt, text: String(list[prompt] ?? '').replace(/\s+/g, ' ').trim().slice(0, WHO_MAX),
+  }));
+  if (!rows.length || rows.some(r => !r.text)) throw new GameError('Answer every question', 400);
+  if (rows.some(r => isNsfw(r.text))) throw new GameError(NSFW_MESSAGE, 400);
+  const { error: uErr } = await db().from('buzz_writes').upsert(rows, { onConflict: 'player,prompt' });
+  fail(uErr);
+  await notify(g.pin, { to: 'host' });
+  return { ok: true };
+}
+
+/** What each player has written: their answers by prompt. */
+async function loadWrites(pin: string, player?: string) {
+  let q = db().from('buzz_writes').select('player, prompt, text').eq('pin', pin);
+  if (player) q = q.eq('player', player);
+  const { data, error } = await q;
+  fail(error);
+  const by = new Map<string, string[]>();
+  for (const w of data ?? []) {
+    const list = by.get(w.player as string) ?? [];
+    list[w.prompt as number] = w.text as string;
+    by.set(w.player as string, list);
+  }
+  return by;
+}
+
+/**
+ * Turns what the players wrote into the game's rounds, when the host starts. The suspects in every round are everyone
+ * who wrote something, in alphabetical order so a name is easy to find; writers take turns, so nobody's answers come
+ * up twice before everyone's has once.
+ */
+async function buildWhoRounds(g: GameRow): Promise<GameRow> {
+  const who = g.quiz.who!;
+  const [writes, ps] = await Promise.all([loadWrites(g.pin), loadPlayers(g.pin)]);
+  const players = new Map(ps.map(p => [p.id, p]));
+  const queues = shuffled([...writes].filter(([id]) => players.has(id)).map(([id, list]) =>
+    shuffled(list.map((text, prompt) => ({ id, prompt, text })).filter(w => w.text && who.prompts[w.prompt]))).filter(q => q.length));
+  if (queues.length < 2) throw new GameError('Wait until at least two players have written their answers');
+  const suspects = queues.map(q => players.get(q[0].id)!).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  const picks: { id: string; prompt: number; text: string }[] = [];
+  while (picks.length < who.rounds && queues.some(q => q.length)) {
+    for (const q of queues) {
+      const w = q.shift();
+      if (w && picks.length < who.rounds) picks.push(w);
+    }
+  }
+  const questions: Question[] = picks.map(w => ({
+    kind: 'who', q: who.prompts[w.prompt], said: w.text, time: who.time,
+    answers: suspects.map(s => s.name), faces: suspects.map(s => s.avatar),
+    correct: suspects.findIndex(s => s.id === w.id), by: w.id,
+  }));
+  const quiz = { ...g.quiz, questions };
+  const { data, error } = await db().from('buzz_games').update({ quiz, updated_at: new Date().toISOString() })
+    .eq('pin', g.pin).eq('state', 'lobby').select('pin');
+  fail(error);
+  if (!data?.length) throw new GameError('Already started');
+  return { ...g, quiz };
+}
+
 // ---------- views: what each screen is allowed to see ----------
 
-function hostView(g: GameRow, ps: PlayerRow[]): HostView {
+function hostView(g: GameRow, ps: PlayerRow[], written?: string[]): HostView {
   const v: HostView = {
     role: 'host', state: g.state, pin: g.pin, title: g.quiz.title, theme: themeOf(g.quiz.theme), ...effectsOf(g.quiz),
-    ...(g.quiz.mode === 'draw' ? { mode: 'draw' as const } : {}),
+    ...(g.quiz.mode === 'draw' || g.quiz.mode === 'who' ? { mode: g.quiz.mode } : {}),
     qIndex: g.q_index, total: g.quiz.questions.length,
     players: ps.map(p => ({ id: p.id, name: p.name, avatar: p.avatar, score: p.score, ...(p.extra ? { extra: true } : {}) })),
     locked: !!g.locked, randomNames: !!g.random_names,
@@ -418,7 +525,9 @@ function hostView(g: GameRow, ps: PlayerRow[]): HostView {
     const kind = kindOf(q);
     v.question = { q: q.q, answers: answersShown(q, shuffleSeed(g.pin, g.q_index)), time: q.time, double: q.double, image: q.image, reveal: q.reveal, ...(kind !== 'choice' ? { kind } : {}) };
     v.answered = ps.filter(p => answeredNow(g, p)).length;
+    if (kind === 'who') v.who = { said: q.said, faces: q.faces };
   }
+  if (g.state === 'lobby' && g.quiz.mode === 'who') v.who = { prompts: g.quiz.who?.prompts ?? [], written: written ?? [] };
   if (g.state === 'question') {
     v.remaining = Math.max(0, deadline(g) - Date.now());
     v.startsIn = Math.max(0, openAt(g) - Date.now());
@@ -445,7 +554,7 @@ interface LeanView {
   closed?: true; kicked?: true;
   game: { pin: string; state: State; q_index: number; q_start: string | null; teams: number; title: string | null; theme: string | null;
     effect: string | null; fall: string | null; total: number; question: Question | null; next_image: string | null;
-    mode?: string | null; drawer?: string | null; drawer_name?: string | null; drawer_avatar?: number | null };
+    mode?: string | null; drawer?: string | null; drawer_name?: string | null; drawer_avatar?: number | null; prompts?: string[] | null };
   me: Omit<PlayerRow, 'pin' | 'token' | 'prev_rank' | 'history'>;
   count: number; behind: { name: string; score: number } | null;
   teams: { team: number; total: number; n: number }[] | null; extra_waiting: boolean;
@@ -457,7 +566,7 @@ async function loadLean(pin: string, id: string, tok: string): Promise<LeanView>
   return data as LeanView;
 }
 
-function playerView(l: LeanView): PlayerView {
+function playerView(l: LeanView, mine?: string[]): PlayerView {
   const g = l.game, p = l.me, q = g.question;
   const open = g.q_start ? Date.parse(g.q_start) : 0;
   const answered = !!p.answer && p.answer.q === g.q_index;
@@ -471,7 +580,11 @@ function playerView(l: LeanView): PlayerView {
     const i = board.findIndex(t => t.team === p.team);
     if (i >= 0) v.team = { ...board[i], rank: i + 1, of: board.length };
   }
-  if (g.mode === 'draw') v.mode = 'draw';
+  if (g.mode === 'draw' || g.mode === 'who') v.mode = g.mode;
+  if (g.mode === 'who' && g.state === 'lobby') v.who = { prompts: g.prompts ?? [], mine: mine ?? [] };
+  if (g.mode === 'who' && (g.state === 'question' || g.state === 'reveal') && q && kindOf(q) === 'who') {
+    v.who = { said: q.said, faces: q.faces, me: g.drawer === p.id };
+  }
   if ((g.state === 'question' || g.state === 'reveal') && q && kindOf(q) === 'draw') {
     // Only the drawer's phone gets the word while the round runs; everyone else gets blanks.
     const me = g.drawer === p.id, word = q.answers[0];
@@ -529,7 +642,9 @@ export async function getView(params: URLSearchParams): Promise<HostView | Playe
       if (l.closed) return { state: 'closed' };
       if (l.kicked) return { state: 'kicked' };
     }
-    return playerView(l);
+    // Who Said It lobby: what this player has written so far.
+    const mine = l.game.mode === 'who' && l.game.state === 'lobby' ? (await loadWrites(pin, id)).get(id) : undefined;
+    return playerView(l, mine);
   }
 
   // Game and players in parallel: one database round trip instead of two.
@@ -537,6 +652,11 @@ export async function getView(params: URLSearchParams): Promise<HostView | Playe
   if (!g || params.get('token') !== g.host_token) return { state: 'closed' };
   if (await expireIfDue(g, ps)) [g, ps] = await Promise.all([loadGame(pin), loadPlayers(pin)]);
   if (!g) return { state: 'closed' };
+  if (g.quiz.mode === 'who' && g.state === 'lobby') {
+    // Who has answered every prompt.
+    const n = g.quiz.who?.prompts.length ?? 0, writes = await loadWrites(pin);
+    return hostView(g, ps, [...writes].filter(([, list]) => list.filter(Boolean).length >= n).map(([id]) => id));
+  }
   return hostView(g, ps);
 }
 
@@ -554,14 +674,14 @@ export async function getAnalytics(pin: unknown, tok: unknown): Promise<GameAnal
 
   const questions = g.quiz.questions.slice(0, scored).map((q, i) => ({ q, i })).filter(({ q }) => kindOf(q) !== 'poll').map(({ q, i }) => {
     const checked = solvedKinds.includes(kindOf(q)), draw = kindOf(q) === 'draw';
-    // A drawing round is about the guessers: the drawer's own row is left out.
+    // A drawing round is about the guessers: the drawer's own row is left out (so is a Who Said It writer's).
     const rows = ps.map(p => ({ p, h: (p.history ?? []).find(h => h.q === i) })).filter(r => r.h && !r.h.drawer);
     const answered = rows.filter(r => r.h!.choice != null);
     const right = answered.filter(r => r.h!.correct);
     const fastest = right.reduce<{ name: string; ms: number } | null>(
       (best, r) => (best && best.ms <= r.h!.ms! ? best : { name: r.p.name, ms: r.h!.ms! }), null);
     return {
-      q: draw ? `Draw: ${q.answers[0]}` : q.q,
+      q: draw ? `Draw: ${q.answers[0]}` : kindOf(q) === 'who' ? `${q.q} “${q.said}”` : q.q,
       answers: draw ? ['Guessed it', 'Missed it'] : checked ? [kindOf(q) === 'order' ? 'Right order' : `Right (${q.answers[0]})`, 'Wrong'] : q.answers, correct: q.correct, double: q.double, time: q.time,
       counts: (checked ? [0, 1] : q.answers.map((_, c) => c)).map(c => answered.filter(r => r.h!.choice === c).length),
       answered: answered.length, correctCount: right.length, missed: rows.length - answered.length, players: rows.length,

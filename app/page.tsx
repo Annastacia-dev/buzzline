@@ -156,6 +156,25 @@ export default function Landing() {
               <Link href="/draw" className={styles.gameGo}>Host Draw &amp; Guess <span aria-hidden>→</span></Link>
             </div>
           </li>
+          <li className={styles.gameWho}>
+            <div className={styles.gameArt} aria-hidden>
+              <span className={styles.artQuote}>“I once got lost in IKEA for three hours”</span>
+              <svg viewBox="0 0 220 70" className={styles.artFaces}>
+                {[['#f05b35', 35], ['#f5d66f', 110], ['#2d6fe0', 185]].map(([c, x]) => (
+                  <g key={x}>
+                    <circle cx={x} cy="35" r="28" fill={c as string} stroke="#1b1b1b" strokeWidth="4" />
+                    <text x={x} y="47" textAnchor="middle" fontSize="34" fontWeight="900" fill="#1b1b1b">?</text>
+                  </g>
+                ))}
+              </svg>
+            </div>
+            <div className={styles.gameText}>
+              <span className={styles.gameTag}>New</span>
+              <h3>Who Said It</h3>
+              <p>Everyone answers a few fun questions on their phone. Then the answers hit the big screen, and you guess who wrote each one.</p>
+              <Link href="/who" className={styles.gameGo}>Host Who Said It <span aria-hidden>→</span></Link>
+            </div>
+          </li>
         </ul>
         <p className={styles.gamesMore}>More games are on the way. <Link href="/feedback?type=feature">Tell us what to build next →</Link></p>
       </section>
