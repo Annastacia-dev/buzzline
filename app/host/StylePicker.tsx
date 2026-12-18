@@ -61,7 +61,15 @@ export function StylePicker({ theme, effect, fall, onTheme, onEffect, onFall }: 
       const b = box.getBoundingClientRect(), c = card.getBoundingClientRect();
       box.scrollTop += c.top - b.top - (b.height - c.height) / 2;
     }
-    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
+    // If the panel opened partly off screen (above the button on /draw, below it lower in the studio), scroll the page just enough.
+    // Measured once its pop-in animation (which scales it) has finished.
+    const fit = setTimeout(() => {
+      const r = panel.current?.getBoundingClientRect();
+      if (!r) return;
+      const by = r.top < 12 ? r.top - 12 : r.bottom > innerHeight - 12 ? Math.min(r.bottom - innerHeight + 12, r.top - 12) : 0;
+      if (by) window.scrollBy({ top: by, behavior: 'smooth' });
+    }, 200);
+    return () => { clearTimeout(fit); document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
   }, [open]);
 
   return (
