@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import styles from './site.module.css';
 
-type Page = 'home' | 'quiz' | 'host' | 'feedback' | 'join' | 'draw';
+type Page = 'home' | 'quiz' | 'host' | 'feedback' | 'join' | 'draw' | 'who';
 
 /* eslint-disable @next/next/no-img-element -- the Buzzline mark is a small static SVG */
 const Mark = ({ size }: { size: number }) => <img src="/brand/buzzline-mark.svg" alt="Buzzline" width={size} height={size} />;
@@ -17,6 +17,7 @@ export function SiteNav({ page }: { page: Page }) {
         <div className={styles.navLinks}>
           <a href={`${home}#games`}>Games</a>
           <Link href="/draw" aria-current={page === 'draw' ? 'page' : undefined}>Draw &amp; Guess</Link>
+          <Link href="/who" aria-current={page === 'who' ? 'page' : undefined}>Who Said It</Link>
           <a href={`${home}#themes`}>Themes</a>
           <Link href="/quiz" aria-current={page === 'quiz' ? 'page' : undefined}>Ready-made quizzes</Link>
           <a href={`${home}#faq`}>FAQ</a>
@@ -39,6 +40,7 @@ export function SiteFooter() {
       <nav aria-label="Footer">
         <Link href="/host">Host a quiz</Link>
         <Link href="/draw">Draw &amp; Guess</Link>
+        <Link href="/who">Who Said It</Link>
         <Link href="/join">Join a game</Link>
         <Link href="/quiz">Ready-made quizzes</Link>
         <Link href="/#faq">FAQ</Link>

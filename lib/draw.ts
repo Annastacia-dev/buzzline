@@ -6,6 +6,7 @@ import { db, notify, sendEvent } from './supabase-server';
 import { GameError } from './game';
 import { distance, normalize, typedMatches } from './kinds';
 import { nameProblem } from './names';
+import { isNsfw } from './nsfw';
 import type { Question } from './types';
 
 /** Seconds a drawer gets, by choice in the setup. */
@@ -75,7 +76,7 @@ export async function guess(pinIn: unknown, id: unknown, tok: unknown, textIn: u
     const t = normalize(text), w = normalize(word);
     const close = t.length >= 3 && (distance(t, w) <= 2 || (w.includes(t) && t.length >= w.length / 2) || t.includes(w));
     // The feed shows wrong guesses, but never a rude one, and never one that nearly spells the word.
-    if (!close && !nameProblem(text)) sendEvent(host, 'guess', { name: p.name, avatar: p.avatar, text, q: g.q_index });
+    if (!close && !nameProblem(text) && !isNsfw(text)) sendEvent(host, 'guess', { name: p.name, avatar: p.avatar, text, q: g.q_index });
     return { correct: false, close };
   }
 

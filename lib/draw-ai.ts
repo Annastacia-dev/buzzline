@@ -4,6 +4,7 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { GameError } from './game';
 import { parseWords } from './draw-words';
+import { isNsfw } from './nsfw';
 
 const MAX_WORDS = 30;
 
@@ -37,6 +38,7 @@ export async function drawWords(body: Record<string, unknown>, ip: string) {
   const count = Math.min(MAX_WORDS, Math.max(5, Math.round(Number(body.count) || 20)));
   if (topic.length < 2) throw new GameError('Enter a topic', 400);
   if (topic.length > 120) throw new GameError('Keep the topic under 120 characters', 400);
+  if (isNsfw(topic)) throw new GameError('That topic isn’t suitable for all ages — try a different one', 422);
   rateLimit(ip);
 
   client ??= new Anthropic();
@@ -60,7 +62,7 @@ export async function drawWords(body: Record<string, unknown>, ip: string) {
   const out = res.parsed_output;
   if (!out) throw new GameError('The AI returned something unexpected — try again', 502);
   if (!out.suitable) throw new GameError('That topic isn’t suitable for all ages — try a different one', 422);
-  const words = parseWords(out.words.filter(w => w.length <= 30 && !/\d/.test(w)).join('\n')).slice(0, count);
+  const words = parseWords(out.words.filter(w => w.length <= 30 && !/\d/.test(w) && !isNsfw(w)).join('\n')).slice(0, count);
   if (words.length < 3) throw new GameError('Couldn’t find enough things to draw for that topic — try a broader one', 422);
   return { words, topic };
 }

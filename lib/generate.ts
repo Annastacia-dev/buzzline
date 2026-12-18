@@ -7,6 +7,7 @@ import { AI_KINDS, PICTURE_KINDS, kindError, normalize, pictureShare, type AiKin
 import { storeImage } from './library';
 import { findPicture } from './pictures';
 import type { Question, QuestionKind, Quiz } from './types';
+import { isNsfw } from './nsfw';
 
 export const TIMES = [5, 10, 15, 20, 30, 45, 60, 90];
 export const DIFFICULTIES = ['easy', 'medium', 'hard', 'mixed'] as const;
@@ -154,6 +155,8 @@ export async function generateQuiz(body: Record<string, unknown>, ip: string): P
   if (source && source.length < 40) throw new GameError('There isn’t enough text in that file to write questions from', 400);
   if (source.length > MAX_SOURCE) throw new GameError('That file has too much text to write questions from', 400);
   if (topic.length > MAX_TOPIC) throw new GameError(`Keep the topic under ${MAX_TOPIC} characters`, 400);
+  // A quick check before spending an AI call; the AI also judges the topic itself.
+  if (isNsfw(topic)) throw new GameError('That topic isn’t suitable for all ages — try a different one', 422);
   if (!Number.isInteger(count) || count < 1 || count > MAX_QUESTIONS) throw new GameError(`Choose 1–${MAX_QUESTIONS} questions`, 400);
   if (!TIMES.includes(time)) throw new GameError('Choose a valid time per question', 400);
   if (!chosen.length) throw new GameError('Choose at least one question type', 400);

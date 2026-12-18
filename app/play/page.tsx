@@ -17,6 +17,7 @@ import { SeasonalEffect } from '@/lib/effects';
 import { CalmToggle } from '@/lib/calm';
 import { ReadAloud } from '@/lib/read-aloud';
 import { DrawReady, DrawerScreen, GuessScreen } from './DrawPhone';
+import { WhoGuess, WhoMineResult, WhoReady, WhoWrite } from './WhoPhone';
 
 /** Doodlebug theme: the illustration in the corner of each phone screen. */
 const MOOD_DOODLE: Record<string, DoodleName> = { lobby: 'mascot', ready: 'stopwatch', locked: 'sparkles', good: 'star', bad: 'cloud', rank: 'trophy', end: 'trophy' };
@@ -124,6 +125,9 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
   const [err, setErr] = useState('');
   // Avatar just tapped, shown straight away while the server catches up.
   const [avatar, setAvatar] = useState<number | null>(null);
+  // Who Said It lobby: editing the answers again, or just saved them (before the refreshed view has them).
+  const [editing, setEditing] = useState(false);
+  const [wrote, setWrote] = useState(false);
   const now = useNow(v.state === 'question');
   const times = useSteadyTimes(`${v.qIndex}`, v.at, now, { startsIn: v.startsIn, remaining: v.remaining });
   const myAvatar = avatar ?? v.avatar;
@@ -180,13 +184,19 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
 
   let body: React.ReactNode;
   let mood = 'lobby';
+  const whoDone = !!v.who && (v.who.mine?.filter(Boolean).length ?? 0) >= (v.who.prompts?.length ?? 0);
   switch (v.state) {
     case 'lobby':
+      if (v.mode === 'who' && v.who && (editing || (!wrote && !whoDone))) {
+        body = <WhoWrite v={v} session={session} onDone={() => { setWrote(true); setEditing(false); }} />;
+        break;
+      }
       body = (
         <div className="msg">
           <Avatar i={myAvatar} size={104} className="pop bob" key={myAvatar} />
           <h1>You&apos;re <em>in!</em></h1>
           <p>Find yourself on the big screen.<br />The game starts any second.</p>
+          {v.mode === 'who' && <button type="button" className="btn ghost small" onClick={() => setEditing(true)}>Edit my answers</button>}
           {v.team
             ? <span className="pill team-pill" style={{ background: TEAMS[v.team.team]?.color }}>You&apos;re on Team {v.team.emoji} {v.team.name}</span>
             : <span className="pill">{v.playerCount} player{v.playerCount === 1 ? '' : 's'} so far</span>}
@@ -224,11 +234,12 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
           <div className="msg">
             <h1>Get <em>ready!</em></h1>
             <div className="quiz-title-pill">{v.title}</div>
-            <span className="pill">{v.total} {v.draw ? 'drawing' : 'question'}{v.total === 1 ? '' : 's'}</span>
+            <span className="pill">{v.total} {v.draw ? 'drawing' : v.who ? 'round' : 'question'}{v.total === 1 ? '' : 's'}</span>
             <Scallop color="var(--paper)" size={150} key={n} className="pop">
               <span className="bignum">{n}</span>
             </Scallop>
-            <p>{v.draw ? (v.draw.me ? 'You draw first! Your word comes up in a moment.' : 'Eyes on the big screen. The first drawing is coming.') : 'Eyes on the big screen. The first question is coming.'}</p>
+            <p>{v.draw ? (v.draw.me ? 'You draw first! Your word comes up in a moment.' : 'Eyes on the big screen. The first drawing is coming.')
+              : v.who ? 'Eyes on the big screen. Who said what?' : 'Eyes on the big screen. The first question is coming.'}</p>
           </div>
         );
       } else if (v.draw && startsIn > 0) {
@@ -239,6 +250,22 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
         body = v.draw.me
           ? <DrawerScreen key={v.qIndex} v={v} left={left} total={total} />
           : <GuessScreen key={v.qIndex} v={v} session={session} left={left} total={total} />;
+      } else if (v.who && startsIn > 0) {
+        mood = 'ready';
+        body = <WhoReady v={v} n={Math.ceil(startsIn / 1000)} />;
+      } else if (v.who && answered) {
+        mood = 'locked';
+        const i = mine ?? -1;
+        body = (
+          <div className="msg">
+            {i >= 0 && <Avatar i={v.who.faces?.[i] ?? 0} size={104} className="pop" />}
+            <h1>{sending ? <>Sending<em>…</em></> : <>Locked <em>in</em></>}</h1>
+            <p>{i >= 0 && q.answers[i] ? <>You said <b>{q.answers[i]}</b>. </> : null}{sending ? 'One sec' : 'Hang tight for the others…'}</p>
+          </div>
+        );
+      } else if (v.who) {
+        mood = v.who.me ? 'locked' : 'play';
+        body = <WhoGuess key={v.qIndex} v={v} left={left} total={total} err={err} onPick={(choice, label) => submit({ choice, label })} />;
       } else if (startsIn > 0) {
         mood = 'ready';
         body = (
@@ -300,6 +327,11 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
         );
         break;
       }
+      if (l?.who) {
+        mood = l.fooled ? 'good' : 'bad';
+        body = <WhoMineResult v={v} />;
+        break;
+      }
       if (l?.drawer) {
         mood = l.guessed ? 'good' : 'bad';
         body = (
@@ -334,7 +366,8 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
           <h1>{l?.correct ? 'Correct!' : l?.missed ? <>Time&apos;s <em>up</em></> : <>Not <em>quite</em></>}</h1>
           {l?.correct
             ? <div className="bignum rise">+{l.points.toLocaleString()}</div>
-            : v.solution ? <Solution kind={v.kind} solution={v.solution} /> : <p>The answer was <b>{v.answers?.[v.correct!]}</b></p>}
+            : v.solution ? <Solution kind={v.kind} solution={v.solution} />
+            : v.who ? <p>It was <b>{v.answers?.[v.correct!]}</b>!</p> : <p>The answer was <b>{v.answers?.[v.correct!]}</b></p>}
           {l?.correct && l.bonus > 0 && <span className="pill"><Icon name="flame" size={16} stroke={8} /> {v.streak} in a row · +{l.bonus}</span>}
           <p>You&apos;re <b>#{v.rank}</b>{v.behind && <> · {v.behind.by.toLocaleString()} behind {v.behind.name}</>}</p>
           {v.team && <TeamPill t={v.team} />}
@@ -396,7 +429,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
         <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <CalmToggle />
           <SoundToggle />
-          <span className="pill">{v.qIndex >= 0 ? `${v.mode === 'draw' ? '✎' : 'Q'} ${Math.min(v.qIndex + 1, v.total)} / ${v.total}` : `PIN ${v.pin}`}</span>
+          <span className="pill">{v.qIndex >= 0 ? `${v.mode === 'draw' ? '✎' : v.mode === 'who' ? 'Round' : 'Q'} ${Math.min(v.qIndex + 1, v.total)} / ${v.total}` : `PIN ${v.pin}`}</span>
         </span>
       </header>
       <main>{body}</main>
