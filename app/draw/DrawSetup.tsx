@@ -56,7 +56,7 @@ export default function DrawSetup() {
       questions: pickWords(words, playable).map(w => ({ q: '', answers: [w], correct: 0, time, kind: 'draw' as const })),
     };
     try {
-      const { pin, token } = await api<{ pin: string; token: string }>('/api/game', { quiz, teams: 0 });
+      const { pin, token } = await api<{ pin: string; token: string }>('/api/game', { quiz, teams: 0, words: source });
       sessionStorage.setItem('bz.host', JSON.stringify({ pin, token, playId: `${pin}-${Date.now().toString(36)}`, mode: 'draw' }));
       router.push('/host');
     } catch (e) { setErr((e as Error).message); setBusy(''); }

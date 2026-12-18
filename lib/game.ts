@@ -208,6 +208,9 @@ export async function createGame(quiz: Quiz, teamsIn?: unknown) {
  * went back to the join page and joined again is one person, so that earlier player is removed rather than left on
  * the list as a second, idle player.
  */
+/** Which game a quiz is, for usage stats: 'draw' (Draw & Guess) or 'quiz'. Events from before games were tagged count as quiz. */
+export const gameOf = (quiz: Pick<Quiz, 'mode'> | undefined | null) => (quiz?.mode === 'draw' ? 'draw' : 'quiz');
+
 export async function join(pinIn: unknown, nameIn: unknown, before?: unknown) {
   const g = await mustGame(pinIn);
   // Players can join late, any time before the game is over (they start on 0 and play from the next question they see).
@@ -265,7 +268,7 @@ export async function join(pinIn: unknown, nameIn: unknown, before?: unknown) {
   }
   // Host refetches; lobby phones just update their player count from the ping (no refetch storm).
   await notify(g.pin, { to: 'host', players: count + 1 });
-  return { id, token: tok, pin: g.pin, avatar, name };
+  return { id, token: tok, pin: g.pin, avatar, name, game: gameOf(g.quiz) };
 }
 
 export async function setAvatar(pin: unknown, id: unknown, tok: unknown, avatar: unknown) {
@@ -324,7 +327,7 @@ export async function hostAction(pin: unknown, tok: unknown, action: unknown, pl
       if (!count) throw new GameError('Wait for at least one player');
       if (g.quiz.mode === 'draw' && count < 2) throw new GameError('Draw & Guess needs at least two players: one draws, the others guess');
       const r = await startQuestion(g, 'lobby');
-      track('game_started', null, { meta: { pin: g.pin, players: count, questions: g.quiz.questions.length, teams: g.teams ?? 0 } });
+      track('game_started', null, { meta: { pin: g.pin, players: count, questions: g.quiz.questions.length, teams: g.teams ?? 0, game: gameOf(g.quiz) } });
       return r;
     }
     case 'skip':
@@ -337,7 +340,7 @@ export async function hostAction(pin: unknown, tok: unknown, action: unknown, pl
           .eq('pin', g.pin).eq('state', 'reveal').eq('q_index', g.q_index).select('pin');
         fail(error);
         if (data?.length) {
-          if (next === 'end') track('game_finished', null, { meta: { pin: g.pin } });
+          if (next === 'end') track('game_finished', null, { meta: { pin: g.pin, game: gameOf(g.quiz) } });
           await notify(g.pin, { to: 'all' });
         }
       } else if (g.state === 'leaderboard') {

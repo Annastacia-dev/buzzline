@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   return respond(async () => {
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const out = await drawWords(body, ipOf(req));
-    track('ai_quiz', req, { meta: { draw: true, words: out.words.length } });
+    track('ai_quiz', req, { meta: { draw: true, game: 'draw', words: out.words.length } });
     return out;
   });
 }
