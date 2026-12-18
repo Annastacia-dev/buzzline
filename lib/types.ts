@@ -12,7 +12,7 @@ export const INTRO_MS = 10000;
  * `image`: optional picture shown with the question, a URL in Buzzline's image bucket (see lib/images.ts).
  * `reveal`: the picture starts behind a grid of tiles that clear while the question runs (lib/reveal.tsx).
  */
-export type QuestionKind = 'choice' | 'type' | 'order' | 'poll';
+export type QuestionKind = 'choice' | 'type' | 'order' | 'poll' | 'draw';
 /**
  * `kind`: how players answer (lib/kinds.ts). Default 'choice'. For 'type' the answers are the accepted spellings,
  * for 'order' the items in the right order, and for 'poll' there is no right answer. `correct` is 0 for those.
@@ -24,7 +24,8 @@ export interface Question { q: string; answers: string[]; correct: number; time:
  */
 /** `plays`: the ids of this quiz's games that were hosted to the end (lib/plays.ts). */
 /** `folder`: the name of the studio folder it's filed in (none: not in a folder). */
-export interface Quiz { id?: string; plays?: string[]; folder?: string; title: string; questions: Question[]; theme?: ThemeId; effect?: EffectId; fall?: FallId; from?: string; updated?: number }
+/** `mode`: 'draw' for a Draw & Guess game, whose rounds are 'draw' questions (the word is answers[0]). */
+export interface Quiz { mode?: 'quiz' | 'draw'; id?: string; plays?: string[]; folder?: string; title: string; questions: Question[]; theme?: ThemeId; effect?: EffectId; fall?: FallId; from?: string; updated?: number }
 
 /** A team in team mode: its number (0–3), name, and score, the average of its players' scores. */
 export interface TeamScore { team: number; name: string; emoji: string; score: number; players: number }
@@ -45,7 +46,13 @@ export interface HostView {
   /** Team mode only: the number of teams, each player's team, and the standings. */
   teams?: number; playerTeams?: Record<string, number>; teamBoard?: TeamScore[];
   leaderboard?: { name: string; avatar: number; score: number; streak: number; gained: number; up: number }[];
+  /** Draw & Guess rounds: who is drawing, the word as blanks (letters appear as time runs down), and who has guessed it. */
+  draw?: DrawInfo & { guessed: string[] };
+  mode?: 'quiz' | 'draw';
 }
+
+/** A Draw & Guess round: who draws, and the word as blanks ("_ _ _"), or the word itself for the drawer and at the reveal. */
+export interface DrawInfo { drawer: { id: string; name: string; avatar: number } | null; hint: string; letters: number; word?: string }
 
 export interface PlayerView {
   role: 'player'; state: State; pin: string; title: string; theme: ThemeId; effect?: EffectId; fall?: FallId; name: string; avatar: number;
@@ -56,11 +63,15 @@ export interface PlayerView {
   extra?: boolean;
   /** The next question's picture, so the phone can download it before it is needed. */
   nextImage?: string;
-  last?: { correct: boolean; points: number; bonus: number; missed?: boolean; poll?: boolean } | null;
+  /** `drawer`: this player drew the round, and `guessed` of `of` players got it. */
+  last?: { correct: boolean; points: number; bonus: number; missed?: boolean; poll?: boolean; drawer?: boolean; guessed?: number; of?: number } | null;
   streak?: number; correct?: number; answers?: string[]; kind?: QuestionKind; solution?: string[];
   /** Team mode only: this player's team and where it stands. */
   team?: TeamScore & { rank: number; of: number };
   behind?: { name: string; by: number };
+  /** Draw & Guess: the round's drawer and hint; `me` when this phone is drawing (then `word` is set). */
+  draw?: DrawInfo & { me: boolean };
+  mode?: 'quiz' | 'draw';
 }
 
 /** Terminal messages pushed when a game ends or a player is removed. */

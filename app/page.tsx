@@ -122,6 +122,44 @@ export default function Landing() {
         </div>
       </div>
 
+      {/* ---------- the games ---------- */}
+      <section id="games" className={`${styles.wrap} ${styles.games}`}>
+        <h2 className={styles.label}>Pick a game</h2>
+        <ul>
+          <li className={styles.gameQuiz}>
+            <div className={styles.gameArt} aria-hidden>
+              <div className={styles.artTiles}>{['#f05b35', '#2d6fe0', '#f5d66f', '#3aa35b'].map((c, i) => <span key={c} style={{ background: c }}><Shape i={i} /></span>)}</div>
+            </div>
+            <div className={styles.gameText}>
+              <span className={styles.gameTag}>The classic</span>
+              <h3>Quiz</h3>
+              <p>Type a topic or write your own questions. Everyone answers on their phone, quick right answers score more, and the podium settles it.</p>
+              <Link href="/host" className={styles.gameGo}>Host a quiz <span aria-hidden>→</span></Link>
+            </div>
+          </li>
+          <li className={styles.gameDraw}>
+            <div className={styles.gameArt} aria-hidden>
+              <svg viewBox="0 0 200 150" className={styles.artSketch}>
+                <rect x="6" y="6" width="188" height="138" rx="12" fill="#fff" stroke="#1b1b1b" strokeWidth="4" />
+                <path d="M40 112c10-30 30-48 60-50s48 18 56 48" fill="none" stroke="#1b1b1b" strokeWidth="5" strokeLinecap="round" />
+                <circle cx="100" cy="46" r="18" fill="none" stroke="#e5432d" strokeWidth="5" />
+                <path d="M93 44h0M107 44h0" stroke="#1b1b1b" strokeWidth="6" strokeLinecap="round" />
+                <path d="M92 52c4 4 12 4 16 0" fill="none" stroke="#1b1b1b" strokeWidth="3.5" strokeLinecap="round" />
+                <path d="M30 128h140" stroke="#3aa35b" strokeWidth="5" strokeLinecap="round" strokeDasharray="2 12" />
+              </svg>
+              <span className={styles.artGuess}>a mountain?</span>
+            </div>
+            <div className={styles.gameText}>
+              <span className={styles.gameTag}>New</span>
+              <h3>Draw &amp; Guess</h3>
+              <p>Take turns drawing a secret word with your finger. The drawing appears live on the big screen while everyone races to type the answer.</p>
+              <Link href="/draw" className={styles.gameGo}>Host Draw &amp; Guess <span aria-hidden>→</span></Link>
+            </div>
+          </li>
+        </ul>
+        <p className={styles.gamesMore}>More games are on the way. <Link href="/feedback?type=feature">Tell us what to build next →</Link></p>
+      </section>
+
       {/* ---------- how a game goes ---------- */}
       <section id="how" className={`${styles.wrap} ${styles.how}`}>
         <h2 className={styles.label}>How a game goes</h2>

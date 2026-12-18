@@ -16,6 +16,7 @@ import { TEAMS } from '@/lib/teams';
 import { SeasonalEffect } from '@/lib/effects';
 import { CalmToggle } from '@/lib/calm';
 import { ReadAloud } from '@/lib/read-aloud';
+import { DrawReady, DrawerScreen, GuessScreen } from './DrawPhone';
 
 /** Doodlebug theme: the illustration in the corner of each phone screen. */
 const MOOD_DOODLE: Record<string, DoodleName> = { lobby: 'mascot', ready: 'stopwatch', locked: 'sparkles', good: 'star', bad: 'cloud', rank: 'trophy', end: 'trophy' };
@@ -223,13 +224,21 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
           <div className="msg">
             <h1>Get <em>ready!</em></h1>
             <div className="quiz-title-pill">{v.title}</div>
-            <span className="pill">{v.total} question{v.total === 1 ? '' : 's'}</span>
+            <span className="pill">{v.total} {v.draw ? 'drawing' : 'question'}{v.total === 1 ? '' : 's'}</span>
             <Scallop color="var(--paper)" size={150} key={n} className="pop">
               <span className="bignum">{n}</span>
             </Scallop>
-            <p>Eyes on the big screen. The first question is coming.</p>
+            <p>{v.draw ? (v.draw.me ? 'You draw first! Your word comes up in a moment.' : 'Eyes on the big screen. The first drawing is coming.') : 'Eyes on the big screen. The first question is coming.'}</p>
           </div>
         );
+      } else if (v.draw && startsIn > 0) {
+        mood = 'ready';
+        body = <DrawReady v={v} n={Math.ceil(startsIn / 1000)} />;
+      } else if (v.draw) {
+        mood = 'play';
+        body = v.draw.me
+          ? <DrawerScreen key={v.qIndex} v={v} left={left} total={total} />
+          : <GuessScreen key={v.qIndex} v={v} session={session} left={left} total={total} />;
       } else if (startsIn > 0) {
         mood = 'ready';
         body = (
@@ -286,6 +295,20 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
             <Scallop color="var(--paper)" size={130} className="pop"><span className="result">👋</span></Scallop>
             <h1>You&apos;re <em>in!</em></h1>
             <p>The next question is coming. Eyes on the big screen.</p>
+            {v.team && <TeamPill t={v.team} />}
+          </div>
+        );
+        break;
+      }
+      if (l?.drawer) {
+        mood = l.guessed ? 'good' : 'bad';
+        body = (
+          <div className="msg">
+            <Scallop color="var(--paper)" size={130} className="pop"><span className="result">✎</span></Scallop>
+            <h1>{l.guessed ? <>Nice <em>drawing!</em></> : <>Tough <em>one!</em></>}</h1>
+            <p>{l.guessed ?? 0} of {l.of ?? 0} guessed <b>{v.solution?.[0]}</b></p>
+            {l.points > 0 && <div className="bignum rise">+{l.points.toLocaleString()}</div>}
+            <p>You&apos;re <b>#{v.rank}</b>{v.behind && <> · {v.behind.by.toLocaleString()} behind {v.behind.name}</>}</p>
             {v.team && <TeamPill t={v.team} />}
           </div>
         );
@@ -373,7 +396,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
         <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <CalmToggle />
           <SoundToggle />
-          <span className="pill">{v.qIndex >= 0 ? `Q ${Math.min(v.qIndex + 1, v.total)} / ${v.total}` : `PIN ${v.pin}`}</span>
+          <span className="pill">{v.qIndex >= 0 ? `${v.mode === 'draw' ? '✎' : 'Q'} ${Math.min(v.qIndex + 1, v.total)} / ${v.total}` : `PIN ${v.pin}`}</span>
         </span>
       </header>
       <main>{body}</main>
