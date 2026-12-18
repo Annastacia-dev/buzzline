@@ -22,7 +22,7 @@
 .mark { display: block; line-height: 0; flex: none; transition: transform .15s; }
 .mark:hover { transform: rotate(-6deg); }
 .navLinks { display: flex; gap: 28px; }
-.navLinks a, .navJoin { color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; }
+.navLinks a, .navJoin { color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap; }
 .navLinks a:hover, .navJoin:hover, .navLinks a[aria-current=page] {
   text-decoration: underline; text-decoration-color: var(--coral, #f05b35); text-decoration-thickness: 3px; text-underline-offset: 6px;
 }
@@ -41,6 +41,9 @@
 .footer nav a { color: var(--ink); font-weight: 700; text-decoration: none; }
 .footer nav a:hover { text-decoration: underline; text-decoration-color: var(--coral, #f05b35); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
+.navCta > * { white-space: nowrap; }
+@media (max-width: 1200px) { .navLinks { gap: 22px; } .navExtra { display: none; } }
+@media (max-width: 1040px) { .navGame { display: none; } }
 @media (max-width: 900px) { .navLinks { display: none; } }
 @media (max-width: 640px) {
   .wrap { padding-inline: 18px; }
