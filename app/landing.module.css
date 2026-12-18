@@ -200,7 +200,7 @@
 
 /* ---------- FAQ ---------- */
 .faq { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.6fr); gap: 60px; padding-block: 100px 90px; }
-.faqHead { align-self: start; position: sticky; top: 24px; }
+.faqHead { align-self: start; position: sticky; top: calc(var(--site-nav-h, 0px) + 24px); }
 .faqHead p { margin: 0; font-size: 17px; line-height: 1.55; color: #3f3a2f; max-width: 320px; }
 .faqList { border-top: var(--rule); }
 .faqList details { border-bottom: 2px solid var(--ink); }

@@ -17,7 +17,11 @@
 
 /* navbar */
 .navBar, .footer { --cream: #fff3df; --coral: #f05b35; --yolk: #f5d66f; }
-.navBar { background: var(--cream); border-bottom: 3px solid var(--ink); }
+/* The navbar stays at the top while the page scrolls. Things that also stick to the top (the studio's sidebar and
+   toolbar, the FAQ heading) sit below it, using --site-nav-h; links to #sections stop below it too. */
+.navBar { background: var(--cream); border-bottom: 3px solid var(--ink); position: sticky; top: 0; z-index: 60; }
+:global(:root) { --site-nav-h: 77px; }
+:global(html):has(.navBar) { scroll-padding-top: calc(var(--site-nav-h) + 16px); }
 .nav { max-width: 1240px; margin: 0 auto; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .mark { display: block; line-height: 0; flex: none; transition: transform .15s; }
 .mark:hover { transform: rotate(-6deg); }
