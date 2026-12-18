@@ -9,19 +9,20 @@ import { avatarCount, validAvatar } from './avatars';
 import { themeOf } from './themes';
 import { effectsOf } from './effect-ids';
 import { validImage } from './images';
-import { answersShown, checkedKinds, choiceFor, kindError, kindOf, shuffleSeed, type Submission } from './kinds';
+import { answersShown, checkedKinds, solvedKinds, choiceFor, kindError, kindOf, shuffleSeed, type Submission } from './kinds';
 import { smallestTeam, teamBoard, teamBoardFrom, validTeams } from './teams';
 import { nameProblem, randomName } from './names';
+import { hintOf } from './draw';
 
 interface GameRow {
   pin: string; host_token: string; quiz: Quiz; state: State; q_index: number; q_start: string | null; updated_at: string; teams: number;
-  locked: boolean; random_names: boolean;
+  locked: boolean; random_names: boolean; drawer: string | null;
 }
 interface PlayerRow {
   id: string; pin: string; token: string; name: string; avatar: number; score: number; streak: number; rank: number; prev_rank: number;
   answer: { q: number; choice: number; ms: number } | null;
   last: { correct: boolean; points: number; bonus: number; missed?: boolean } | null;
-  history: { q: number; choice: number | null; ms: number | null; correct: boolean; points: number }[];
+  history: { q: number; choice: number | null; ms: number | null; correct: boolean; points: number; drawer?: boolean }[];
   joined_at: string; team: number | null; extra: boolean;
 }
 
@@ -40,7 +41,7 @@ export function validateQuiz(quiz: Quiz | undefined): string | null {
   if (!quiz || !Array.isArray(quiz.questions) || quiz.questions.length === 0) return 'Quiz needs at least one question';
   if (quiz.questions.length > 100) return 'Quiz can have at most 100 questions';
   for (const [i, q] of quiz.questions.entries()) {
-    if (!q.q || !String(q.q).trim()) return `Question ${i + 1} has no text`;
+    if (kindOf(q) !== 'draw' && (!q.q || !String(q.q).trim())) return `Question ${i + 1} has no text`;
     const err = kindError(q, i + 1);
     if (err) return err;
   }
@@ -88,8 +89,16 @@ const ranked = (ps: PlayerRow[]) => [...ps].sort((a, b) => b.score - a.score || 
 async function startQuestion(g: GameRow, fromState: State) {
   // Starting from the lobby adds the 10-second "get ready" countdown before the first question.
   const wait = READY_MS + (fromState === 'lobby' ? INTRO_MS : 0);
+  const next = g.q_index + 1;
+  // Draw & Guess: players take turns to draw, in the order they joined.
+  let drawer: string | null = null;
+  if (g.quiz.questions[next]?.kind === 'draw') {
+    const { data: ps, error: pErr } = await db().from('buzz_players').select('id').eq('pin', g.pin).order('joined_at');
+    fail(pErr);
+    drawer = ps?.length ? (ps[next % ps.length].id as string) : null;
+  }
   const { data, error } = await db().from('buzz_games')
-    .update({ state: 'question', q_index: g.q_index + 1, q_start: new Date(Date.now() + wait).toISOString(), updated_at: new Date().toISOString() })
+    .update({ state: 'question', q_index: next, q_start: new Date(Date.now() + wait).toISOString(), updated_at: new Date().toISOString(), drawer })
     .eq('pin', g.pin).eq('state', fromState).eq('q_index', g.q_index)
     .select('pin');
   fail(error);
@@ -150,13 +159,20 @@ export async function playerResult(pinIn: unknown, id: unknown, token: unknown) 
 export function cleanQuiz(quiz: Quiz): Quiz {
   const err = validateQuiz(quiz);
   if (err) throw new GameError(err, 400);
+  const draw = quiz.mode === 'draw';
+  if (draw && quiz.questions.some(q => kindOf(q) !== 'draw')) throw new GameError('Every Draw & Guess round needs a word', 400);
   return {
-    title: String(quiz.title || 'Untitled quiz').slice(0, 80),
+    ...(draw ? { mode: 'draw' as const } : {}),
+    title: String(quiz.title || (draw ? 'Draw & Guess' : 'Untitled quiz')).slice(0, 80),
     theme: themeOf(quiz.theme),
     ...(({ effect, fall }) => ({ ...(effect !== 'none' ? { effect } : {}), ...(fall !== 'none' ? { fall } : {}) }))(effectsOf(quiz)),
     questions: quiz.questions.map((q): Question => {
       const image = validImage(q.image);
       const kind = kindOf(q);
+      if (kind === 'draw') {
+        if (!draw) throw new GameError('Drawing rounds only work in a Draw & Guess game', 400);
+        return { q: '', answers: [String(q.answers[0]).replace(/\s+/g, ' ').trim().slice(0, 40)], correct: 0, kind, time: Math.min(180, Math.max(30, Number(q.time) || 80)) };
+      }
       return {
         q: String(q.q).slice(0, 240),
         answers: q.answers.map(a => String(a).trim().slice(0, 90)),
@@ -306,6 +322,7 @@ export async function hostAction(pin: unknown, tok: unknown, action: unknown, pl
       if (g.state !== 'lobby') throw new GameError('Already started');
       const { count } = await db().from('buzz_players').select('id', { count: 'exact', head: true }).eq('pin', g.pin);
       if (!count) throw new GameError('Wait for at least one player');
+      if (g.quiz.mode === 'draw' && count < 2) throw new GameError('Draw & Guess needs at least two players: one draws, the others guess');
       const r = await startQuestion(g, 'lobby');
       track('game_started', null, { meta: { pin: g.pin, players: count, questions: g.quiz.questions.length, teams: g.teams ?? 0 } });
       return r;
@@ -364,6 +381,7 @@ export async function hostAction(pin: unknown, tok: unknown, action: unknown, pl
 function hostView(g: GameRow, ps: PlayerRow[]): HostView {
   const v: HostView = {
     role: 'host', state: g.state, pin: g.pin, title: g.quiz.title, theme: themeOf(g.quiz.theme), ...effectsOf(g.quiz),
+    ...(g.quiz.mode === 'draw' ? { mode: 'draw' as const } : {}),
     qIndex: g.q_index, total: g.quiz.questions.length,
     players: ps.map(p => ({ id: p.id, name: p.name, avatar: p.avatar, score: p.score, ...(p.extra ? { extra: true } : {}) })),
     locked: !!g.locked, randomNames: !!g.random_names,
@@ -374,7 +392,25 @@ function hostView(g: GameRow, ps: PlayerRow[]): HostView {
     v.playerTeams = Object.fromEntries(ps.map(p => [p.id, p.team ?? 0]));
     if (g.state !== 'question') v.teamBoard = teamBoard(g.teams, ps);
   }
-  if (g.state === 'question' || g.state === 'reveal') {
+  if ((g.state === 'question' || g.state === 'reveal') && kindOf(currentQ(g)) === 'draw') {
+    // Draw & Guess: the big screen never gets the word until the reveal, only blanks that fill in as time runs down.
+    const q = currentQ(g), word = q.answers[0];
+    const d = ps.find(p => p.id === g.drawer);
+    const elapsed = g.state === 'question' ? (Date.now() - openAt(g)) / (q.time * 1000) : 1;
+    const guessers = ps.filter(p => p.id !== g.drawer);
+    v.question = { q: '', answers: [], time: q.time, kind: 'draw' };
+    v.answered = guessers.filter(p => answeredNow(g, p)).length;
+    v.draw = {
+      drawer: d ? { id: d.id, name: d.name, avatar: d.avatar } : null,
+      ...hintOf(word, elapsed, `${g.pin}:${g.q_index}`),
+      guessed: guessers.filter(p => answeredNow(g, p)).map(p => p.id),
+      ...(g.state === 'reveal' ? { word } : {}),
+    };
+    if (g.state === 'reveal') {
+      v.distribution = [v.answered, guessers.length - v.answered];
+      v.solution = [word];
+    }
+  } else if (g.state === 'question' || g.state === 'reveal') {
     const q = currentQ(g);
     const kind = kindOf(q);
     v.question = { q: q.q, answers: answersShown(q, shuffleSeed(g.pin, g.q_index)), time: q.time, double: q.double, image: q.image, reveal: q.reveal, ...(kind !== 'choice' ? { kind } : {}) };
@@ -385,7 +421,7 @@ function hostView(g: GameRow, ps: PlayerRow[]): HostView {
     v.startsIn = Math.max(0, openAt(g) - Date.now());
     if (ps.some(p => p.extra)) v.extraLeft = Math.max(0, roundDeadline(g, ps) - Date.now());
   }
-  if (g.state === 'reveal') {
+  if (g.state === 'reveal' && !v.draw) {
     const q = currentQ(g);
     const checked = checkedKinds.includes(kindOf(q));
     v.correct = kindOf(q) === 'poll' ? -1 : q.correct;
@@ -405,7 +441,8 @@ function hostView(g: GameRow, ps: PlayerRow[]): HostView {
 interface LeanView {
   closed?: true; kicked?: true;
   game: { pin: string; state: State; q_index: number; q_start: string | null; teams: number; title: string | null; theme: string | null;
-    effect: string | null; fall: string | null; total: number; question: Question | null; next_image: string | null };
+    effect: string | null; fall: string | null; total: number; question: Question | null; next_image: string | null;
+    mode?: string | null; drawer?: string | null; drawer_name?: string | null; drawer_avatar?: number | null };
   me: Omit<PlayerRow, 'pin' | 'token' | 'prev_rank' | 'history'>;
   count: number; behind: { name: string; score: number } | null;
   teams: { team: number; total: number; n: number }[] | null; extra_waiting: boolean;
@@ -431,7 +468,23 @@ function playerView(l: LeanView): PlayerView {
     const i = board.findIndex(t => t.team === p.team);
     if (i >= 0) v.team = { ...board[i], rank: i + 1, of: board.length };
   }
-  if (g.state === 'question' && q) {
+  if (g.mode === 'draw') v.mode = 'draw';
+  if ((g.state === 'question' || g.state === 'reveal') && q && kindOf(q) === 'draw') {
+    // Only the drawer's phone gets the word while the round runs; everyone else gets blanks.
+    const me = g.drawer === p.id, word = q.answers[0];
+    v.draw = {
+      drawer: g.drawer ? { id: g.drawer, name: g.drawer_name ?? '', avatar: g.drawer_avatar ?? 0 } : null,
+      ...hintOf(word, 0, `${g.pin}:${g.q_index}`),
+      me, ...(me || g.state === 'reveal' ? { word } : {}),
+    };
+  }
+  if (g.state === 'question' && q && kindOf(q) === 'draw') {
+    v.question = { q: '', answers: [], kind: 'draw' };
+    v.remaining = Math.max(0, open + q.time * 1000 * (p.extra ? EXTRA : 1) - Date.now());
+    v.startsIn = Math.max(0, open - Date.now());
+    if (p.extra) v.extra = true;
+    v.myAnswer = answered ? -1 : null;
+  } else if (g.state === 'question' && q) {
     const kind = kindOf(q);
     v.question = {
       q: q.q, answers: answersShown(q, shuffleSeed(g.pin, g.q_index)), double: q.double, ...(kind !== 'choice' ? { kind } : {}),
@@ -449,7 +502,7 @@ function playerView(l: LeanView): PlayerView {
       const kind = kindOf(q);
       v.correct = kind === 'poll' ? -1 : q.correct; v.answers = q.answers; v.myAnswer = answered ? p.answer!.choice : null;
       if (kind !== 'choice') v.kind = kind;
-      if (checkedKinds.includes(kind)) v.solution = q.answers;
+      if (solvedKinds.includes(kind)) v.solution = q.answers;
     }
     if (l.behind) v.behind = { name: l.behind.name, by: l.behind.score - p.score };
   }
@@ -497,14 +550,16 @@ export async function getAnalytics(pin: unknown, tok: unknown): Promise<GameAnal
   const scored = g.state === 'lobby' ? 0 : g.state === 'question' ? g.q_index : g.q_index + 1;
 
   const questions = g.quiz.questions.slice(0, scored).map((q, i) => ({ q, i })).filter(({ q }) => kindOf(q) !== 'poll').map(({ q, i }) => {
-    const checked = checkedKinds.includes(kindOf(q));
-    const rows = ps.map(p => ({ p, h: (p.history ?? []).find(h => h.q === i) })).filter(r => r.h);
+    const checked = solvedKinds.includes(kindOf(q)), draw = kindOf(q) === 'draw';
+    // A drawing round is about the guessers: the drawer's own row is left out.
+    const rows = ps.map(p => ({ p, h: (p.history ?? []).find(h => h.q === i) })).filter(r => r.h && !r.h.drawer);
     const answered = rows.filter(r => r.h!.choice != null);
     const right = answered.filter(r => r.h!.correct);
     const fastest = right.reduce<{ name: string; ms: number } | null>(
       (best, r) => (best && best.ms <= r.h!.ms! ? best : { name: r.p.name, ms: r.h!.ms! }), null);
     return {
-      q: q.q, answers: checked ? [kindOf(q) === 'order' ? 'Right order' : `Right (${q.answers[0]})`, 'Wrong'] : q.answers, correct: q.correct, double: q.double, time: q.time,
+      q: draw ? `Draw: ${q.answers[0]}` : q.q,
+      answers: draw ? ['Guessed it', 'Missed it'] : checked ? [kindOf(q) === 'order' ? 'Right order' : `Right (${q.answers[0]})`, 'Wrong'] : q.answers, correct: q.correct, double: q.double, time: q.time,
       counts: (checked ? [0, 1] : q.answers.map((_, c) => c)).map(c => answered.filter(r => r.h!.choice === c).length),
       answered: answered.length, correctCount: right.length, missed: rows.length - answered.length, players: rows.length,
       avgMs: mean(answered.map(r => r.h!.ms!)), fastest,
@@ -512,7 +567,7 @@ export async function getAnalytics(pin: unknown, tok: unknown): Promise<GameAnal
   });
 
   const players = ranked(ps).map((p, i) => {
-    const hist = [...(p.history ?? [])].sort((a, b) => a.q - b.q);
+    const hist = [...(p.history ?? [])].filter(h => !h.drawer).sort((a, b) => a.q - b.q); // drawing isn't answering
     let run = 0, bestStreak = 0;
     for (const h of hist) { run = h.correct ? run + 1 : 0; bestStreak = Math.max(bestStreak, run); }
     const answered = hist.filter(h => h.choice != null);

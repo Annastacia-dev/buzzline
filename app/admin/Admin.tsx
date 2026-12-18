@@ -16,6 +16,9 @@ type Stats = {
   sources: Record<string, number>; pages: { path: string; visits: number; visitors: number }[]; referrers: { ref: string; visits: number }[];
 };
 
+/* eslint-disable @next/next/no-img-element -- the Buzzline mark is a small static SVG */
+const Mark = ({ size }: { size: number }) => <img src="/brand/buzzline-mark.svg" alt="Buzzline" width={size} height={size} />;
+
 type GoogleId = {
   initialize(o: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: string; auto_select?: boolean }): void;
   renderButton(el: HTMLElement, o: Record<string, unknown>): void;
@@ -79,7 +82,8 @@ function SignIn({ clientId, onIn }: { clientId?: string; onIn: (email: string) =
   return (
     <main className="adm adm-signin">
       <div className="adm-card adm-signin-card">
-        <Link href="/" className="logo">Buzzline<span className="dot" /></Link>
+        <Link href="/" className="adm-mark"><Mark size={52} /></Link>
+        <span className="adm-tag">Staff only</span>
         <h1>Admin</h1>
         <p>Sign in with the Google account that runs Buzzline to see how it&rsquo;s being used.</p>
         {clientId ? <div ref={box} className="adm-gsi" /> : <p className="error">Google sign-in isn&rsquo;t set up on this server yet (NEXT_PUBLIC_GOOGLE_CLIENT_ID).</p>}
@@ -175,24 +179,32 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
   const sources = s ? Object.entries(s.sources).map(([k, v]) => ({ name: SOURCE_NAMES[k] ?? k, value: v })).sort((a, b) => b.value - a.value) : [];
 
   return (
-    <main className="adm">
+    <>
+    <div className="adm-bar">
       <header className="adm-top">
         <div className="adm-brand">
-          <Link href="/" className="logo">Buzzline<span className="dot" /></Link>
-          <span className="pill">Admin</span>
+          <Link href="/" className="adm-mark"><Mark size={44} /></Link>
+          <span className="adm-tag">Admin</span>
         </div>
-        {view === 'usage' ? <RangePicker value={range} onChange={setRange} /> : <span />}
         <div className="adm-who">
           <span title={email}>{email}</span>
-          <button type="button" className="btn ghost small" onClick={onSignOut}>Sign out</button>
+          <button type="button" className="adm-out" onClick={onSignOut}>Sign out</button>
         </div>
       </header>
-      <nav className="adm-tabs" aria-label="Admin sections">
-        <button type="button" className={view === 'usage' ? 'on' : ''} aria-current={view === 'usage' ? 'page' : undefined} onClick={() => setView('usage')}>Usage</button>
-        <button type="button" className={view === 'feedback' ? 'on' : ''} aria-current={view === 'feedback' ? 'page' : undefined} onClick={() => setView('feedback')}>
-          Feedback {unread > 0 && <span className="adm-badge">{unread} new</span>}
-        </button>
-      </nav>
+    </div>
+    <main className="adm">
+      <div className="adm-head">
+        <h1>{view === 'usage' ? <>How it&rsquo;s <em>going</em></> : <>What people <em>say</em></>}</h1>
+        <div className="adm-head-tools">
+          <nav className="adm-tabs" aria-label="Admin sections">
+            <button type="button" className={view === 'usage' ? 'on' : ''} aria-current={view === 'usage' ? 'page' : undefined} onClick={() => setView('usage')}>Usage</button>
+            <button type="button" className={view === 'feedback' ? 'on' : ''} aria-current={view === 'feedback' ? 'page' : undefined} onClick={() => setView('feedback')}>
+              Feedback {unread > 0 && <span className="adm-badge">{unread} new</span>}
+            </button>
+          </nav>
+          {view === 'usage' && <RangePicker value={range} onChange={setRange} />}
+        </div>
+      </div>
 
       {view === 'feedback' && <Feedback items={inbox} error={inboxErr} onChange={setInbox} onRetry={loadInbox} />}
       {view === 'usage' && err && <p className="error" role="alert">{err} <button type="button" className="adm-link" onClick={() => load(range)}>Try again</button></p>}
@@ -235,5 +247,6 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
         </div>
       )}
     </main>
+    </>
   );
 }

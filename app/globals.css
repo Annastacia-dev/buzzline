@@ -155,7 +155,7 @@ em, .it { font-family: var(--font-main); font-style: italic; font-weight: 300; l
   .lobby-start { flex: 1 1 100%; justify-content: center; font-size: 20px; padding: 16px 24px; }
   .pinbox { padding: 22px 18px; gap: 22px; border-radius: 28px; text-align: center; }
   .pinbox .url { font-size: 19px; overflow-wrap: anywhere; }
-  .pinbox > .sticker { scale: .65; translate: 14px 10px; }
+  .pinbox > .sticker { display: none; } /* on a narrow screen it would sit on the logo */
 }
 .stage-q {
   background: var(--paper); border-radius: var(--radius); padding: 30px 36px; text-align: center; line-height: 1.1;
@@ -4873,4 +4873,140 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .stage[data-theme=diary], .stage[data-theme=diary] .countdown-overlay { outline: 0; }
 .stage[data-theme=diary]::after, .stage[data-theme=diary] .countdown-overlay::after {
   content: ''; position: absolute; inset: 8px; border: 2px dashed rgba(255, 236, 240, .5); pointer-events: none;
+}
+
+/* ---------- Draw & Guess (app/host/DrawScreens.tsx, app/play/DrawPhone.tsx, lib/sketch.tsx) ---------- */
+.sketch { display: block; width: 100%; aspect-ratio: 4 / 3; background: #fff; border-radius: 18px; box-shadow: 0 0 0 3px var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; }
+.draw-ready { display: grid; gap: 16px; justify-items: center; align-content: center; text-align: center; padding: 24px; }
+.draw-ready h1 b, .msg h1 b { font-weight: inherit; }
+.draw-stage { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 26px; align-items: start; min-height: 0; }
+.draw-main { display: grid; gap: 14px; min-width: 0; }
+.draw-board { width: min(100%, calc((100vh - 190px) * 4 / 3)); justify-self: center; }
+.draw-head { display: flex; align-items: center; gap: 12px 22px; flex-wrap: wrap; }
+.draw-who { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; }
+.draw-hint { font-family: var(--font-display); font-weight: 800; font-size: clamp(26px, 3.2vw, 44px); letter-spacing: .08em; white-space: pre; margin-left: auto; }
+.draw-letters { color: var(--muted); font-weight: 700; }
+.draw-side { display: grid; gap: 14px; justify-items: stretch; align-content: start; }
+.draw-side .ring { justify-self: center; }
+.draw-players, .draw-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.draw-players li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--paper); font-weight: 600; opacity: .7; }
+.draw-players li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.draw-players li.got { opacity: 1; background: var(--sage); color: var(--sage-ink); }
+.draw-feed { max-height: 240px; overflow: hidden; }
+.draw-feed li { padding: 6px 10px; border-left: 3px solid var(--line); font-size: 15px; animation: pop .3s; }
+.draw-feed li span { color: var(--muted); }
+.draw-feed li.got { border-color: var(--good); color: var(--good); font-weight: 700; }
+.draw-done .type-answer { margin: 0; }
+@media (max-width: 900px) {
+  .draw-stage { grid-template-columns: minmax(0, 1fr); }
+  .draw-board { width: 100%; }
+  .draw-hint { margin-left: 0; }
+}
+
+.draw-word { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 11vw, 54px); line-height: 1.05; background: var(--paper); padding: 10px 22px; border-radius: 18px; box-shadow: 0 0 0 3px var(--ink); text-transform: capitalize; }
+.draw-phone { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+.draw-phone-word { display: flex; align-items: baseline; gap: 10px; justify-content: center; }
+.draw-phone-word span { font-weight: 700; color: var(--muted); }
+.draw-phone-word b { font-family: var(--font-display); font-size: 30px; text-transform: capitalize; }
+.drawpad { display: grid; gap: 10px; }
+.drawpad .sketch { border-radius: 14px; }
+.drawpad-tools { display: grid; gap: 10px; }
+.drawpad-colors { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.drawpad-colors button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(0,0,0,.25); cursor: pointer; padding: 0; }
+.drawpad-colors button.on { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--ink); }
+.drawpad-colors button.eraser { background: repeating-linear-gradient(45deg, #fff 0 5px, #e5e5e5 5px 10px) !important; }
+.drawpad-row { display: flex; gap: 8px; justify-content: center; align-items: center; }
+.drawpad-sizes { display: flex; gap: 6px; }
+.drawpad-sizes button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); cursor: pointer; }
+.drawpad-sizes button.on { border-color: var(--ink); }
+.drawpad-sizes span { border-radius: 50%; display: block; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+.drawpad-btn { font: inherit; font-weight: 700; height: 44px; padding: 0 16px; border-radius: 12px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
+.drawpad-btn:disabled { opacity: .4; cursor: default; }
+.draw-phone-feed { margin: 0; text-align: center; color: var(--muted); font-size: 15px; min-height: 1.4em; }
+.draw-phone-feed b { color: var(--ink); }
+.draw-phone-who { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; text-align: center; }
+.draw-phone-hint { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 8vw, 38px); letter-spacing: .06em; text-align: center; white-space: pre-wrap; word-break: break-word; padding: 18px 8px; background: var(--paper); border-radius: 18px; }
+.draw-guess { display: flex; gap: 8px; }
+.draw-guess input { flex: 1; min-width: 0; font: inherit; font-size: 20px; padding: 14px 16px; border-radius: 16px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
+.draw-note { margin: 0; text-align: center; font-weight: 700; }
+.draw-note.close { color: var(--butter-ink); }
+.draw-note.close::before { content: '🔥 '; }
+.draw-note.wrong { color: var(--muted); }
+.draw-note.err { color: var(--bad); }
+.draw-tip { text-align: center; margin: 0; font-size: 14px; }
+.phone main:has(> .draw-phone) { overflow: clip auto; }
+.stage-mark { display: block; flex: none; width: 48px; height: 48px; }
+@media (max-width: 760px) { .stage-mark { width: 40px; height: 40px; } }
+
+/* ---------- Admin in the site look (app/admin/page.tsx wraps it in .site): cream, ink rules, offset shadows, poster headings.
+   The chart series colours (--c1…--c6) are unchanged: they're validated for colour-blind separation on white. ---------- */
+.adm-site { --poster: var(--font-poster), var(--font-display), sans-serif; }
+.adm-site .adm { max-width: 1240px; padding: 34px 28px 70px; gap: 24px; }
+.adm-bar { border-bottom: 3px solid var(--ink); background: var(--cream); position: sticky; top: 0; z-index: 40; }
+.adm-site .adm-top { max-width: 1240px; margin: 0 auto; padding: 12px 28px; }
+.adm-mark { display: block; line-height: 0; }
+.adm-mark img { display: block; }
+.adm-tag { display: inline-flex; background: var(--yolk); border: 2px solid var(--ink); border-radius: 6px; padding: 4px 12px; rotate: -2deg;
+  font-weight: 800; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
+.adm-site .adm-who { color: #4a4538; font-weight: 600; }
+.adm-out { font: inherit; font-weight: 800; font-size: 14px; color: #fff; background: var(--ink); border: 0; border-radius: 10px; padding: 9px 16px;
+  box-shadow: 3px 3px 0 var(--coral); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.adm-out:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--coral); }
+
+.adm-head { display: flex; align-items: end; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; padding-bottom: 22px; border-bottom: 3px solid var(--ink); }
+.adm-head h1 { margin: 0; font-family: var(--poster); font-stretch: 66%; font-weight: 900; text-transform: uppercase; font-size: clamp(48px, 7vw, 96px); line-height: .86; letter-spacing: 0; }
+.adm-head h1 em { font: inherit; font-style: normal; color: var(--coral); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+.adm-head-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.adm-site .adm-tabs { display: inline-flex; gap: 4px; padding: 4px; border: 2.5px solid var(--ink); border-radius: 999px; background: #fff; }
+.adm-site .adm-tabs button { margin: 0; border: 0; border-radius: 999px; padding: 8px 18px; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+.adm-site .adm-tabs button.on { background: var(--ink); color: #fff; }
+.adm-site .adm-badge { background: var(--coral); color: var(--ink); border: 1.5px solid var(--ink); }
+.adm-site .adm-tabs button.on .adm-badge { border-color: #fff; }
+.adm-site .rp { background: #fff; box-shadow: none; border: 2.5px solid var(--ink); }
+.adm-site .rp-trigger { background: var(--yolk); box-shadow: inset 0 0 0 2px var(--ink); }
+.adm-site .rp-pop { box-shadow: 0 0 0 2.5px var(--ink), 8px 8px 0 var(--ink); }
+.adm-site .rp-row > [role=gridcell][aria-selected=true] { background: var(--yolk); }
+
+.adm-site .adm-kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+.adm-site .adm-kpi { background: #fff; border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); padding: 16px 18px 18px; gap: 6px; }
+.adm-site .adm-kpi:nth-child(6n+1) { background: var(--yolk); }
+.adm-site .adm-kpi-name { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.adm-site .adm-kpi b { font-family: var(--poster); font-stretch: 72%; font-weight: 900; font-size: 54px; line-height: .9; letter-spacing: 0; }
+.adm-site .adm-kpi-note, .adm-site .adm-delta small { color: #4a4538; }
+.adm-site .adm-delta.up { color: #1d7a3e; }
+.adm-site .adm-delta.down { color: #b4302a; }
+
+.adm-site .adm-grid { gap: 24px; }
+.adm-site .adm-card { background: #fff; border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--ink); padding: 20px 22px; }
+.adm-site .adm-card-head { padding-bottom: 12px; margin-bottom: 14px; border-bottom: 2px dashed var(--ink); }
+.adm-site .adm-card-head h2 { margin: 0; font-family: var(--poster); font-stretch: 72%; font-weight: 900; text-transform: uppercase; font-size: 30px; line-height: .95; letter-spacing: 0; }
+.adm-site .adm-card-head p, .adm-site .adm-empty, .adm-site .adm-foot { color: #4a4538; }
+.adm-site .adm-table th { color: var(--ink); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; border-bottom: 2px solid var(--ink); background: #fff; }
+.adm-site .adm-table td { border-bottom: 1px solid #eadfcb; }
+.adm-site .adm-table code { font-size: 13px; }
+.adm-site .adm-tip { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); border-radius: 12px; }
+
+.adm-site .adm-seg { background: #fff; box-shadow: none; border: 2.5px solid var(--ink); }
+.adm-site .adm-fb-list { gap: 16px; }
+.adm-site .adm-fb-kind { border: 1.5px solid var(--ink); }
+.adm-site .adm-fb-kind.idea { background: var(--mint-hi); }
+.adm-site .adm-fb-kind.bug { background: var(--coral); }
+.adm-site .adm-fb-item.done { opacity: 1; box-shadow: none; border-style: dashed; background: transparent; }
+.adm-site .adm-fb-item.done .adm-fb-msg { color: #4a4538; }
+
+.adm-site .adm-signin { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; padding: 24px; }
+.adm-site .adm-signin-card { max-width: 420px; padding: 32px 30px; gap: 14px; box-shadow: 8px 8px 0 var(--ink); }
+.adm-site .adm-signin-card h1 { margin: 0; font-family: var(--poster); font-stretch: 66%; font-weight: 900; text-transform: uppercase; font-size: 72px; line-height: .86; }
+.adm-site .adm-signin-card p { color: #4a4538; }
+
+@media (max-width: 640px) {
+  .adm-site .adm { padding: 24px 16px 50px; gap: 20px; }
+  .adm-site .adm-top { padding: 10px 16px; }
+  .adm-site .adm-who span { display: none; }
+  .adm-site .adm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .adm-site .adm-kpi { box-shadow: 4px 4px 0 var(--ink); padding: 12px 14px 14px; }
+  .adm-site .adm-kpi b { font-size: 40px; }
+  .adm-site .adm-card { padding: 16px; box-shadow: 4px 4px 0 var(--ink); }
+  .adm-head-tools { width: 100%; }
 }

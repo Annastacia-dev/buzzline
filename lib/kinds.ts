@@ -27,6 +27,8 @@ export const pictureShare = (count: number, percent: number) =>
 export const kindOf = (q: Pick<Question, 'kind'>): QuestionKind => q.kind ?? 'choice';
 /** Kinds the server marks right (0) or wrong (1) itself, from typed text or an order. */
 export const checkedKinds: QuestionKind[] = ['type', 'order'];
+/** Kinds whose reveal shows right / wrong and the solution, not a bar per answer. */
+export const solvedKinds: QuestionKind[] = ['type', 'order', 'draw'];
 
 /** Lower case, no accents or punctuation, no leading "the/a/an", single spaces. */
 export function normalize(s: string) {
@@ -35,7 +37,7 @@ export function normalize(s: string) {
     .replace(/^(the|a|an) /, '');
 }
 
-function distance(a: string, b: string) {
+export function distance(a: string, b: string) {
   if (Math.abs(a.length - b.length) > 2) return 99;
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
@@ -105,7 +107,7 @@ export function choiceFor(q: Question, sub: Submission, seed: string): number | 
 /** What a screen may show of a question's answers before the reveal: nothing for typed ones, shuffled for order. */
 export function answersShown(q: Question, seed: string): string[] {
   const kind = kindOf(q);
-  if (kind === 'type') return [];
+  if (kind === 'type' || kind === 'draw') return [];
   if (kind === 'order') return orderShown(q.answers.length, seed).map(i => q.answers[i]);
   return q.answers;
 }
@@ -116,8 +118,9 @@ export const shuffleSeed = (where: string, qi: number) => `${where}:${qi}`;
 /** Checks the answers of one question for its kind. Returns an error message or null. */
 export function kindError(q: Question, n: number): string | null {
   const kind = kindOf(q);
-  if (!KINDS.some(k => k.id === kind)) return `Question ${n} has an unknown type`;
   const filled = Array.isArray(q.answers) ? q.answers.map(a => String(a ?? '').trim()) : [];
+  if (kind === 'draw') return filled.length === 1 && filled[0] && filled[0].length <= 40 ? null : `Round ${n} needs a word to draw`;
+  if (!KINDS.some(k => k.id === kind)) return `Question ${n} has an unknown type`;
   if (kind === 'type') {
     if (filled.length < 1 || filled.length > 4 || filled.some(a => !a)) return `Question ${n} needs 1–4 accepted answers`;
     return null;

@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, refreshGame, Shape, useGameStream, useNow, usePreload, useSteadyTimes, type Stamped } from '@/lib/client';
 import { Music, Sound, SoundToggle } from '@/lib/sound';
+import { DrawGetReady, DrawReveal, DrawRound } from './DrawScreens';
 import { FullscreenToggle, useFullscreenKey } from '@/lib/fullscreen';
 import { CalmToggle } from '@/lib/calm';
 import { Avatar } from '@/lib/avatars';
@@ -27,7 +28,7 @@ import type { TeamScore } from '@/lib/types';
 
 
 /** `quizId` and `playId`: which quiz this is and which game, to count the game on the quiz once it reaches the podium. */
-type HostSession = { pin: string; token: string; quizId?: string; playId?: string };
+type HostSession = { pin: string; token: string; quizId?: string; playId?: string; mode?: 'draw' };
 
 export default function HostPage() {
   const [session, setSession] = useState<HostSession | null>(null);
@@ -51,7 +52,8 @@ export default function HostPage() {
     } catch (e) { setError((e as Error).message); }
   }
 
-  function leave() { sessionStorage.removeItem('bz.host'); setSession(null); }
+  // A Draw & Guess game was set up on /draw: that's where the host goes back to.
+  function leave() { sessionStorage.removeItem('bz.host'); if (session?.mode === 'draw') location.assign('/draw'); else setSession(null); }
 
   // Render a loading shell (not null) before the session is read, so the server has something to prerender.
   if (!ready) return <div className="center" aria-busy="true"><div className="spinner" /></div>;
@@ -107,9 +109,10 @@ function Stage({ session, onLeave }: { session: HostSession; onLeave: () => void
     <div className="stage" data-theme={h.theme}>
       <SeasonalEffect effect={h.effect} fall={h.fall} />
       <div className="stage-top">
-        <div className="logo">Buzzline<span className="dot" /></div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- the Buzzline mark is a small static SVG */}
+        <img className="stage-mark" src="/brand/buzzline-mark.svg" alt="Buzzline" width={48} height={48} />
         <div className="stage-controls">
-          {h.qIndex >= 0 && <span className="pill">Question {Math.min(h.qIndex + 1, h.total)} / {h.total}</span>}
+          {h.qIndex >= 0 && <span className="pill">{h.mode === 'draw' ? 'Drawing' : 'Question'} {Math.min(h.qIndex + 1, h.total)} / {h.total}</span>}
           <span className="pill">PIN {h.pin}</span>
           <button type="button" className={`pill auto-toggle ${auto ? 'on' : ''}`} aria-pressed={auto} onClick={() => setAuto(!auto)}
             title="Move on automatically after each answer reveal and scoreboard">
@@ -363,9 +366,9 @@ function QuestionScreen({ h, act, busy }: ScreenProps) {
           <Doodle theme={h.theme} name="sparkles" size={90} className="float" style={{ top: '10%', left: '9%' }} />
         </>}
         <div style={{ display: 'grid', gap: 18, justifyItems: 'center', padding: 24, position: 'relative' }}>
-          <span className="pill">{h.total} question{h.total === 1 ? '' : 's'} · {h.players.length} player{h.players.length === 1 ? '' : 's'}</span>
+          <span className="pill">{h.total} {h.draw ? 'drawing' : 'question'}{h.total === 1 ? '' : 's'} · {h.players.length} player{h.players.length === 1 ? '' : 's'}</span>
           <h1 style={{ fontSize: 'clamp(36px, 6vw, 84px)', maxWidth: 1100 }}>{h.title}</h1>
-          <p className="intro-sub">Phones ready? The first question is coming in…</p>
+          <p className="intro-sub">{h.draw ? 'Phones ready? The first drawing is coming up…' : 'Phones ready? The first question is coming in…'}</p>
           <Scallop color="var(--paper)" size={210} key={introLeft} className="pop" aria-live="off">
             <span className="bignum" style={{ fontSize: 110 }}>{introLeft}</span>
           </Scallop>
@@ -375,6 +378,12 @@ function QuestionScreen({ h, act, busy }: ScreenProps) {
         </div>
       </div>
     );
+  }
+
+  if (h.draw && startsIn > 0) return <DrawGetReady h={h} n={Math.ceil(startsIn / 1000)} />;
+  if (h.draw) {
+    return <DrawRound h={h} onSkip={() => act('skip')} skipping={busy === 'skip'}
+      ring={left <= 0 && extraLeft > 0 ? <Ring left={extraLeft} total={q.time * 500} label="Extra time" /> : <Ring left={left} total={q.time * 1000} />} />;
   }
 
   if (startsIn > 0) {
@@ -433,6 +442,9 @@ function Reveal({ h, act, busy, auto, autoSecs = DEFAULT_AUTO_SECS }: ScreenProp
   useEffect(() => { const t = setTimeout(() => setGrow(true), 50); return () => clearTimeout(t); }, []);
 
   const poll = q.kind === 'poll';
+  if (h.draw) {
+    return <DrawReveal h={h} next={<NextButton label={h.qIndex + 1 >= h.total ? 'Final results →' : 'Scoreboard →'} act={act} busy={busy} auto={auto} secs={autoSecs} />} />;
+  }
   if (h.solution) {
     // Type and order questions: how many got it, and the answer itself.
     const [right = 0, wrong = 0] = dist;
@@ -520,7 +532,7 @@ function Leaderboard({ h, act, busy, auto, autoSecs = DEFAULT_AUTO_SECS }: Scree
           </div>
         ))}
       </div>
-      <div style={{ textAlign: 'right' }}><NextButton label="Next question →" act={act} busy={busy} auto={auto} secs={autoSecs} /></div>
+      <div style={{ textAlign: 'right' }}><NextButton label={h.mode === 'draw' ? 'Next drawing →' : 'Next question →'} act={act} busy={busy} auto={auto} secs={autoSecs} /></div>
     </>
   );
 }
@@ -687,7 +699,7 @@ function Podium({ h, onLeave, onReport }: { h: Stamped<HostView>; onLeave: () =>
         {finished
           ? <span style={{ display: 'inline-flex', gap: 10 }}>
               <button className="btn light rise" onClick={onReport}>See analytics</button>
-              <button className="btn rise" onClick={onLeave}>Back to my quizzes</button>
+              <button className="btn rise" onClick={onLeave}>{h.mode === 'draw' ? 'Play again' : 'Back to my quizzes'}</button>
             </span>
           : <button className="btn ghost small" onClick={skip}>Skip reveal →</button>}
       </div>

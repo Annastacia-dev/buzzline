@@ -41,10 +41,16 @@ async function send(pin: string, ping: Ping) {
   await Promise.all(jobs.map(([name, body]) => broadcast(name, body)));
 }
 
-async function broadcast(name: string, body: object) {
+/** Sends one event on a game channel after the response, e.g. a Draw & Guess guess for the big screen's feed. */
+export function sendEvent(name: string, event: string, body: object) {
+  const go = () => broadcast(name, body, event);
+  try { after(go); } catch { void go(); }
+}
+
+async function broadcast(name: string, body: object, event = 'update') {
   const channel = db().channel(name);
   try {
-    const res = await channel.httpSend('update', body);
+    const res = await channel.httpSend(event, body);
     if (!res.success) console.error('Realtime broadcast failed', res.status, res.error);
   } catch (e) {
     console.error('Realtime broadcast failed', e);
