@@ -189,6 +189,13 @@
 .bandHead p { margin: 0; font-size: 19px; line-height: 1.5; opacity: .85; }
 .picker { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: start; }
 .pickerStage .theme { margin: 0; display: grid; gap: 18px; }
+/* Which game the theme previews show. */
+.pickerGames { display: flex; flex-wrap: wrap; gap: 4px; justify-self: start; width: fit-content; margin-bottom: 16px; padding: 4px; border: 2px solid var(--cream); border-radius: 999px; }
+.pickerGames button { border: 0; background: none; color: var(--cream); font: inherit; font-weight: 700; font-size: 14px; padding: 7px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.pickerGames button:hover { background: rgba(255, 243, 223, .12); }
+.pickerGames button[aria-pressed=true] { background: var(--cream); color: var(--ink); }
+.pickerStage:not([data-game=quiz]) [data-g=quiz], .pickerStage:not([data-game=draw]) [data-g=draw], .pickerStage:not([data-game=who]) [data-g=who],
+.pickerStage:not([data-game]) [data-g]:not([data-g=quiz]) { display: none; }
 .pickerStage .themeStage { min-height: 460px; border-radius: 22px; }
 .pickerStage figcaption h4 { margin: 0 0 6px; font-family: var(--font-display); font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
 .pickerStage figcaption p { margin: 0; line-height: 1.55; opacity: .78; max-width: 560px; }
@@ -248,6 +255,11 @@
 .faqList summary:hover span { background: var(--yolk); }
 .faqList details[open] summary span { transform: rotate(45deg); background: var(--coral); }
 .faqList details p { margin: 0 0 24px; line-height: 1.65; max-width: 700px; color: #3f3a2f; }
+.faqList details p:has(+ ul) { margin-bottom: 10px; }
+.faqList details ul { margin: 0 0 24px; padding-left: 22px; display: grid; gap: 8px; max-width: 700px; line-height: 1.6; color: #3f3a2f; }
+.faqList details ul:has(+ p) { margin-bottom: 14px; }
+.faqList details li::marker { color: var(--coral); }
+.faqList details li b { color: var(--ink); }
 
 /* ---------- closing ---------- */
 .closing { background: var(--coral); border-top: var(--rule); padding-block: 100px 110px; }
@@ -330,6 +342,16 @@
 .liveTiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .liveTiles :global(.tile) { min-height: 54px; padding: 8px 10px 8px 8px; font-size: 15px; gap: 8px; border-radius: 20px; }
 .liveTiles :global(.tile .shape) { width: 16px; height: 16px; padding: 6px; }
+.liveBlanks { font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: .14em; }
+/* On the theme's own paper, so the theme's ink colours show up on light and dark themes alike. */
+.liveSketch { height: 132px; background: transparent; border: 2px solid var(--ink); border-radius: 14px; display: grid; place-items: center; overflow: hidden; }
+.liveSketch svg { width: 100%; height: 118px; fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.liveGuesses { display: flex; flex-wrap: wrap; gap: 6px; }
+.liveGuesses :global(.pill) { font-size: 12px; }
+.liveWhoQ { font-weight: 700; font-size: 14px; color: var(--muted); }
+.liveQuote { min-height: 0; padding: 12px 14px; border-radius: 18px; font-family: var(--font-display); font-weight: 800; font-size: 17px; line-height: 1.15; letter-spacing: -0.02em; }
+.liveSuspects { display: flex; justify-content: space-around; }
+.liveSuspects span { display: grid; justify-items: center; gap: 4px; font-weight: 700; font-size: 13px; }
 .themeStage[data-theme=glass] { background: var(--glass-wash); }
 .themeStage[data-theme=toybox] { background: var(--clay-wash); }
 .themeStage[data-theme=chalkboard] {

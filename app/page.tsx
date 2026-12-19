@@ -3,7 +3,7 @@ import { Shape } from '@/lib/client';
 import { Scallop } from '@/lib/deco';
 import { Avatar } from '@/lib/avatars';
 import { Doodle } from '@/lib/doodles';
-import { FAQ, FEATURES, SITE, SITE_URL } from '@/lib/site';
+import { FAQ, FEATURES, SITE, SITE_URL, faqText } from '@/lib/site';
 import { THEMES, THEME_GROUPS, hasDoodles, type ThemeId } from '@/lib/themes';
 import PlayDemo from './PlayDemo';
 import QuickJoin from './QuickJoin';
@@ -51,12 +51,17 @@ const jsonLd = {
     },
     {
       '@type': 'FAQPage', '@id': `${SITE_URL}/#faq`,
-      mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: faqText(f) } })),
     },
   ],
 };
 
-// One theme's sample question, dressed in that theme, for the theme picker.
+// Draw & Guess and Who Said It in every theme: the same house and the same answer, so only the look changes.
+const HOUSE = ['M60 62h80v52H60z', 'M50 64 100 24l50 40', 'M92 114V88h16v26', 'M70 74h14v12H70z', 'M116 74h14v12h-14z', 'M124 40V26h10v22'];
+const INKS = ['var(--ink)', 'var(--pink-ink)', 'var(--lilac-ink)', 'var(--ink)', 'var(--sage-ink)', 'var(--butter-ink)'];
+const SUSPECTS = [{ name: 'Maya', avatar: 3 }, { name: 'Theo', avatar: 9 }, { name: 'Priya', avatar: 13 }];
+
+// One theme's sample of each game, dressed in that theme, for the theme picker; the picker shows the game picked.
 function ThemePreview({ id, i }: { id: ThemeId; i: number }) {
   const t = THEMES.find(x => x.id === id)!, ex = themeSamples[id];
   return (
@@ -65,12 +70,26 @@ function ThemePreview({ id, i }: { id: ThemeId; i: number }) {
         {!hasDoodles(id)
           ? <Scallop color="var(--pink)" size={120} rotate={-18} className={styles.themeDeco} />
           : <Doodle theme={id} name="mascot" size={66} className={`bob ${styles.themeMascot}`} />}
-        <div className={`card ${styles.themeCard}`}>
+        <div className={`card ${styles.themeCard}`} data-g="quiz">
           <div className={styles.liveTop}><span className="pill dark">Q {(i % 12) + 1} / 12</span><span className={styles.liveTimer}>{6 + (i * 7) % 11}</span></div>
           <div className={styles.liveQ}>{ex.q}</div>
           <div className={styles.liveTiles}>
             {ex.answers.map((a, j) => <div key={a} className={`tile c${j} ${j === ex.right ? 'right' : ''}`}><Shape i={j} />{a}</div>)}
           </div>
+        </div>
+        <div className={`card ${styles.themeCard}`} data-g="draw">
+          <div className={styles.liveTop}><span className="pill dark">Maya is drawing</span><span className={styles.liveTimer}>{12 + (i * 5) % 40}</span></div>
+          <div className={styles.liveBlanks}>H _ _ _ _</div>
+          <div className={styles.liveSketch}>
+            <svg viewBox="40 16 130 104">{HOUSE.map((d, j) => <path key={d} d={d} stroke={INKS[j]} />)}</svg>
+          </div>
+          <div className={styles.liveGuesses}><span className="pill">Theo: a tent?</span><span className="pill">Priya got it!</span></div>
+        </div>
+        <div className={`card ${styles.themeCard}`} data-g="who">
+          <div className={styles.liveTop}><span className="pill dark">Round {(i % 8) + 1} / 8</span><span className={styles.liveTimer}>{5 + (i * 3) % 15}</span></div>
+          <div className={styles.liveWhoQ}>Your hidden talent?</div>
+          <div className={`tile c1 ${styles.liveQuote}`}>“I can peel an orange in one go with my eyes shut”</div>
+          <div className={styles.liveSuspects}>{SUSPECTS.map(s => <span key={s.name}><Avatar i={s.avatar} size={38} />{s.name}</span>)}</div>
         </div>
       </div>
       <figcaption>
@@ -260,6 +279,8 @@ export default function Landing() {
             <details key={f.q} open={i === 0}>
               <summary><h3>{f.q}</h3><span aria-hidden /></summary>
               <p>{f.a}</p>
+              {f.list && <ul>{f.list.map(l => { const at = l.indexOf(': '); return <li key={l}><b>{l.slice(0, at)}:</b> {l.slice(at + 2)}</li>; })}</ul>}
+              {f.after && <p>{f.after}</p>}
             </details>
           ))}
         </div>

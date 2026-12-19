@@ -39,14 +39,21 @@ export const FEATURES = [
   'Sync link: the same quizzes on every device, with no account',
 ];
 
-export const FAQ: { q: string; a: string }[] = [
+/** FAQ entries. An answer can have points (`list`, each "Name: text") and a line after them (`after`). */
+export const FAQ: { q: string; a: string; list?: string[]; after?: string }[] = [
   {
     q: 'What is Buzzline?',
     a: 'Buzzline is a set of free party games for parties, team socials, classrooms and family nights. The host puts the game on a big screen (a TV, projector or shared video call), and everyone plays at the same time from their own phone. A leaderboard keeps the room competitive.',
   },
   {
     q: 'Which games can we play?',
-    a: 'Three, with more on the way. Buzzquiz: a quiz with questions on the big screen, and quicker right answers score more. Draw & Guess: players take turns drawing a secret word with their finger while everyone races to guess it. Who Said It: everyone answers a few questions about themselves, then guesses who wrote each answer. AI can write the questions or words for any of them from a topic.',
+    a: 'Three, with more on the way:',
+    list: [
+      'Buzzquiz: a quiz with questions on the big screen, and quicker right answers score more.',
+      'Draw & Guess: players take turns drawing a secret word with their finger while everyone races to guess it.',
+      'Who Said It: everyone answers a few questions about themselves, then guesses who wrote each answer.',
+    ],
+    after: 'AI can write the questions or words for any of them from a topic.',
   },
   {
     q: 'Do players need to download an app or create an account?',
@@ -101,3 +108,6 @@ export const FAQ: { q: string; a: string }[] = [
     a: 'Yes. Hosting and playing are free.',
   },
 ];
+
+/** An FAQ answer as plain text, its points included. */
+export const faqText = (f: (typeof FAQ)[number]) => [f.a, ...(f.list ?? []), f.after ?? ''].join(' ').trim();

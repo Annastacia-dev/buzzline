@@ -5,13 +5,15 @@ import styles from './landing.module.css';
 type Group = { id: string; name: string; themes: { id: string; name: string; swatch: readonly string[] }[] };
 
 /**
- * One sample question and every theme's name beside it: picking a name re-dresses the same screen. The previews are
- * rendered on the server, one per theme in the groups' order, and only the picked one is shown.
+ * A sample of a game and every theme's name beside it: picking a name re-dresses the same screen, and the switch above
+ * it changes the game. The previews are rendered on the server, one per theme in the groups' order, each with a card
+ * for every game; only the picked theme and game are shown.
  */
 export default function ThemePicker({ groups, first, children }: { groups: Group[]; first: string; children: ReactNode }) {
   const ids = groups.flatMap(g => g.themes.map(t => t.id));
   const previews = Children.toArray(children);
   const [at, setAt] = useState(first);
+  const [game, setGame] = useState<'quiz' | 'draw' | 'who'>('quiz');
   const shuffle = () => {
     const others = ids.filter(id => id !== at);
     setAt(others[Math.floor(Math.random() * others.length)]);
@@ -19,7 +21,12 @@ export default function ThemePicker({ groups, first, children }: { groups: Group
 
   return (
     <div className={styles.picker}>
-      <div className={styles.pickerStage}>
+      <div className={styles.pickerStage} data-game={game}>
+        <div className={styles.pickerGames} role="group" aria-label="Game to preview">
+          {([['quiz', 'Buzzquiz'], ['draw', 'Draw & Guess'], ['who', 'Who Said It']] as const).map(([id, name]) => (
+            <button key={id} type="button" aria-pressed={game === id} onClick={() => setGame(id)}>{name}</button>
+          ))}
+        </div>
         {previews.map((p, i) => <div key={ids[i]} hidden={ids[i] !== at}>{p}</div>)}
       </div>
       <div className={styles.pickerList}>
