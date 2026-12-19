@@ -8,17 +8,18 @@ export const SITE_URL = (
 
 export const SITE = {
   name: 'Buzzline',
-  title: 'Buzzline: free live multiplayer quiz game',
-  tagline: 'Quiz night, just for your crowd.',
+  title: 'Buzzline: free party games for every get-together',
+  tagline: 'Party games for every get-together.',
   description:
-    'Host a live quiz on the big screen while everyone answers from their phones. Free, with no app or accounts: share a 6-digit PIN, race the clock and climb the leaderboard.',
+    'Free party games for your social gatherings: live quizzes, Draw & Guess and Who Said It. Put the game on the big screen and everyone plays from their phone, with no app or accounts: just share a 6-digit PIN.',
   keywords: [
-    'live quiz game', 'multiplayer quiz', 'quiz maker', 'trivia night', 'pub quiz', 'classroom quiz',
+    'party games', 'group games', 'icebreaker game', 'drawing game', 'live quiz game', 'multiplayer quiz', 'quiz maker', 'trivia night', 'pub quiz', 'classroom quiz',
     'Kahoot alternative', 'AI quiz generator', 'team building game', 'free quiz app', 'quiz with game PIN',
   ],
 };
 
 export const FEATURES = [
+  'Three games: Buzzquiz (live quizzes), Draw & Guess (players take turns drawing on their phone) and Who Said It (guess who wrote each answer)',
   'Live hosting: questions on a shared screen, answers from any phone browser',
   'Join with a 6-digit game PIN or QR code and a nickname: no app, no account',
   'Speed scoring (500 to 1,000 points per right answer), streak bonuses up to +500 and 2× double-points questions',
@@ -41,7 +42,11 @@ export const FEATURES = [
 export const FAQ: { q: string; a: string }[] = [
   {
     q: 'What is Buzzline?',
-    a: 'Buzzline is a free live multiplayer quiz game for the web. The host shows questions on a big screen (a TV, projector or shared video call), and players answer at the same time from their own phones. Quicker right answers score more points, and a leaderboard after every question keeps the room competitive.',
+    a: 'Buzzline is a set of free party games for parties, team socials, classrooms and family nights. The host puts the game on a big screen (a TV, projector or shared video call), and everyone plays at the same time from their own phone. A leaderboard keeps the room competitive.',
+  },
+  {
+    q: 'Which games can we play?',
+    a: 'Three, with more on the way. Buzzquiz: a quiz with questions on the big screen, and quicker right answers score more. Draw & Guess: players take turns drawing a secret word with their finger while everyone races to guess it. Who Said It: everyone answers a few questions about themselves, then guesses who wrote each answer. AI can write the questions or words for any of them from a topic.',
   },
   {
     q: 'Do players need to download an app or create an account?',
