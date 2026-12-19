@@ -6,7 +6,7 @@ export function GET() {
 
 > ${SITE.description}
 
-${SITE.name} is a web app for running live quiz games, like a game show in the room or on a video call. A host puts the questions on a shared screen; every player answers on their own phone at the same time, and faster right answers score more.
+${SITE.name} is a web app for live party games (Buzzquiz, Draw & Guess and Who Said It), like a game show in the room or on a video call. A host puts the game on a shared screen; every player plays on their own phone at the same time.
 
 ## How it works
 
@@ -33,7 +33,7 @@ ${FEATURES.map(f => `- ${f}`).join('\n')}
 
 ## FAQ
 
-${FAQ.map(f => `### ${f.q}\n\n${f.a}`).join('\n\n')}
+${FAQ.map(f => `### ${f.q}\n\n${f.a}${f.list ? `\n\n${f.list.map(l => `- ${l}`).join('\n')}` : ''}${f.after ? `\n\n${f.after}` : ''}`).join('\n\n')}
 `;
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }
