@@ -47,7 +47,7 @@ export function SiteFooter() {
         <Link href="/#faq">FAQ</Link>
         <Link href="/feedback">Send feedback</Link>
       </nav>
-      <span>Made for classrooms, team socials and quiz nights.</span>
+      <span>Party games for every get-together.</span>
     </footer>
   );
 }

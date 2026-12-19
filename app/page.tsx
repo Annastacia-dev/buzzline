@@ -30,10 +30,10 @@ const ROOMS = [
 
 const FACTS = [
   { big: 'Free', small: 'to host and to play' },
+  { big: '3', small: 'games, with more on the way' },
   { big: '500', small: 'players in one game' },
   { big: '0', small: 'apps to download' },
-  { big: '1,000', small: 'points for the fastest right answer' },
-  { big: '2×', small: 'double-points questions' },
+  { big: '1 min', small: 'from idea to PIN' },
 ];
 
 // Structured data for search engines and AI answer engines: the app itself, the site, and the FAQ below.
@@ -43,11 +43,11 @@ const jsonLd = {
     { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: SITE.name, url: SITE_URL, description: SITE.description, inLanguage: 'en' },
     {
       '@type': 'WebApplication', '@id': `${SITE_URL}/#app`, name: SITE.name, url: SITE_URL, description: SITE.description,
-      applicationCategory: 'GameApplication', applicationSubCategory: 'Quiz game', operatingSystem: 'Any (web browser)',
+      applicationCategory: 'GameApplication', applicationSubCategory: 'Party game', operatingSystem: 'Any (web browser)',
       browserRequirements: 'Requires a modern web browser with JavaScript', isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       featureList: FEATURES, image: `${SITE_URL}/share/home.jpg`, screenshot: `${SITE_URL}/share/home.jpg`,
-      audience: { '@type': 'Audience', audienceType: 'Teachers, event hosts, teams and friends running quiz nights' },
+      audience: { '@type': 'Audience', audienceType: 'Friends, families, teams, teachers and event hosts at social gatherings' },
     },
     {
       '@type': 'FAQPage', '@id': `${SITE_URL}/#faq`,
@@ -94,11 +94,11 @@ export default function Landing() {
       <header className={`${styles.wrap} ${styles.hero}`}>
         <div className={styles.heroText}>
           <p className={styles.stamp}>Free <i /> No app <i /> No sign-up</p>
-          <h1><span>Who here</span> <span>knows the</span> <span className={styles.hl}>most?</span></h1>
-          <p className={styles.lede}>Type any topic and Buzzline writes the quiz. Put it on the big screen, everyone answers on their own phone, and the scoreboard settles it.</p>
+          <h1><span>Games for</span> <span>every</span> <span className={styles.hl}>get-together</span></h1>
+          <p className={styles.lede}>Quizzes, drawing and guessing games for parties, team socials, classrooms and family nights. Put the game on the big screen, everyone plays on their own phone, and the scoreboard settles it.</p>
           <TopicStart id="topic-hero" />
           <div className={styles.heroMore}>
-            <Link href="/host" className={styles.under}>or write your own questions</Link>
+            <a href="#games" className={styles.under}>or pick another game</a>
             <QuickJoin />
           </div>
         </div>
@@ -112,7 +112,7 @@ export default function Landing() {
 
       {/* ---------- ticker of topics, each a shortcut into the AI writer ---------- */}
       <div className={styles.ticker}>
-        <span className={styles.tickerLabel}>Try</span>
+        <span className={styles.tickerLabel}>Quiz ideas</span>
         <div className={styles.tickerRun}>
           {[0, 1].map(k => (
             <div key={k} className={styles.tickerTrack} aria-hidden={k === 1 || undefined}>
@@ -132,7 +132,7 @@ export default function Landing() {
             </div>
             <div className={styles.gameText}>
               <span className={styles.gameTag}>The classic</span>
-              <h3>Quiz</h3>
+              <h3>Buzzquiz</h3>
               <p>Type a topic or write your own questions. Everyone answers on their phone, quick right answers score more, and the podium settles it.</p>
               <Link href="/host" className={styles.gameGo}>Host a quiz <span aria-hidden>→</span></Link>
             </div>
@@ -185,8 +185,8 @@ export default function Landing() {
         <ol>
           <li>
             <span className={styles.num}>01</span>
-            <h3>Type a topic</h3>
-            <p>Claude writes up to 20 questions in seconds: multiple choice, true or false, typed answers and put-in-order. Change anything you like, or write them all yourself.</p>
+            <h3>Pick a game</h3>
+            <p>Buzzquiz, Draw &amp; Guess or Who Said It. Type a topic and AI writes the questions or words in seconds, use a ready-made pack, or write your own.</p>
             <div className={styles.mockTopic} aria-hidden><span>Dinosaurs</span><b>10 questions · mixed</b><i /><i /><i /></div>
           </li>
           <li>
@@ -203,7 +203,7 @@ export default function Landing() {
           <li>
             <span className={styles.num}>03</span>
             <h3>Share the PIN</h3>
-            <p>Players join from any phone browser with a nickname. Quicker right answers score more, and the podium waits at the end.</p>
+            <p>Everyone joins from their phone browser with a nickname. Quick answers and good guesses score, and the podium waits at the end.</p>
             <div className={styles.mockPin} aria-hidden>
               <div>{'482913'.split('').map((d, i) => <b key={i}>{d}</b>)}</div>
               <span>{[3, 9, 13, 0, 20, 5].map(a => <Avatar key={a} i={a} size={30} />)}<em>+ 26 joined</em></span>
@@ -216,8 +216,8 @@ export default function Landing() {
       <section id="themes" className={styles.themesBand}>
         <div className={styles.wrap}>
           <div className={styles.bandHead}>
-            <h2 className={styles.poster}>One quiz.<br />{THEMES.length} looks.</h2>
-            <p>Same questions, a different room. Pick a name to re-dress the screen, the way it’ll look on the night.</p>
+            <h2 className={styles.poster}>Every game.<br />{THEMES.length} looks.</h2>
+            <p>Same game, a different room. Every game can wear any theme: pick a name to re-dress the screen, the way it’ll look on the night.</p>
           </div>
           <ThemePicker groups={groups} first="classic">
             {order.map((id, i) => <ThemePreview key={id} id={id} i={i} />)}
@@ -246,7 +246,7 @@ export default function Landing() {
         <dl>
           {FACTS.map(f => <div key={f.big}><dt>{f.big}</dt><dd>{f.small}</dd></div>)}
         </dl>
-        <p>Also in the box: picture questions that reveal tile by tile, team mode, challenge links to play alone any time, Kahoot spreadsheet import, and <Link href="/quiz">ready-made quizzes</Link> you can host in one click.</p>
+        <p>Also in the box for quizzes: picture questions that reveal tile by tile, team mode, challenge links to play alone any time, Kahoot spreadsheet import, and <Link href="/quiz">ready-made quizzes</Link> you can host in one click.</p>
       </section>
 
       {/* ---------- FAQ (also published as structured data above) ---------- */}
@@ -270,7 +270,7 @@ export default function Landing() {
         <div className={styles.wrap}>
           <h2 className={styles.poster}>Got a topic?<br />That’s a game.</h2>
           <TopicStart id="topic-end" tone="dark" />
-          <p>Free to host, free to play. About a minute from topic to PIN.</p>
+          <p>Free to host, free to play. About a minute from topic to PIN, or <a href="#games">pick another game</a>.</p>
         </div>
       </section>
 

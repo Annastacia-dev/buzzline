@@ -145,12 +145,12 @@ type Game = 'all' | 'quiz' | 'draw' | 'who';
 type View = Game | 'feedback';
 const VIEWS: { id: View; name: string; group: 'Usage' | 'Inbox' }[] = [
   { id: 'all', name: 'Overview', group: 'Usage' },
-  { id: 'quiz', name: 'Quiz', group: 'Usage' },
+  { id: 'quiz', name: 'Buzzquiz', group: 'Usage' },
   { id: 'draw', name: 'Draw & Guess', group: 'Usage' },
   { id: 'who', name: 'Who Said It', group: 'Usage' },
   { id: 'feedback', name: 'Feedback', group: 'Inbox' },
 ];
-const GAME_NAMES: Record<string, string> = { quiz: 'Quiz', draw: 'Draw & Guess', who: 'Who Said It' };
+const GAME_NAMES: Record<string, string> = { quiz: 'Buzzquiz', draw: 'Draw & Guess', who: 'Who Said It' };
 const WORD_NAMES: Record<string, string> = { pack: 'Word pack', ai: 'AI from a topic', own: 'Their own words' };
 const QUESTION_NAMES: Record<string, string> = { pack: 'Question pack', own: 'Their own questions' };
 const HEADLINES: Record<View, React.ReactNode> = {
