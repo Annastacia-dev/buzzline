@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BarChart, LineChart, RankBars, type Row, type Series } from './Charts';
 import RangePicker, { presets, todayLocal, type Range } from './RangePicker';
 import Feedback, { type Item } from './Feedback';
+import Games from './Games';
 
 type Totals = {
   visits: number; visitors: number; quizzes: number; creators: number; hosted: number; hosts: number;
@@ -130,27 +131,32 @@ function Delta({ now, before }: { now: number; before: number }) {
   );
 }
 
-function Kpi({ name, value, before, note }: { name: string; value: number; before: number; note?: string }) {
-  return (
-    <div className="adm-kpi">
+function Kpi({ name, value, before, note, onOpen }: { name: string; value: number; before: number; note?: string; onOpen?: () => void }) {
+  const body = (
+    <>
       <span className="adm-kpi-name">{name}</span>
       <b>{fmt(value)}</b>
       <Delta now={value} before={before} />
       {note && <small className="adm-kpi-note">{note}</small>}
-    </div>
+      {onOpen && <span className="adm-kpi-open">See the games <span aria-hidden>→</span></span>}
+    </>
   );
+  // A card that opens the games behind its number.
+  return onOpen ? <button type="button" className="adm-kpi adm-kpi-link" onClick={onOpen}>{body}</button> : <div className="adm-kpi">{body}</div>;
 }
 
-type Game = 'all' | 'quiz' | 'draw' | 'who';
-type View = Game | 'feedback';
-const VIEWS: { id: View; name: string; group: 'Usage' | 'Inbox' }[] = [
+export type Game = 'all' | 'quiz' | 'draw' | 'who';
+type View = Game | 'games' | 'feedback';
+const GROUPS = ['Usage', 'Games', 'Inbox'] as const;
+const VIEWS: { id: View; name: string; group: (typeof GROUPS)[number] }[] = [
   { id: 'all', name: 'Overview', group: 'Usage' },
   { id: 'quiz', name: 'Buzzquiz', group: 'Usage' },
   { id: 'draw', name: 'Draw & Guess', group: 'Usage' },
   { id: 'who', name: 'Who Said It', group: 'Usage' },
+  { id: 'games', name: 'Games played', group: 'Games' },
   { id: 'feedback', name: 'Feedback', group: 'Inbox' },
 ];
-const GAME_NAMES: Record<string, string> = { quiz: 'Buzzquiz', draw: 'Draw & Guess', who: 'Who Said It' };
+export const GAME_NAMES: Record<string, string> = { quiz: 'Buzzquiz', draw: 'Draw & Guess', who: 'Who Said It' };
 const WORD_NAMES: Record<string, string> = { pack: 'Word pack', ai: 'AI from a topic', own: 'Their own words' };
 const QUESTION_NAMES: Record<string, string> = { pack: 'Question pack', own: 'Their own questions' };
 const HEADLINES: Record<View, React.ReactNode> = {
@@ -158,6 +164,7 @@ const HEADLINES: Record<View, React.ReactNode> = {
   quiz: <>The <em>quiz</em></>,
   draw: <>Draw <em>&amp;</em> Guess</>,
   who: <>Who said <em>it?</em></>,
+  games: <>Games <em>played</em></>,
   feedback: <>What people <em>say</em></>,
 };
 /** The view in the address (#draw), so a reload or a shared link opens the same one. */
@@ -175,7 +182,10 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
     return () => window.removeEventListener('hashchange', on);
   }, []);
   const setView = (v: View) => { history.replaceState(null, '', v === 'all' ? location.pathname : `#${v}`); setViewState(v); };
-  const game = view === 'feedback' ? null : view;
+  const game = view === 'feedback' || view === 'games' ? null : view;
+  // Which game the Games played list shows; a usage view's cards open it on their own game.
+  const [listGame, setListGame] = useState<Game>('all');
+  const openGames = (g: Game) => { setListGame(g); setView('games'); };
 
   const [range, setRange] = useState<Range>(() => presets(todayLocal()).find(p => p.id === '30')!.range);
   const [s, setS] = useState<Stats | null>(null);
@@ -217,7 +227,7 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
           <span className="adm-tag">Admin</span>
         </div>
         <nav className="adm-nav" aria-label="Admin sections">
-          {(['Usage', 'Inbox'] as const).map(group => (
+          {GROUPS.map(group => (
             <div key={group} className="adm-nav-group">
               <span className="adm-nav-label">{group}</span>
               {VIEWS.filter(v => v.group === group).map(v => (
@@ -238,20 +248,21 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
       <main className="adm">
         <div className="adm-head">
           <h1>{HEADLINES[view]}</h1>
-          {game && <RangePicker value={range} onChange={setRange} />}
+          {(game || view === 'games') && <RangePicker value={range} onChange={setRange} />}
         </div>
 
+        {view === 'games' && <Games range={range} game={listGame} onGame={setListGame} onExpired={onExpired} />}
         {view === 'feedback' && <Feedback items={inbox} error={inboxErr} onChange={setInbox} onRetry={loadInbox} />}
         {game && err && <p className="error" role="alert">{err} <button type="button" className="adm-link" onClick={() => load(range, game)}>Try again</button></p>}
         {game && !s && !err && <p className="adm-empty">Loading…</p>}
-        {game && s && <Usage s={s} game={game} busy={loading || stale} />}
+        {game && s && <Usage s={s} game={game} busy={loading || stale} onGames={() => openGames(game)} />}
       </main>
     </div>
   );
 }
 
 /** The usage numbers: everything, or one game's. */
-function Usage({ s, game, busy }: { s: Stats; game: Game; busy: boolean }) {
+function Usage({ s, game, busy, onGames }: { s: Stats; game: Game; busy: boolean; onGames: () => void }) {
   // Draw & Guess and Who Said It: games of their own, without quizzes or challenge links.
   const party = game === 'draw' || game === 'who';
   const t = s.totals, p = s.previous;
@@ -273,8 +284,8 @@ function Usage({ s, game, busy }: { s: Stats; game: Game; busy: boolean }) {
         <Kpi name="Unique visitors" value={t.visitors} before={p.visitors} note={pagesNote ? `${plural(t.visits, 'page view')} · ${pagesNote.toLowerCase()}` : plural(t.visits, 'page view')} />
         {!party && <Kpi name="Quizzes created" value={t.quizzes} before={p.quizzes} note={`by ${plural(t.creators, 'person', 'people')}`} />}
         {party && <Kpi name="Games set up" value={t.hosted} before={p.hosted} note={`by ${plural(t.hosts, 'person', 'people')}`} />}
-        <Kpi name="Games played" value={t.games} before={p.games} note={`${fmt(t.finished)} played to the end`} />
-        <Kpi name="Players in games" value={t.players} before={p.players} note={perGame} />
+        <Kpi name="Games played" value={t.games} before={p.games} note={`${fmt(t.finished)} played to the end`} onOpen={onGames} />
+        <Kpi name="Players in games" value={t.players} before={p.players} note={perGame} onOpen={onGames} />
         {!party && <Kpi name="Challenge plays" value={t.runs} before={p.runs} note={`${plural(t.challenges, 'link')} made · ${fmt(t.runsFinished)} finished`} />}
         {party
           ? <Kpi name={game === 'who' ? 'AI question lists' : 'AI word lists'} value={t.ai} before={p.ai}
