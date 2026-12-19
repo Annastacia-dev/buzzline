@@ -46,7 +46,7 @@ export default function Analytics({ pin, token, onClose }: { pin: string; token:
   );
 }
 
-function Report({ a }: { a: GameAnalytics }) {
+export function Report({ a }: { a: GameAnalytics }) {
   const s = a.summary;
   if (!s.questions) return <p className="muted">No questions were scored in this game.</p>;
   return (
@@ -139,7 +139,7 @@ function QuestionCard({ q, i, hardest, easiest }: { q: GameAnalytics['questions'
   );
 }
 
-function downloadCsv(a: GameAnalytics) {
+export function downloadCsv(a: GameAnalytics) {
   // Quote every cell; neutralise text a spreadsheet would run as a formula (player names are typed by players).
   const cell = (v: string | number) => {
     const t = typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v);

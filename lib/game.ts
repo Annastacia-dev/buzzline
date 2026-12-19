@@ -2,6 +2,7 @@
 // Every state change is a conditional update ("only if still in state X"), so concurrent requests
 // can't apply the same step twice. Scoring runs in the buzz_end_question() database function.
 import crypto from 'crypto';
+import { after } from 'next/server';
 import { db, notify } from './supabase-server';
 import { track } from './track';
 import { READY_MS, INTRO_MS, type Quiz, type Question, type HostView, type PlayerView, type State, type GameAnalytics, type GameMode } from './types';
@@ -358,6 +359,7 @@ export async function hostAction(pin: unknown, tok: unknown, action: unknown, pl
       if (g.quiz.mode === 'who' && count < WHO_MIN_PLAYERS) throw new GameError('Who Said It needs at least three players');
       const ready = g.quiz.mode === 'who' ? await buildWhoRounds(g) : g;
       const r = await startQuestion(ready, 'lobby');
+      logStart(ready, count);
       track('game_started', null, { meta: { pin: g.pin, players: count, questions: ready.quiz.questions.length, teams: g.teams ?? 0, game: gameOf(g.quiz) } });
       return r;
     }
@@ -373,6 +375,7 @@ export async function hostAction(pin: unknown, tok: unknown, action: unknown, pl
         if (data?.length) {
           if (next === 'end') track('game_finished', null, { meta: { pin: g.pin, game: gameOf(g.quiz) } });
           await notify(g.pin, { to: 'all' });
+          after(() => logReport(g.pin, next === 'end'));
         }
       } else if (g.state === 'leaderboard') {
         await startQuestion(g, 'leaderboard');
@@ -402,6 +405,7 @@ export async function hostAction(pin: unknown, tok: unknown, action: unknown, pl
       return notify(g.pin, { to: 'all' });
     }
     case 'end': {
+      if (g.state !== 'lobby') await logReport(g.pin, g.state === 'end', true); // before the game and its players go
       const { error } = await db().from('buzz_games').delete().eq('pin', g.pin);
       fail(error);
       return notify(g.pin, { to: 'all' });
@@ -668,8 +672,11 @@ const mean = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b
 export async function getAnalytics(pin: unknown, tok: unknown): Promise<GameAnalytics> {
   const g = await mustGame(pin);
   if (g.host_token !== tok) throw new GameError('Not the host', 403);
-  const ps = await loadPlayers(g.pin, true);
-  // Questions that have been scored: all up to the current one, unless it's still open.
+  return buildReport(g, await loadPlayers(g.pin, true));
+}
+
+/** The results report for a game and its players (with their answer history). */
+function buildReport(g: GameRow, ps: PlayerRow[]): GameAnalytics {  // Questions that have been scored: all up to the current one, unless it's still open.
   const scored = g.state === 'lobby' ? 0 : g.state === 'question' ? g.q_index : g.q_index + 1;
 
   const questions = g.quiz.questions.slice(0, scored).map((q, i) => ({ q, i })).filter(({ q }) => kindOf(q) !== 'poll').map(({ q, i }) => {
@@ -715,4 +722,43 @@ export async function getAnalytics(pin: unknown, tok: unknown): Promise<GameAnal
     },
     questions, players,
   };
+}
+
+// ---------- game log, for the admin dashboard ----------
+// Live games and their players are deleted when a game ends. Admin keeps a record of each game that starts: its title,
+// questions, and the results report (nicknames, scores, how each question went), for LOG_DAYS days.
+
+const LOG_DAYS = 90;
+const LOG_TABLE = 'buzz_game_log';
+
+/** Records a game that has just started (after the response is sent). Also clears records past LOG_DAYS. */
+function logStart(g: GameRow, players: number) {
+  after(async () => {
+    try {
+      const old = await db().from(LOG_TABLE).delete().lt('started_at', new Date(Date.now() - LOG_DAYS * 86_400_000).toISOString());
+      if (old.error) throw old.error;
+      const { error } = await db().from(LOG_TABLE).insert({
+        pin: g.pin, game: gameOf(g.quiz), title: g.quiz.title ?? '', teams: g.teams ?? 0, players, questions: g.quiz.questions,
+      });
+      if (error) throw error;
+    } catch (e) { console.error('game log: start', (e as Error).message ?? e); }
+  });
+}
+
+/**
+ * Saves the game's results report so far to its record: after each question, and when the host ends the game.
+ * `ended`: the host closed the game, so the record is complete. Never throws: a game must never fail over its record.
+ */
+async function logReport(pin: string, finished: boolean, ended = false) {
+  try {
+    const g = await loadGame(pin);
+    if (!g || g.state === 'lobby') return;
+    const report = buildReport(g, await loadPlayers(pin, true));
+    const now = new Date().toISOString();
+    const patch: Record<string, unknown> = { report, updated_at: now, ...(finished ? { finished: true } : {}), ...(finished || ended ? { ended_at: now } : {}) };
+    // The latest record for this PIN from the last day: PINs are reused, but not while a game is live.
+    const { error } = await db().from(LOG_TABLE).update(patch).eq('pin', pin)
+      .gt('started_at', new Date(Date.now() - 86_400_000).toISOString()).is('ended_at', null);
+    if (error) throw error;
+  } catch (e) { console.error('game log: report', (e as Error).message ?? e); }
 }

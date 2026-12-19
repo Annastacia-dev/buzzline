@@ -5082,3 +5082,32 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
   .adm-site .adm-kpi b { font-size: 40px; }
   .adm-site .adm-card { padding: 16px; box-shadow: 4px 4px 0 var(--ink); }
 }
+
+/* ---------- admin: games played ---------- */
+.adm-kpi-link { font: inherit; color: inherit; text-align: left; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.adm-site .adm-kpi-link:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+.adm-site .adm-kpi-link:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.adm-kpi-open { margin-top: 4px; font-size: 13px; font-weight: 800; text-decoration: underline; text-decoration-color: var(--coral, #f05b35); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.adm-games-filter { justify-self: start; }
+.adm-table-wrap { overflow-x: auto; }
+.adm-games td { white-space: nowrap; }
+.adm-games td:nth-child(3) { white-space: normal; min-width: 180px; }
+.adm-site .adm-games :is(th, td):is(:nth-child(2), :nth-child(3)) { text-align: left; }
+.adm-row-link { cursor: pointer; }
+.adm-row-link:hover td { background: var(--cream, #fff3df); }
+.adm-muted { color: var(--muted); }
+.adm-back { justify-self: start; font-weight: 800; }
+.adm-record-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.adm-record-head h2 { margin: 8px 0 4px; font-family: var(--font-display), sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.adm-record-head p { margin: 0; color: var(--muted); }
+.adm-pill { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 2px solid var(--ink); background: var(--yolk, #f5d66f); }
+.adm-pill.ok { background: var(--mint-hi, #bde9d9); }
+/* The host's results report, shown in the page instead of in a dialog. */
+.adm-report { width: auto; max-height: none; }
+.adm-report .report-body { max-height: none; overflow: visible; padding: 0; background: none; }
+.adm-qlist { margin: 0; padding-left: 26px; display: grid; gap: 12px; }
+.adm-qlist li { line-height: 1.5; }
+.adm-answers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.adm-answers span { font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1.5px solid var(--line); }
+.adm-answers .right { border-color: var(--ink); background: var(--mint-hi, #bde9d9); font-weight: 800; }
+.adm-answers .right::after { content: ' ✓'; }
