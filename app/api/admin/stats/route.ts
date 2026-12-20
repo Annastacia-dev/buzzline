@@ -24,8 +24,8 @@ function midnight(tz: string, date: string, plus = 0) {
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_DAYS = 731; // two years
 
-/** 'all' for everything, or one game: 'quiz', 'draw' (Draw & Guess) or 'who' (Who Said It). */
-const GAMES = ['all', 'quiz', 'draw', 'who'];
+/** 'all' for everything, or one game. */
+const GAMES = ['all', 'quiz', 'draw', 'who', 'act', 'most'];
 
 async function stats(from: number, to: number, tz: string, game: string) {
   const { data, error } = await db().rpc('buzz_admin_stats', { p_from: new Date(from).toISOString(), p_to: new Date(to).toISOString(), p_tz: tz, p_game: game });

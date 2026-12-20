@@ -145,7 +145,7 @@ function Kpi({ name, value, before, note, onOpen }: { name: string; value: numbe
   return onOpen ? <button type="button" className="adm-kpi adm-kpi-link" onClick={onOpen}>{body}</button> : <div className="adm-kpi">{body}</div>;
 }
 
-export type Game = 'all' | 'quiz' | 'draw' | 'who';
+export type Game = 'all' | 'quiz' | 'draw' | 'who' | 'act' | 'most';
 type View = Game | 'games' | 'feedback';
 const GROUPS = ['Usage', 'Games', 'Inbox'] as const;
 const VIEWS: { id: View; name: string; group: (typeof GROUPS)[number] }[] = [
@@ -153,10 +153,12 @@ const VIEWS: { id: View; name: string; group: (typeof GROUPS)[number] }[] = [
   { id: 'quiz', name: 'Buzzquiz', group: 'Usage' },
   { id: 'draw', name: 'Draw & Guess', group: 'Usage' },
   { id: 'who', name: 'Who Said It', group: 'Usage' },
+  { id: 'act', name: 'Act It Out', group: 'Usage' },
+  { id: 'most', name: 'Most Likely To', group: 'Usage' },
   { id: 'games', name: 'Games played', group: 'Games' },
   { id: 'feedback', name: 'Feedback', group: 'Inbox' },
 ];
-export const GAME_NAMES: Record<string, string> = { quiz: 'Buzzquiz', draw: 'Draw & Guess', who: 'Who Said It' };
+export const GAME_NAMES: Record<string, string> = { quiz: 'Buzzquiz', draw: 'Draw & Guess', who: 'Who Said It', act: 'Act It Out', most: 'Most Likely To' };
 const WORD_NAMES: Record<string, string> = { pack: 'Word pack', ai: 'AI from a topic', own: 'Their own words' };
 const QUESTION_NAMES: Record<string, string> = { pack: 'Question pack', own: 'Their own questions' };
 const HEADLINES: Record<View, React.ReactNode> = {
@@ -164,6 +166,8 @@ const HEADLINES: Record<View, React.ReactNode> = {
   quiz: <>The <em>quiz</em></>,
   draw: <>Draw <em>&amp;</em> Guess</>,
   who: <>Who said <em>it?</em></>,
+  act: <>Act it <em>out</em></>,
+  most: <>Most <em>likely</em> to</>,
   games: <>Games <em>played</em></>,
   feedback: <>What people <em>say</em></>,
 };
@@ -263,8 +267,8 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
 
 /** The usage numbers: everything, or one game's. */
 function Usage({ s, game, busy, onGames }: { s: Stats; game: Game; busy: boolean; onGames: () => void }) {
-  // Draw & Guess and Who Said It: games of their own, without quizzes or challenge links.
-  const party = game === 'draw' || game === 'who';
+  // Every game but Buzzquiz: no quizzes or challenge links. Some are set up with questions, the others with words.
+  const party = game !== 'all' && game !== 'quiz', asks = game === 'who' || game === 'most';
   const t = s.totals, p = s.previous;
   const weekly = s.days > 90;
   const rows = toRows(s.daily, weekly);
@@ -274,7 +278,7 @@ function Usage({ s, game, busy, onGames }: { s: Stats; game: Game; busy: boolean
     ? [{ key: 'players', name: 'Players in games', color: C[1] }]
     : [{ key: 'players', name: 'Players in live games', color: C[1] }, { key: 'runs', name: 'Challenge plays', color: C[3] }];
   const sources = Object.entries(s.sources).map(([k, v]) => ({ name: SOURCE_NAMES[k] ?? k, value: v })).sort((a, b) => b.value - a.value);
-  const words = Object.entries(s.words ?? {}).map(([k, v]) => ({ name: (game === 'who' ? QUESTION_NAMES : WORD_NAMES)[k] ?? k, value: v })).sort((a, b) => b.value - a.value);
+  const words = Object.entries(s.words ?? {}).map(([k, v]) => ({ name: (asks ? QUESTION_NAMES : WORD_NAMES)[k] ?? k, value: v })).sort((a, b) => b.value - a.value);
   const perGame = t.games ? `${(t.playersInGames / t.games).toFixed(1)} per game on average` : undefined;
   const pagesNote = party ? `Visits to /${game}` : game === 'quiz' ? 'Visits to the studio, ready-made quizzes and challenge links' : null;
 
@@ -288,8 +292,8 @@ function Usage({ s, game, busy, onGames }: { s: Stats; game: Game; busy: boolean
         <Kpi name="Players in games" value={t.players} before={p.players} note={perGame} onOpen={onGames} />
         {!party && <Kpi name="Challenge plays" value={t.runs} before={p.runs} note={`${plural(t.challenges, 'link')} made · ${fmt(t.runsFinished)} finished`} />}
         {party
-          ? <Kpi name={game === 'who' ? 'AI question lists' : 'AI word lists'} value={t.ai} before={p.ai}
-              note={game === 'who' ? 'Questions written from a topic' : 'Lists of words written from a topic'} />
+          ? <Kpi name={asks ? 'AI question lists' : 'AI word lists'} value={t.ai} before={p.ai}
+              note={asks ? 'Questions written from a topic' : 'Lists of words written from a topic'} />
           : <Kpi name="People hosting" value={t.hosts} before={p.hosts} note={`${plural(t.hosted, 'game')} set up · ${plural(t.ai, 'AI quiz', 'AI quizzes')}`} />}
       </div>
 
@@ -300,7 +304,7 @@ function Usage({ s, game, busy, onGames }: { s: Stats; game: Game; busy: boolean
         <BarChart title="Games played" sub={`Live games started ${per}`} series={[{ key: 'games', name: 'Games played', color: C[1] }]} rows={rows} />
         <BarChart title="People playing" sub={party ? `Players who joined a game ${per}` : `Players who joined a live game, and challenge-link plays, ${per}`} series={playing} rows={rows} />
         {party
-          ? <RankBars title={game === 'who' ? 'Where the questions came from' : 'Where the words came from'}
+          ? <RankBars title={asks ? 'Where the questions came from' : 'Where the words came from'}
               sub={`Every ${GAME_NAMES[game]} game set up this period`} items={words} color={C[1]} />
           : <>
               <BarChart title="Quizzes created" sub={`New quizzes in the studio ${per}`} series={[{ key: 'quizzes', name: 'Quizzes created', color: C[1] }]} rows={rows} />

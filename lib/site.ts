@@ -11,15 +11,15 @@ export const SITE = {
   title: 'Buzzline: free party games for every get-together',
   tagline: 'Party games for every get-together.',
   description:
-    'Free party games for your social gatherings: live quizzes, Draw & Guess and Who Said It. Put the game on the big screen and everyone plays from their phone, with no app or accounts: just share a 6-digit PIN.',
+    'Free party games for your social gatherings: live quizzes, Draw & Guess, Who Said It, Act It Out and Most Likely To. Put the game on the big screen and everyone plays from their phone, with no app or accounts: just share a 6-digit PIN.',
   keywords: [
-    'party games', 'group games', 'icebreaker game', 'drawing game', 'live quiz game', 'multiplayer quiz', 'quiz maker', 'trivia night', 'pub quiz', 'classroom quiz',
+    'party games', 'group games', 'icebreaker game', 'drawing game', 'charades online', 'most likely to game', 'live quiz game', 'multiplayer quiz', 'quiz maker', 'trivia night', 'pub quiz', 'classroom quiz',
     'Kahoot alternative', 'AI quiz generator', 'team building game', 'free quiz app', 'quiz with game PIN',
   ],
 };
 
 export const FEATURES = [
-  'Three games: Buzzquiz (live quizzes), Draw & Guess (players take turns drawing on their phone) and Who Said It (guess who wrote each answer)',
+  'Five games: Buzzquiz (live quizzes), Draw & Guess (players take turns drawing on their phone), Who Said It (guess who wrote each answer), Act It Out (act out secret words while your team guesses) and Most Likely To (vote for who in the room it is)',
   'Live hosting: questions on a shared screen, answers from any phone browser',
   'Join with a 6-digit game PIN or QR code and a nickname: no app, no account',
   'Speed scoring (500 to 1,000 points per right answer), streak bonuses up to +500 and 2× double-points questions',
@@ -47,11 +47,13 @@ export const FAQ: { q: string; a: string; list?: string[]; after?: string }[] = 
   },
   {
     q: 'Which games can we play?',
-    a: 'Three, with more on the way:',
+    a: 'Five, with more on the way:',
     list: [
       'Buzzquiz: a quiz with questions on the big screen, and quicker right answers score more.',
       'Draw & Guess: players take turns drawing a secret word with their finger while everyone races to guess it.',
       'Who Said It: everyone answers a few questions about themselves, then guesses who wrote each answer.',
+      'Act It Out: one player acts out secret words from their phone while their team shouts guesses against the clock.',
+      'Most Likely To: everyone votes for who in the room it is, and the big screen crowns the winner.',
     ],
     after: 'AI can write the questions or words for any of them from a topic.',
   },

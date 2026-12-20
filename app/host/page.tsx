@@ -18,6 +18,10 @@ import QRCode from 'qrcode';
 import { Blob, Icon, Scallop, Sticker } from '@/lib/deco';
 import Studio from './Studio';
 import ShareInvite from './ShareInvite';
+import { ActGetReady, ActReveal, ActRound } from './ActScreens';
+import { MostReveal, MostRound } from './MostScreens';
+import { actMinPlayers } from '@/lib/act';
+import { MOST_MIN_PLAYERS } from '@/lib/most';
 import { SiteFooter, SiteNav } from '../SiteChrome';
 import site from '../site.module.css';
 import { Doodle } from '@/lib/doodles';
@@ -25,11 +29,11 @@ import { CONFETTI, themeInk } from '@/lib/themes';
 import { GridReveal, clearedAt, revealSeed } from '@/lib/reveal';
 import { TEAMS } from '@/lib/teams';
 import { SeasonalEffect } from '@/lib/effects';
-import type { TeamScore } from '@/lib/types';
+import type { GameMode, TeamScore } from '@/lib/types';
 
 
 /** `quizId` and `playId`: which quiz this is and which game, to count the game on the quiz once it reaches the podium. */
-type HostSession = { pin: string; token: string; quizId?: string; playId?: string; mode?: 'draw' | 'who' };
+type HostSession = { pin: string; token: string; quizId?: string; playId?: string; mode?: Exclude<GameMode, 'quiz'> };
 
 export default function HostPage() {
   const [session, setSession] = useState<HostSession | null>(null);
@@ -53,7 +57,7 @@ export default function HostPage() {
     } catch (e) { setError((e as Error).message); }
   }
 
-  // A Draw & Guess or Who Said It game was set up on its own page (/draw, /who): that's where the host goes back to.
+  // Every game but Buzzquiz was set up on its own page (/draw, /who, /act, /most): that's where the host goes back to.
   function leave() { sessionStorage.removeItem('bz.host'); if (session?.mode) location.assign(`/${session.mode}`); else setSession(null); }
 
   // Render a loading shell (not null) before the session is read, so the server has something to prerender.
@@ -113,7 +117,7 @@ function Stage({ session, onLeave }: { session: HostSession; onLeave: () => void
         {/* eslint-disable-next-line @next/next/no-img-element -- the Buzzline mark is a small static SVG */}
         <img className="stage-mark" src="/brand/buzzline-mark.svg" alt="Buzzline" width={48} height={48} />
         <div className="stage-controls">
-          {h.qIndex >= 0 && <span className="pill">{h.mode === 'draw' ? 'Drawing' : h.mode === 'who' ? 'Round' : 'Question'} {Math.min(h.qIndex + 1, h.total)} / {h.total}</span>}
+          {h.qIndex >= 0 && <span className="pill">{ROUND_NAMES[h.mode ?? 'quiz'].one} {Math.min(h.qIndex + 1, h.total)} / {h.total}</span>}
           <span className="pill">PIN {h.pin}</span>
           <button type="button" className={`pill auto-toggle ${auto ? 'on' : ''}`} aria-pressed={auto} onClick={() => setAuto(!auto)}
             title="Move on automatically after each answer reveal and scoreboard">
@@ -151,6 +155,24 @@ function Stage({ session, onLeave }: { session: HostSession; onLeave: () => void
       {report && <Analytics pin={session.pin} token={session.token} onClose={() => setReport(false)} />}
     </div>
   );
+}
+
+/** What each game calls a round. */
+const ROUND_NAMES: Record<GameMode, { one: string; next: string; intro: string }> = {
+  quiz: { one: 'Question', next: 'Next question →', intro: 'Phones ready? The first question is coming in…' },
+  draw: { one: 'Drawing', next: 'Next drawing →', intro: 'Phones ready? The first drawing is coming up…' },
+  who: { one: 'Round', next: 'Next round →', intro: 'Phones ready? Time to find out who said what…' },
+  act: { one: 'Turn', next: 'Next turn →', intro: 'Clear some space: the first actor is about to go up…' },
+  most: { one: 'Round', next: 'Next round →', intro: 'Phones ready? Time to find out what everyone really thinks…' },
+};
+
+/** Whether the lobby has what this game needs to start. */
+function canStart(h: HostView) {
+  const n = h.players.length;
+  if (h.mode === 'who') return n >= 3 && (h.who?.written?.length ?? 0) >= 2;
+  if (h.mode === 'act') return n >= actMinPlayers(h.teams ?? 0);
+  if (h.mode === 'most') return n >= MOST_MIN_PLAYERS;
+  return n > 0;
 }
 
 type ScreenProps = { h: Stamped<HostView>; act: (a: string, extra?: object) => void; busy: string; auto?: boolean; autoSecs?: number };
@@ -245,9 +267,12 @@ function Lobby({ h, act, busy }: ScreenProps) {
           <span className="switch" aria-hidden />🎲 Random names
         </button>
         <button className="btn lobby-start" onClick={() => act('start')} aria-busy={busy === 'start'}
-          disabled={h.mode === 'who' ? h.players.length < 3 || (h.who?.written?.length ?? 0) < 2 : !h.players.length}>Start game <span aria-hidden>→</span></button>
+          disabled={!canStart(h)}>Start game <span aria-hidden>→</span></button>
       </div>
       {h.mode === 'who' && <WhoLobbyStatus h={h} />}
+      {(h.mode === 'act' || h.mode === 'most') && !canStart(h) && (
+        <div className="who-lobby" role="status">Needs at least <b>{h.mode === 'act' ? actMinPlayers(h.teams ?? 0) : MOST_MIN_PLAYERS}</b> players{h.mode === 'act' && h.teams ? ', two in each team' : ''}</div>
+      )}
       {h.teams ? (
         <div className="team-lobby" style={{ flex: 1 }}>
           {TEAMS.slice(0, h.teams).map((t, ti) => {
@@ -369,9 +394,9 @@ function QuestionScreen({ h, act, busy }: ScreenProps) {
           <Doodle theme={h.theme} name="sparkles" size={90} className="float" style={{ top: '10%', left: '9%' }} />
         </>}
         <div style={{ display: 'grid', gap: 18, justifyItems: 'center', padding: 24, position: 'relative' }}>
-          <span className="pill">{h.total} {h.draw ? 'drawing' : h.who ? 'round' : 'question'}{h.total === 1 ? '' : 's'} · {h.players.length} player{h.players.length === 1 ? '' : 's'}</span>
+          <span className="pill">{h.total} {ROUND_NAMES[h.mode ?? 'quiz'].one.toLowerCase()}{h.total === 1 ? '' : 's'} · {h.players.length} player{h.players.length === 1 ? '' : 's'}</span>
           <h1 style={{ fontSize: 'clamp(36px, 6vw, 84px)', maxWidth: 1100 }}>{h.title}</h1>
-          <p className="intro-sub">{h.draw ? 'Phones ready? The first drawing is coming up…' : h.who ? 'Phones ready? Time to find out who said what…' : 'Phones ready? The first question is coming in…'}</p>
+          <p className="intro-sub">{ROUND_NAMES[h.mode ?? 'quiz'].intro}</p>
           <Scallop color="var(--paper)" size={210} key={introLeft} className="pop" aria-live="off">
             <span className="bignum" style={{ fontSize: 110 }}>{introLeft}</span>
           </Scallop>
@@ -383,10 +408,12 @@ function QuestionScreen({ h, act, busy }: ScreenProps) {
     );
   }
 
+  const ring = left <= 0 && extraLeft > 0 ? <Ring left={extraLeft} total={q.time * 500} label="Extra time" /> : <Ring left={left} total={q.time * 1000} />;
+  if (h.act && startsIn > 0) return <ActGetReady h={h} n={Math.ceil(startsIn / 1000)} />;
+  if (h.act) return <ActRound h={h} onSkip={() => act('skip')} skipping={busy === 'skip'} ring={ring} />;
   if (h.draw && startsIn > 0) return <DrawGetReady h={h} n={Math.ceil(startsIn / 1000)} />;
   if (h.draw) {
-    return <DrawRound h={h} onSkip={() => act('skip')} skipping={busy === 'skip'}
-      ring={left <= 0 && extraLeft > 0 ? <Ring left={extraLeft} total={q.time * 500} label="Extra time" /> : <Ring left={left} total={q.time * 1000} />} />;
+    return <DrawRound h={h} onSkip={() => act('skip')} skipping={busy === 'skip'} ring={ring} />;
   }
 
   if (startsIn > 0) {
@@ -399,7 +426,7 @@ function QuestionScreen({ h, act, busy }: ScreenProps) {
           <Doodle theme={h.theme} name="bulb" size={110} rotate={10} className="float" style={{ bottom: '8%', right: '8%' }} />
         </>}
         <div style={{ display: 'grid', gap: 22, justifyItems: 'center', padding: 24, position: 'relative' }}>
-          <span className="pill">{h.who ? 'Round' : 'Question'} {h.qIndex + 1} of {h.total}</span>
+          <span className="pill">{ROUND_NAMES[h.mode ?? 'quiz'].one} {h.qIndex + 1} of {h.total}</span>
           {q.double && <span className="pill dark">2× double points</span>}
           <h1 style={{ fontSize: 'clamp(32px, 5vw, 72px)', maxWidth: 1100 }}>{q.q}</h1>
           <Scallop color="var(--paper)" size={170} key={Math.ceil(startsIn / 1000)} className="pop">
@@ -411,9 +438,9 @@ function QuestionScreen({ h, act, busy }: ScreenProps) {
   }
 
   if (h.who) {
-    return <WhoRound h={h} onSkip={() => act('skip')} skipping={busy === 'skip'}
-      ring={left <= 0 && extraLeft > 0 ? <Ring left={extraLeft} total={q.time * 500} label="Extra time" /> : <Ring left={left} total={q.time * 1000} />} />;
+    return <WhoRound h={h} onSkip={() => act('skip')} skipping={busy === 'skip'} ring={ring} />;
   }
+  if (h.most) return <MostRound h={h} onSkip={() => act('skip')} skipping={busy === 'skip'} ring={ring} />;
 
   return (
     <>
@@ -450,11 +477,9 @@ function Reveal({ h, act, busy, auto, autoSecs = DEFAULT_AUTO_SECS }: ScreenProp
   useEffect(() => { const t = setTimeout(() => setGrow(true), 50); return () => clearTimeout(t); }, []);
 
   const poll = q.kind === 'poll';
-  if (h.who) {
-    return <WhoReveal h={h} next={<NextButton label={h.qIndex + 1 >= h.total ? 'Final results →' : 'Scoreboard →'} act={act} busy={busy} auto={auto} secs={autoSecs} />} />;
-  }
-  if (h.draw) {
-    return <DrawReveal h={h} next={<NextButton label={h.qIndex + 1 >= h.total ? 'Final results →' : 'Scoreboard →'} act={act} busy={busy} auto={auto} secs={autoSecs} />} />;
+  if (h.who || h.draw || h.act || h.most) {
+    const Screen = h.who ? WhoReveal : h.draw ? DrawReveal : h.act ? ActReveal : MostReveal;
+    return <Screen h={h} next={<NextButton label={h.qIndex + 1 >= h.total ? 'Final results →' : 'Scoreboard →'} act={act} busy={busy} auto={auto} secs={autoSecs} />} />;
   }
   if (h.solution) {
     // Type and order questions: how many got it, and the answer itself.
@@ -543,7 +568,7 @@ function Leaderboard({ h, act, busy, auto, autoSecs = DEFAULT_AUTO_SECS }: Scree
           </div>
         ))}
       </div>
-      <div style={{ textAlign: 'right' }}><NextButton label={h.mode === 'draw' ? 'Next drawing →' : h.mode === 'who' ? 'Next round →' : 'Next question →'} act={act} busy={busy} auto={auto} secs={autoSecs} /></div>
+      <div style={{ textAlign: 'right' }}><NextButton label={ROUND_NAMES[h.mode ?? 'quiz'].next} act={act} busy={busy} auto={auto} secs={autoSecs} /></div>
     </>
   );
 }
@@ -710,7 +735,7 @@ function Podium({ h, onLeave, onReport }: { h: Stamped<HostView>; onLeave: () =>
         {finished
           ? <span style={{ display: 'inline-flex', gap: 10 }}>
               <button className="btn light rise" onClick={onReport}>See analytics</button>
-              <button className="btn rise" onClick={onLeave}>{h.mode === 'draw' || h.mode === 'who' ? 'Play again' : 'Back to my quizzes'}</button>
+              <button className="btn rise" onClick={onLeave}>{h.mode ? 'Play again' : 'Back to my quizzes'}</button>
             </span>
           : <button className="btn ghost small" onClick={skip}>Skip reveal →</button>}
       </div>

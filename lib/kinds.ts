@@ -107,7 +107,7 @@ export function choiceFor(q: Question, sub: Submission, seed: string): number | 
 /** What a screen may show of a question's answers before the reveal: nothing for typed ones, shuffled for order. */
 export function answersShown(q: Question, seed: string): string[] {
   const kind = kindOf(q);
-  if (kind === 'type' || kind === 'draw') return [];
+  if (kind === 'type' || kind === 'draw' || kind === 'act') return [];
   if (kind === 'order') return orderShown(q.answers.length, seed).map(i => q.answers[i]);
   return q.answers;
 }

@@ -15,6 +15,8 @@ export async function api<T = { ok: true }>(path: string, body: unknown): Promis
 }
 
 const REFRESH = 'buzzline:refresh';
+/** "200 behind Maya", or "level with Maya": the player just ahead. */
+export const gapTo = (b: { name: string; by: number }) => (b.by ? `${b.by.toLocaleString()} behind ${b.name}` : `level with ${b.name}`);
 /** Refetch this screen's view now, e.g. right after its own action, instead of waiting for the realtime ping. */
 export const refreshGame = () => window.dispatchEvent(new Event(REFRESH));
 

@@ -15,6 +15,9 @@ import { smallestTeam, teamBoard, teamBoardFrom, validTeams } from './teams';
 import { nameProblem, randomName } from './names';
 import { hintOf } from './draw';
 import { WHO_MAX, WHO_MIN_PLAYERS } from './who';
+import { ACT_MAX_WORDS, ACT_MIN_WORDS, ACT_PER_TURN, actMinPlayers } from './act';
+import { MOST_MIN_PLAYERS, MOST_MIN_VOTES, mostQuestion } from './most';
+import { parseWords } from './draw-words';
 import { NSFW_MESSAGE, isNsfw, quizProblem } from './nsfw';
 
 interface GameRow {
@@ -45,6 +48,9 @@ export function validateQuiz(quiz: Quiz | undefined): string | null {
   if (quiz?.mode === 'who') {
     return Array.isArray(quiz.who?.prompts) && quiz.who.prompts.some(p => String(p ?? '').trim()) ? null : 'Add at least one question for players to answer';
   }
+  // Act It Out and Most Likely To bring words or prompts; cleanQuiz makes their rounds.
+  if (quiz?.mode === 'act') return Array.isArray(quiz.act?.words) && quiz.act.words.length >= ACT_MIN_WORDS ? null : `Add at least ${ACT_MIN_WORDS} words to act out`;
+  if (quiz?.mode === 'most') return Array.isArray(quiz.most?.prompts) && quiz.most.prompts.some(p => String(p ?? '').trim()) ? null : 'Add at least one “most likely to…”';
   if (!quiz || !Array.isArray(quiz.questions) || quiz.questions.length === 0) return 'Quiz needs at least one question';
   if (quiz.questions.length > 100) return 'Quiz can have at most 100 questions';
   for (const [i, q] of quiz.questions.entries()) {
@@ -87,7 +93,8 @@ const answeredNow = (g: GameRow, p: PlayerRow) => !!p.answer && p.answer.q === g
 const deadlineFor = (g: GameRow, p: PlayerRow) => openAt(g) + currentQ(g).time * 1000 * (p.extra ? EXTRA : 1);
 /** When the round ends on time: the normal buzzer, or later while someone with extra time is still answering. */
 const roundDeadline = (g: GameRow, ps: PlayerRow[]) =>
-  ps.some(p => p.extra && !answeredNow(g, p)) ? openAt(g) + currentQ(g).time * 1000 * EXTRA : deadline(g);
+  // In Act It Out nobody answers: only an actor with extra time makes the round longer.
+  ps.some(p => p.extra && (kindOf(currentQ(g)) === 'act' ? p.id === g.drawer : !answeredNow(g, p))) ? openAt(g) + currentQ(g).time * 1000 * EXTRA : deadline(g);
 const ranked = (ps: PlayerRow[]) => [...ps].sort((a, b) => b.score - a.score || Date.parse(a.joined_at) - Date.parse(b.joined_at));
 
 // ---------- transitions ----------
@@ -98,7 +105,7 @@ async function startQuestion(g: GameRow, fromState: State) {
   const wait = READY_MS + (fromState === 'lobby' ? INTRO_MS : 0);
   const next = g.q_index + 1;
   // Draw & Guess: players take turns to draw, in the order they joined.
-  let drawer: string | null = null;
+  let drawer: string | null = null, quiz: Quiz | undefined;
   if (g.quiz.questions[next]?.kind === 'draw') {
     const { data: ps, error: pErr } = await db().from('buzz_players').select('id').eq('pin', g.pin).order('joined_at');
     fail(pErr);
@@ -106,13 +113,54 @@ async function startQuestion(g: GameRow, fromState: State) {
   } else if (g.quiz.questions[next]?.kind === 'who') {
     // Who Said It: the writer of this round's answer sits it out, like a drawer (the database scores them for who they fooled).
     drawer = g.quiz.questions[next].by ?? null;
+  } else if (g.quiz.mode === 'act' || g.quiz.mode === 'most') {
+    const ps = await loadPlayers(g.pin);
+    if (g.quiz.mode === 'act') ({ drawer, quiz } = nextTurn(g, ps, next));
+    else {
+      // Whoever is in the game now can be voted for, in alphabetical order so a name is easy to find.
+      const all = [...ps].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+      quiz = withQuestion(g.quiz, next, { answers: all.map(p => p.name), faces: all.map(p => p.avatar), ids: all.map(p => p.id) });
+    }
   }
   const { data, error } = await db().from('buzz_games')
-    .update({ state: 'question', q_index: next, q_start: new Date(Date.now() + wait).toISOString(), updated_at: new Date().toISOString(), drawer })
+    .update({ state: 'question', q_index: next, q_start: new Date(Date.now() + wait).toISOString(), updated_at: new Date().toISOString(), drawer, ...(quiz ? { quiz } : {}) })
     .eq('pin', g.pin).eq('state', fromState).eq('q_index', g.q_index)
     .select('pin');
   fail(error);
   if (data?.length) await notify(g.pin, { to: 'all' });
+}
+
+const withQuestion = (quiz: Quiz, i: number, patch: Partial<Question>): Quiz =>
+  ({ ...quiz, questions: quiz.questions.map((q, j) => (j === i ? { ...q, ...patch } : q)) });
+
+/**
+ * Act It Out: who acts next and with which words. Teams take turns, and the players in a team do too; without teams,
+ * players act in the order they joined. Words move through the game's list: guessed ones are done, while skipped ones and
+ * the one on screen when time ran out go to the back. Guessed words only come round again if the list runs short.
+ */
+function nextTurn(g: GameRow, ps: PlayerRow[], next: number): { drawer: string | null; quiz: Quiz } {
+  let actor: PlayerRow | undefined;
+  if (g.teams) {
+    for (let k = 0; !actor && k < g.teams; k++) {
+      const side = ps.filter(p => p.team === (next + k) % g.teams);
+      actor = side[Math.floor(next / g.teams) % side.length];
+    }
+  } else actor = ps[next % ps.length];
+
+  const setup = g.quiz.act!;
+  const before = next > 0 ? g.quiz.questions[next - 1] : undefined, tally = before?.tally ?? [];
+  const seen = before ? before.answers.slice(0, tally.length + 1) : [];
+  const got = seen.filter((_, i) => tally[i]?.ok);
+  let words = [...setup.words.slice(seen.length), ...seen.filter(w => !got.includes(w))];
+  let used = [...(setup.used ?? []), ...got];
+  if (words.length < ACT_PER_TURN) { words = [...words, ...shuffled(used)]; used = []; }
+
+  const guessers = g.teams ? [] : ps.filter(p => p.id !== actor?.id);
+  const quiz = withQuestion(g.quiz, next, {
+    answers: words.slice(0, ACT_PER_TURN), tally: [], actor: actor?.name,
+    ...(g.teams ? {} : { names: guessers.map(p => p.name), faces: guessers.map(p => p.avatar), ids: guessers.map(p => p.id) }),
+  });
+  return { drawer: actor?.id ?? null, quiz: { ...quiz, act: { ...setup, words, used } } };
 }
 
 async function endQuestion(pin: string, q: number) {
@@ -177,9 +225,26 @@ export function cleanQuiz(quiz: Quiz): Quiz {
     theme: themeOf(quiz.theme),
     ...(({ effect, fall }) => ({ ...(effect !== 'none' ? { effect } : {}), ...(fall !== 'none' ? { fall } : {}) }))(effectsOf(quiz)),
   };
+  const clamp = (n: unknown, lo: number, hi: number, d: number) => Math.min(hi, Math.max(lo, Math.round(Number(n)) || d));
+  if (quiz.mode === 'act') {
+    const words = shuffled(parseWords(quiz.act!.words.map(w => String(w ?? '')).join('\n')).slice(0, ACT_MAX_WORDS));
+    if (words.length < ACT_MIN_WORDS) throw new GameError(`Add at least ${ACT_MIN_WORDS} words to act out`, 400);
+    const rounds = clamp(quiz.act!.rounds, 2, 30, 8), time = clamp(quiz.act!.time, 30, 180, 60);
+    return {
+      mode: 'act', title: String(quiz.title || 'Act It Out').slice(0, 80), ...look, act: { words, rounds, time },
+      questions: Array.from({ length: rounds }, () => ({ q: '', answers: [], correct: 0, time, kind: 'act' as const })),
+    };
+  }
+  if (quiz.mode === 'most') {
+    const time = clamp(quiz.most!.time, 10, 60, 20);
+    const prompts = quiz.most!.prompts.map(p => String(p ?? '')).filter(p => p.trim()).slice(0, 30);
+    return {
+      mode: 'most', title: String(quiz.title || 'Most Likely To').slice(0, 80), ...look,
+      questions: prompts.map(p => ({ q: mostQuestion(p), answers: [], correct: 0, time, kind: 'most' as const })),
+    };
+  }
   if (quiz.mode === 'who') {
     const w = quiz.who!;
-    const clamp = (n: unknown, lo: number, hi: number, d: number) => Math.min(hi, Math.max(lo, Math.round(Number(n)) || d));
     return {
       mode: 'who', title: String(quiz.title || 'Who Said It').slice(0, 80), ...look,
       who: {
@@ -197,7 +262,7 @@ export function cleanQuiz(quiz: Quiz): Quiz {
     questions: quiz.questions.map((q): Question => {
       const image = validImage(q.image);
       const kind = kindOf(q);
-      if (kind === 'who') throw new GameError('Who Said It rounds are made by the game itself', 400);
+      if (kind === 'who' || kind === 'act' || kind === 'most') throw new GameError('These rounds are made by the game itself', 400);
       if (kind === 'draw') {
         if (!draw) throw new GameError('Drawing rounds only work in a Draw & Guess game', 400);
         return { q: '', answers: [String(q.answers[0]).replace(/\s+/g, ' ').trim().slice(0, 40)], correct: 0, kind, time: Math.min(180, Math.max(30, Number(q.time) || 80)) };
@@ -237,8 +302,10 @@ export async function createGame(quiz: Quiz, teamsIn?: unknown) {
  * went back to the join page and joined again is one person, so that earlier player is removed rather than left on
  * the list as a second, idle player.
  */
-/** Which game a quiz is, for usage stats: 'draw' (Draw & Guess), 'who' (Who Said It) or 'quiz'. Events from before games were tagged count as quiz. */
-export const gameOf = (quiz: Pick<Quiz, 'mode'> | undefined | null): GameMode => (quiz?.mode === 'draw' || quiz?.mode === 'who' ? quiz.mode : 'quiz');
+/** A quiz's mode if it's one of the party games. */
+const partyMode = (m: unknown) => (['draw', 'who', 'act', 'most'] as const).find(x => x === m);
+/** Which game a quiz is, for usage stats: its mode ('draw', 'who', 'act', 'most') or 'quiz'. Events from before games were tagged count as quiz. */
+export const gameOf = (quiz: Pick<Quiz, 'mode'> | undefined | null): GameMode => partyMode(quiz?.mode) ?? 'quiz';
 
 export async function join(pinIn: unknown, nameIn: unknown, before?: unknown) {
   const g = await mustGame(pinIn);
@@ -357,6 +424,10 @@ export async function hostAction(pin: unknown, tok: unknown, action: unknown, pl
       if (!count) throw new GameError('Wait for at least one player');
       if (g.quiz.mode === 'draw' && count < 2) throw new GameError('Draw & Guess needs at least two players: one draws, the others guess');
       if (g.quiz.mode === 'who' && count < WHO_MIN_PLAYERS) throw new GameError('Who Said It needs at least three players');
+      if (g.quiz.mode === 'most' && count < MOST_MIN_PLAYERS) throw new GameError('Most Likely To needs at least three players');
+      if (g.quiz.mode === 'act' && count < actMinPlayers(g.teams)) {
+        throw new GameError(`Act It Out needs at least ${actMinPlayers(g.teams)} players${g.teams ? ': two in each team' : ''}`);
+      }
       const ready = g.quiz.mode === 'who' ? await buildWhoRounds(g) : g;
       const r = await startQuestion(ready, 'lobby');
       logStart(ready, count);
@@ -490,12 +561,35 @@ async function buildWhoRounds(g: GameRow): Promise<GameRow> {
   return { ...g, quiz };
 }
 
+// ---------- Act It Out ----------
+
+/** The actor marks word number `n` of their turn: guessed (by `by`, when there are no teams) or skipped. */
+export async function actWord(pinIn: unknown, id: unknown, tok: unknown, n: unknown, ok: unknown, by: unknown) {
+  const arrived = new Date(), pin = String(pinIn ?? '').trim();
+  if (!Number.isInteger(n)) throw new GameError('Which word?', 400);
+  const { data, error } = await db().rpc('buzz_act', {
+    p_pin: pin, p_id: String(id), p_token: String(tok), p_n: n, p_ok: ok === true, p_by: typeof by === 'string' ? by : null, p_arrived: arrived.toISOString(),
+  });
+  fail(error);
+  if (data === 'ok') await notify(pin, { to: 'host' });
+  else if (data === 'ended' || data === 'too_late') await notify(pin, { to: 'all' });
+  if (data === 'ok' || data === 'ended' || data === 'already') return { ok: true };
+  if (data === 'not_actor') throw new GameError('Someone else is acting');
+  throw ANSWER_ERRORS[data as string] ?? new Error(`Unexpected act result: ${data}`);
+}
+
 // ---------- views: what each screen is allowed to see ----------
+
+/** Most Likely To: the places with the most votes, if anyone got enough (as buzz_end_question scores it). */
+function crowned(votes: number[]) {
+  const top = Math.max(0, ...votes);
+  return top < MOST_MIN_VOTES ? [] : votes.flatMap((n, i) => (n === top ? [i] : []));
+}
 
 function hostView(g: GameRow, ps: PlayerRow[], written?: string[]): HostView {
   const v: HostView = {
     role: 'host', state: g.state, pin: g.pin, title: g.quiz.title, theme: themeOf(g.quiz.theme), ...effectsOf(g.quiz),
-    ...(g.quiz.mode === 'draw' || g.quiz.mode === 'who' ? { mode: g.quiz.mode } : {}),
+    ...(partyMode(g.quiz.mode) ? { mode: g.quiz.mode } : {}),
     qIndex: g.q_index, total: g.quiz.questions.length,
     players: ps.map(p => ({ id: p.id, name: p.name, avatar: p.avatar, score: p.score, ...(p.extra ? { extra: true } : {}) })),
     locked: !!g.locked, randomNames: !!g.random_names,
@@ -524,12 +618,22 @@ function hostView(g: GameRow, ps: PlayerRow[], written?: string[]): HostView {
       v.distribution = [v.answered, guessers.length - v.answered];
       v.solution = [word];
     }
+  } else if ((g.state === 'question' || g.state === 'reveal') && kindOf(currentQ(g)) === 'act') {
+    // Act It Out: the big screen only gets words once they have been guessed; skipped ones may come round again.
+    const q = currentQ(g), tally = q.tally ?? [], a = ps.find(p => p.id === g.drawer);
+    v.question = { q: '', answers: [], time: q.time, kind: 'act' };
+    v.act = {
+      actor: a ? { id: a.id, name: a.name, avatar: a.avatar } : null, team: g.teams ? a?.team ?? null : null,
+      got: tally.flatMap((t, i) => (t.ok ? [{ word: q.answers[i], ...(t.by ? { by: ps.find(p => p.id === t.by)?.name ?? '' } : {}) }] : [])),
+      skipped: tally.filter(t => !t.ok).length,
+    };
   } else if (g.state === 'question' || g.state === 'reveal') {
     const q = currentQ(g);
     const kind = kindOf(q);
     v.question = { q: q.q, answers: answersShown(q, shuffleSeed(g.pin, g.q_index)), time: q.time, double: q.double, image: q.image, reveal: q.reveal, ...(kind !== 'choice' ? { kind } : {}) };
     v.answered = ps.filter(p => answeredNow(g, p)).length;
     if (kind === 'who') v.who = { said: q.said, faces: q.faces };
+    if (kind === 'most') v.most = { faces: q.faces ?? [] };
   }
   if (g.state === 'lobby' && g.quiz.mode === 'who') v.who = { prompts: g.quiz.who?.prompts ?? [], written: written ?? [] };
   if (g.state === 'question') {
@@ -537,12 +641,13 @@ function hostView(g: GameRow, ps: PlayerRow[], written?: string[]): HostView {
     v.startsIn = Math.max(0, openAt(g) - Date.now());
     if (ps.some(p => p.extra)) v.extraLeft = Math.max(0, roundDeadline(g, ps) - Date.now());
   }
-  if (g.state === 'reveal' && !v.draw) {
+  if (g.state === 'reveal' && !v.draw && !v.act) {
     const q = currentQ(g);
     const checked = checkedKinds.includes(kindOf(q));
     v.correct = kindOf(q) === 'poll' ? -1 : q.correct;
     v.distribution = (checked ? [0, 1] : q.answers.map((_, i) => i)).map(i => ps.filter(p => answeredNow(g, p) && p.answer!.choice === i).length);
     if (checked) v.solution = q.answers;
+    if (v.most) { v.correct = -1; v.most.crown = crowned(v.distribution); }
   }
   if (g.state === 'leaderboard' || g.state === 'end') {
     v.leaderboard = ranked(ps).slice(0, g.state === 'end' ? 10 : 5).map(p => ({
@@ -558,7 +663,7 @@ interface LeanView {
   closed?: true; kicked?: true;
   game: { pin: string; state: State; q_index: number; q_start: string | null; teams: number; title: string | null; theme: string | null;
     effect: string | null; fall: string | null; total: number; question: Question | null; next_image: string | null;
-    mode?: string | null; drawer?: string | null; drawer_name?: string | null; drawer_avatar?: number | null; prompts?: string[] | null };
+    mode?: string | null; drawer?: string | null; drawer_name?: string | null; drawer_avatar?: number | null; drawer_team?: number | null; prompts?: string[] | null };
   me: Omit<PlayerRow, 'pin' | 'token' | 'prev_rank' | 'history'>;
   count: number; behind: { name: string; score: number } | null;
   teams: { team: number; total: number; n: number }[] | null; extra_waiting: boolean;
@@ -584,7 +689,7 @@ function playerView(l: LeanView, mine?: string[]): PlayerView {
     const i = board.findIndex(t => t.team === p.team);
     if (i >= 0) v.team = { ...board[i], rank: i + 1, of: board.length };
   }
-  if (g.mode === 'draw' || g.mode === 'who') v.mode = g.mode;
+  v.mode = partyMode(g.mode);
   if (g.mode === 'who' && g.state === 'lobby') v.who = { prompts: g.prompts ?? [], mine: mine ?? [] };
   if (g.mode === 'who' && (g.state === 'question' || g.state === 'reveal') && q && kindOf(q) === 'who') {
     v.who = { said: q.said, faces: q.faces, me: g.drawer === p.id };
@@ -598,7 +703,25 @@ function playerView(l: LeanView, mine?: string[]): PlayerView {
       me, ...(me || g.state === 'reveal' ? { word } : {}),
     };
   }
-  if (g.state === 'question' && q && kindOf(q) === 'draw') {
+  if ((g.state === 'question' || g.state === 'reveal') && q && kindOf(q) === 'most') v.most = { faces: q.faces ?? [] };
+  if ((g.state === 'question' || g.state === 'reveal') && q && kindOf(q) === 'act') {
+    // Only the actor's phone gets the words.
+    const me = g.drawer === p.id, team = g.teams ? g.drawer_team ?? null : null;
+    v.act = {
+      actor: g.drawer ? { id: g.drawer, name: g.drawer_name ?? '', avatar: g.drawer_avatar ?? 0 } : null,
+      team, me, side: team == null || team === p.team,
+      ...(me && g.state === 'question' ? {
+        words: q.answers, n: q.tally?.length ?? 0,
+        ...(g.teams ? {} : { guessers: (q.ids ?? []).map((id, i) => ({ id, name: q.names?.[i] ?? '', avatar: q.faces?.[i] ?? 0 })) }),
+      } : {}),
+    };
+  }
+  if (g.state === 'question' && q && kindOf(q) === 'act') {
+    v.question = { q: '', answers: [], kind: 'act' };
+    v.remaining = Math.max(0, open + q.time * 1000 * (p.extra ? EXTRA : 1) - Date.now());
+    v.startsIn = Math.max(0, open - Date.now());
+    v.myAnswer = null;
+  } else if (g.state === 'question' && q && kindOf(q) === 'draw') {
     v.question = { q: '', answers: [], kind: 'draw' };
     v.remaining = Math.max(0, open + q.time * 1000 * (p.extra ? EXTRA : 1) - Date.now());
     v.startsIn = Math.max(0, open - Date.now());
@@ -620,7 +743,8 @@ function playerView(l: LeanView, mine?: string[]): PlayerView {
     v.last = p.last; v.streak = p.streak;
     if (g.state === 'reveal' && q) {
       const kind = kindOf(q);
-      v.correct = kind === 'poll' ? -1 : q.correct; v.answers = q.answers; v.myAnswer = answered ? p.answer!.choice : null;
+      v.correct = kind === 'poll' || kind === 'most' ? -1 : q.correct;
+      v.answers = kind === 'act' ? [] : q.answers; v.myAnswer = answered ? p.answer!.choice : null;
       if (kind !== 'choice') v.kind = kind;
       if (solvedKinds.includes(kind)) v.solution = q.answers;
     }
@@ -680,6 +804,14 @@ function buildReport(g: GameRow, ps: PlayerRow[]): GameAnalytics {  // Questions
   const scored = g.state === 'lobby' ? 0 : g.state === 'question' ? g.q_index : g.q_index + 1;
 
   const questions = g.quiz.questions.slice(0, scored).map((q, i) => ({ q, i })).filter(({ q }) => kindOf(q) !== 'poll').map(({ q, i }) => {
+    if (kindOf(q) === 'act') {
+      // A turn of Act It Out: out of the words that came up, how many were guessed.
+      const tally = q.tally ?? [], got = tally.filter(t => t.ok).length;
+      return {
+        q: `${q.actor ?? 'Someone'} acted`, answers: ['Guessed', 'Skipped'], correct: 0, double: undefined, time: q.time, counts: [got, tally.length - got],
+        answered: tally.length, correctCount: got, missed: 0, players: tally.length, avgMs: null, fastest: null,
+      };
+    }
     const checked = solvedKinds.includes(kindOf(q)), draw = kindOf(q) === 'draw';
     // A drawing round is about the guessers: the drawer's own row is left out (so is a Who Said It writer's).
     const rows = ps.map(p => ({ p, h: (p.history ?? []).find(h => h.q === i) })).filter(r => r.h && !r.h.drawer);
@@ -687,6 +819,15 @@ function buildReport(g: GameRow, ps: PlayerRow[]): GameAnalytics {  // Questions
     const right = answered.filter(r => r.h!.correct);
     const fastest = right.reduce<{ name: string; ms: number } | null>(
       (best, r) => (best && best.ms <= r.h!.ms! ? best : { name: r.p.name, ms: r.h!.ms! }), null);
+    if (kindOf(q) === 'most') {
+      // "Right" is voting with the room; the winner is whoever got the most votes.
+      const counts = q.answers.map((_, c) => answered.filter(r => r.h!.choice === c).length);
+      return {
+        q: q.q, answers: q.answers, correct: crowned(counts)[0] ?? -1, double: undefined, time: q.time, counts,
+        answered: answered.length, correctCount: right.length, missed: rows.length - answered.length, players: rows.length,
+        avgMs: mean(answered.map(r => r.h!.ms!)), fastest: null,
+      };
+    }
     return {
       q: draw ? `Draw: ${q.answers[0]}` : kindOf(q) === 'who' ? `${q.q} “${q.said}”` : q.q,
       answers: draw ? ['Guessed it', 'Missed it'] : checked ? [kindOf(q) === 'order' ? 'Right order' : `Right (${q.answers[0]})`, 'Wrong'] : q.answers, correct: q.correct, double: q.double, time: q.time,
@@ -755,7 +896,9 @@ async function logReport(pin: string, finished: boolean, ended = false) {
     if (!g || g.state === 'lobby') return;
     const report = buildReport(g, await loadPlayers(pin, true));
     const now = new Date().toISOString();
-    const patch: Record<string, unknown> = { report, updated_at: now, ...(finished ? { finished: true } : {}), ...(finished || ended ? { ended_at: now } : {}) };
+    // These games fill in their rounds as they go, so the record's questions are refreshed too.
+    const grows = g.quiz.mode === 'act' || g.quiz.mode === 'most';
+    const patch: Record<string, unknown> = { report, updated_at: now, ...(grows ? { questions: g.quiz.questions } : {}), ...(finished ? { finished: true } : {}), ...(finished || ended ? { ended_at: now } : {}) };
     // The latest record for this PIN from the last day: PINs are reused, but not while a game is live.
     const { error } = await db().from(LOG_TABLE).update(patch).eq('pin', pin)
       .gt('started_at', new Date(Date.now() - 86_400_000).toISOString()).is('ended_at', null);

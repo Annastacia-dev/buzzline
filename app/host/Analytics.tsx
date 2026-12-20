@@ -150,7 +150,7 @@ export function downloadCsv(a: GameAnalytics) {
     ...a.players.map(p => [p.rank, p.name, p.score, p.correct, a.summary.questions, p.avgMs == null ? '' : (p.avgMs / 1000).toFixed(2), p.bestStreak]),
     [],
     ['Question', 'Correct answer', 'Answered', 'Correct', '% correct', 'Avg time (s)', 'Answer 1 picks', 'Answer 2 picks', 'Answer 3 picks', 'Answer 4 picks'],
-    ...a.questions.map(q => [q.q, q.answers[q.correct], q.answered, q.correctCount, q.players ? Math.round((q.correctCount / q.players) * 100) : 0,
+    ...a.questions.map(q => [q.q, q.answers[q.correct] ?? '', q.answered, q.correctCount, q.players ? Math.round((q.correctCount / q.players) * 100) : 0,
       q.avgMs == null ? '' : (q.avgMs / 1000).toFixed(2), ...q.counts]),
   ];
   const csv = rows.map(r => r.map(cell).join(',')).join('\r\n');

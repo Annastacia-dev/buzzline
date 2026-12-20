@@ -4953,10 +4953,10 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .who-reveal .label { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: 14px; color: var(--muted); }
 .who-reveal b { font-family: var(--font-display); font-size: clamp(30px, 4vw, 56px); line-height: 1; }
 .who-votes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.who-votes li { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--paper); font-weight: 600; overflow: hidden; }
+.who-votes li { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--paper); color: var(--ink); font-weight: 600; overflow: hidden; }
 .who-votes li > * { position: relative; }
 .who-votes li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who-votes li .bar { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--ink) 10%, transparent); transition: width .6s; }
+.who-votes li .bar { position: absolute; inset: 0 auto 0 0; height: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: color-mix(in srgb, var(--ink) 10%, transparent); transition: width .6s; }
 .who-votes li.right { background: var(--sage); color: var(--sage-ink); }
 @media (max-width: 900px) {
   .who-stage { grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -4981,6 +4981,38 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .who-suspect:active { transform: translateY(2px); }
 .who-suspect:disabled { opacity: .5; }
 .phone main:has(> .draw-phone) { overflow: clip auto; }
+/* Straight on the theme's background, which can be dark: follow its text colour. */
+.phone .who-phone .who-tip, .stage .who-stage .who-reveal .label, .who-stage .who-reveal .label { color: inherit; opacity: .8; }
+/* ---------- Act It Out and Most Likely To (they share the Who Said It layout) ---------- */
+.act-actor { display: grid; justify-items: center; gap: 12px; }
+.act-actor h1 { margin: 0; font-size: clamp(34px, 5vw, 76px); line-height: 1.05; overflow-wrap: anywhere; }
+.act-actor h1 b { font-weight: inherit; }
+.act-words { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 1000px; }
+.act-words li { display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 18px; border-radius: 999px; background: var(--sage); color: var(--sage-ink); font-size: clamp(16px, 1.7vw, 24px); }
+.act-words span { font-size: .75em; font-weight: 600; opacity: .85; }
+.act-rule { margin: 0; text-align: center; }
+.most-q { margin: 0; font-size: clamp(32px, 4.8vw, 76px); line-height: 1.05; max-width: 1100px; text-wrap: balance; }
+.who-lineup.crowd { gap: 8px 14px; max-height: 46vh; overflow: auto; font-size: 13px; }
+.who-lineup.crowd li { max-width: 76px; }
+.most-crowned { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; min-height: 130px; padding-top: 34px; }
+.most-crowned > span { position: relative; line-height: 0; }
+.most-crowned i { position: absolute; left: 50%; bottom: calc(100% - 14px); translate: -50% 0; font-style: normal; font-size: 46px; line-height: 1; z-index: 1; }
+.most-crowned .most-none { font-size: 90px; line-height: 1; }
+.act-phone { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; text-align: center; }
+.act-top { margin: 0; display: flex; align-items: center; justify-content: space-between; }
+.act-card { flex: 1 1 auto; min-height: 150px; display: grid; place-content: center; gap: 8px; padding: 18px; border-radius: 26px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 3px var(--ink); }
+.act-card .label { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: 13px; color: var(--muted); }
+.act-card b { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 11vw, 58px); line-height: 1.05; overflow-wrap: anywhere; }
+.act-phone .who-ask { font-size: 16px; }
+.act-phone .who-suspects { max-height: 40dvh; overflow: auto; padding: 1px; }
+.act-btns { display: grid; gap: 10px; }
+.act-btns button { font: inherit; font-weight: 800; color: var(--ink); border: 3px solid var(--ink); border-radius: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform .1s; }
+.act-btns button:active { transform: translateY(2px); }
+.act-btns button:disabled { opacity: .55; }
+.act-got { background: var(--sage); color: var(--sage-ink) !important; font-size: 30px !important; min-height: 130px; }
+.act-pass { background: var(--paper); font-size: 20px !important; min-height: 64px; }
+.act-skip { align-self: center; }
+
 .stage-mark { display: block; flex: none; width: 48px; height: 48px; }
 @media (max-width: 760px) { .stage-mark { width: 40px; height: 40px; } }
 
@@ -5007,6 +5039,8 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .adm-nav-dot.quiz { background: var(--coral); }
 .adm-nav-dot.draw { background: var(--mint-hi); }
 .adm-nav-dot.who { background: #c9b3ef; }
+.adm-nav-dot.act { background: #ffc9b5; }
+.adm-nav-dot.most { background: #7fa9f2; }
 .adm-nav-dot.feedback { background: var(--yolk); border-radius: 50%; }
 .adm-side .adm-who { display: grid; gap: 10px; padding: 16px 6px 0; border-top: 2px dashed var(--ink); }
 .adm-side .adm-who span { max-width: none; font-size: 13px; }

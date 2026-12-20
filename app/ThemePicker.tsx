@@ -13,7 +13,7 @@ export default function ThemePicker({ groups, first, children }: { groups: Group
   const ids = groups.flatMap(g => g.themes.map(t => t.id));
   const previews = Children.toArray(children);
   const [at, setAt] = useState(first);
-  const [game, setGame] = useState<'quiz' | 'draw' | 'who'>('quiz');
+  const [game, setGame] = useState<'quiz' | 'draw' | 'who' | 'act' | 'most'>('quiz');
   const shuffle = () => {
     const others = ids.filter(id => id !== at);
     setAt(others[Math.floor(Math.random() * others.length)]);
@@ -23,7 +23,7 @@ export default function ThemePicker({ groups, first, children }: { groups: Group
     <div className={styles.picker}>
       <div className={styles.pickerStage} data-game={game}>
         <div className={styles.pickerGames} role="group" aria-label="Game to preview">
-          {([['quiz', 'Buzzquiz'], ['draw', 'Draw & Guess'], ['who', 'Who Said It']] as const).map(([id, name]) => (
+          {([['quiz', 'Buzzquiz'], ['draw', 'Draw & Guess'], ['who', 'Who Said It'], ['act', 'Act It Out'], ['most', 'Most Likely To']] as const).map(([id, name]) => (
             <button key={id} type="button" aria-pressed={game === id} onClick={() => setGame(id)}>{name}</button>
           ))}
         </div>
