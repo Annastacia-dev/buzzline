@@ -306,6 +306,10 @@ they came from: written, AI, imported, ready-made, shared link, sample), games p
 top pages and referring sites. Pick 7 days, 30 days, 90 days or 12 months. Each number shows the change on the
 period before it, and every chart can switch to a table.
 
+**Quizzes created** lists each quiz added to a studio: when, how, its title and its number of questions. Quizzes live in their
+makers' browsers, so the questions themselves are not sent. Once a quiz is hosted, its row opens that game's record, which has
+them (the quiz's random id links the two, in `buzz_events`).
+
 **Sign-in** is "Sign in with Google", checked on the server (`lib/admin.ts`): Google verifies the token, the address
 must be in `ADMIN_EMAILS`, and a signed httpOnly cookie keeps you in for 7 days. Removing an address from
 `ADMIN_EMAILS` signs it out. To set it up:

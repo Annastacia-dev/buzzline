@@ -1,6 +1,7 @@
 'use client';
 // The admin's feedback inbox: messages sent from /feedback, newest first, filtered by type and status.
 import { useState } from 'react';
+import { FeedbackSkeleton } from './Skeletons';
 
 export type Item = {
   id: number; at: string; kind: 'feedback' | 'idea' | 'bug'; message: string; email: string | null; page: string | null; device: string | null; status: 'new' | 'done';
@@ -18,7 +19,7 @@ export default function Feedback({ items, error, onChange, onRetry }: {
   const [err, setErr] = useState('');
 
   if (error) return <p className="error" role="alert">{error} <button type="button" className="adm-link" onClick={onRetry}>Try again</button></p>;
-  if (!items) return <p className="adm-empty">Loading…</p>;
+  if (!items) return <FeedbackSkeleton />;
 
   const count = (k: typeof kind, s: typeof status) => items.filter(i => (k === 'all' || i.kind === k) && (s === 'all' || i.status === s)).length;
   const shown = items.filter(i => (kind === 'all' || i.kind === kind) && (status === 'all' || i.status === status));

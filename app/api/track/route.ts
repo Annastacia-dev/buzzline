@@ -1,9 +1,10 @@
-import { track } from '@/lib/track';
+import { quizId, track } from '@/lib/track';
 import { SITE_URL } from '@/lib/site';
 
 // POST /api/track: the browser's side of usage counting (see lib/track.ts).
 //   { kind: 'visit', path, ref? }        a page view
-//   { kind: 'quiz_created', source }     a quiz made in the studio (blank, ai, import, sample, shared, pack)
+//   { kind: 'quiz_created', source, quiz, title, questions }   a quiz added to a studio (blank, ai, import, sample,
+//       shared, pack): its random id, its title and how many questions, for the admin's list of quizzes
 // Sent with navigator.sendBeacon. Always answers 204, so nothing on the page waits on it or reports errors.
 
 const SOURCES = new Set(['blank', 'ai', 'import', 'sample', 'shared', 'pack']);
@@ -32,7 +33,12 @@ export async function POST(req: Request) {
     if (path && !path.startsWith('/admin')) track('visit', req, { path, ref: cleanRef(b.ref) ?? undefined });
   } else if (b.kind === 'quiz_created') {
     const source = SOURCES.has(String(b.source)) ? String(b.source) : 'blank';
-    track('quiz_created', req, { meta: { source } });
+    track('quiz_created', req, { meta: {
+      source,
+      ...(quizId(b.quiz) ? { quiz: quizId(b.quiz) } : {}),
+      ...(typeof b.title === 'string' && b.title.trim() ? { title: b.title.replace(/\s+/g, ' ').trim().slice(0, 80) } : {}),
+      ...(Number.isInteger(b.questions) && (b.questions as number) >= 0 && (b.questions as number) < 1000 ? { questions: b.questions } : {}),
+    } });
   }
   return ok();
 }
