@@ -91,6 +91,13 @@ their phone, whenever they like, against a shared leaderboard. The server keeps 
 and scored exactly like a live game. Nicknames are unique per challenge, and a reloaded page carries on where it left off.
 Links last 30 days (`buzz_challenges`, `buzz_challenge_runs`).
 
+**Play solo** (`/solo`, `lib/solo.ts`): five questions alone on a phone, on a ready-made topic or anything typed (AI writes
+them). The opponent is a recording of someone who answered the same five, or the computer (easy, medium, hard) when there
+isn't one. Every finished game becomes a recording for the next player, under a made-up name, unless the player had seen the
+questions before or hardly answered. Ready-made quizzes are always cut into the same fives, and people who type the same topic
+share its questions, so recordings match up. `/solo/<id>` is the link for a friend to beat. The server keeps the clock and marks
+answers with the same code as challenge links (`lib/self-paced.ts`). Games are kept for six months (`buzz_solo_runs`).
+
 ## Ready-made quizzes
 
 `/quiz` lists free quizzes with answers, and each has its own page at `/quiz/<slug>`: Christmas movies, Christmas around

@@ -5,34 +5,30 @@ import crypto from 'crypto';
 import { db } from './supabase-server';
 import { track } from './track';
 import { GameError, cleanQuiz } from './game';
-import { READY_MS, type Quiz, type QuestionKind } from './types';
-import { answersShown, checkedKinds, choiceFor, kindOf, points, shuffleSeed, type Submission } from './kinds';
+import { READY_MS, type Quiz } from './types';
+import { shuffleSeed, type Submission } from './kinds';
+import { GRACE_MS, judge, missed, shortId, shownQuestion, shownResult, type Mark, type RunResult, type ShownQuestion, type ShownResult } from './self-paced';
 import { avatarCount } from './avatars';
 import { themeOf, type ThemeId } from './themes';
 import { effectsOf, type EffectId, type FallId } from './effect-ids';
 import { nameProblem } from './names';
 
-const GRACE_MS = 300;
-const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-const shortId = (n: number) => Array.from(crypto.randomBytes(n), b => ALPHABET[b % ALPHABET.length]).join('');
 const fail = (e: { message: string } | null) => { if (e) throw new Error(e.message); };
 
 interface ChallengeRow { id: string; quiz: Quiz; created_at: string; expires_at: string }
 interface RunRow {
   id: string; challenge_id: string; token: string; name: string; avatar: number; score: number; streak: number;
   q_index: number; q_start: string; answered_q: number; finished_at: string | null;
-  last: RunResult | null; history: { q: number; correct: boolean; points: number; ms: number | null }[];
+  last: RunResult | null; history: Mark[];
 }
-export interface RunResult { q: number; correct: boolean; points: number; bonus: number; missed?: boolean; poll?: boolean; choice?: number | null }
-
 /** What a challenge player's phone shows. */
 export interface RunView {
   title: string; theme: ThemeId; effect: EffectId; fall: FallId; total: number; qIndex: number; name: string; avatar: number; score: number; streak: number;
   /** question: answering (startsIn / remaining in ms). result: this question is done. finished: all done. */
   phase: 'question' | 'result' | 'finished';
-  question?: { q: string; answers: string[]; double?: boolean; kind?: QuestionKind; image?: string; time: number };
+  question?: ShownQuestion;
   startsIn?: number; remaining?: number;
-  result?: RunResult & { answers: string[]; correctIndex: number; solution?: string[]; kind?: QuestionKind };
+  result?: ShownResult;
   rank?: number; players?: number;
   /** The next question's picture, to download ahead of time. */
   nextImage?: string;
@@ -120,11 +116,9 @@ const deadline = (c: ChallengeRow, r: RunRow) => Date.parse(r.q_start) + c.quiz.
 /** Marks the current question missed if its time ran out without an answer. */
 async function expire(c: ChallengeRow, r: RunRow): Promise<RunRow> {
   if (r.finished_at || r.answered_q >= r.q_index || Date.now() <= deadline(c, r) + GRACE_MS) return r;
-  const q = c.quiz.questions[r.q_index];
-  const poll = kindOf(q) === 'poll';
-  const last: RunResult = { q: r.q_index, correct: false, points: 0, bonus: 0, missed: true, poll, choice: null };
+  const m = missed(c.quiz.questions[r.q_index], r.q_index, r.streak);
   const { data, error } = await db().from('buzz_challenge_runs').update({
-    answered_q: r.q_index, streak: poll ? r.streak : 0, last, history: [...r.history, { q: r.q_index, correct: false, points: 0, ms: null }],
+    answered_q: r.q_index, streak: m.streak, last: m.last, history: [...r.history, m.mark],
   }).eq('id', r.id).eq('answered_q', r.answered_q).select('*');
   fail(error);
   return (data?.[0] as RunRow) ?? r;
@@ -144,20 +138,11 @@ function view(c: ChallengeRow, r: RunRow): RunView {
   const base = { nextImage, title: c.quiz.title || 'Untitled quiz', theme: themeOf(c.quiz.theme), ...effectsOf(c.quiz), total, qIndex: r.q_index, name: r.name, avatar: r.avatar, score: r.score, streak: r.streak };
   if (r.finished_at) return { ...base, phase: 'finished' };
   const q = c.quiz.questions[r.q_index];
-  const kind = kindOf(q);
-  if (r.answered_q >= r.q_index && r.last) {
-    return {
-      ...base, phase: 'result',
-      result: {
-        ...r.last, answers: q.answers, correctIndex: kind === 'poll' ? -1 : q.correct,
-        ...(kind !== 'choice' ? { kind } : {}), ...(checkedKinds.includes(kind) ? { solution: q.answers } : {}),
-      },
-    };
-  }
+  if (r.answered_q >= r.q_index && r.last) return { ...base, phase: 'result', result: shownResult(q, r.last) };
   const now = Date.now();
   return {
     ...base, phase: 'question',
-    question: { q: q.q, answers: answersShown(q, shuffleSeed(c.id + r.id, r.q_index)), double: q.double, time: q.time, ...(q.image ? { image: q.image } : {}), ...(kind !== 'choice' ? { kind } : {}) },
+    question: shownQuestion(q, shuffleSeed(c.id + r.id, r.q_index)),
     startsIn: Math.max(0, Date.parse(r.q_start) - now), remaining: Math.max(0, deadline(c, r) - now),
   };
 }
@@ -181,16 +166,9 @@ export async function runAnswer(idIn: unknown, runId: unknown, token: unknown, s
   const ms = arrived - Date.parse(r.q_start);
   if (ms < 0) throw new GameError('Not open yet');
   if (ms > q.time * 1000 + GRACE_MS) { r = await expire(c, r); return view(c, r); }
-  const choice = choiceFor(q, sub, shuffleSeed(c.id + r.id, r.q_index));
-  if (choice === null) throw new GameError('Bad choice', 400);
-  const kind = kindOf(q);
-  const poll = kind === 'poll';
-  const correct = !poll && choice === q.correct;
-  const { gained, bonus } = correct ? points(ms, q.time, q.double, r.streak) : { gained: 0, bonus: 0 };
-  const last: RunResult = { q: r.q_index, correct, points: gained, bonus, poll, choice: checkedKinds.includes(kind) ? null : choice };
+  const m = judge(q, r.q_index, sub, shuffleSeed(c.id + r.id, r.q_index), ms, r.streak);
   const { data, error } = await db().from('buzz_challenge_runs').update({
-    answered_q: r.q_index, score: r.score + gained, streak: poll ? r.streak : correct ? r.streak + 1 : 0, last,
-    history: [...r.history, { q: r.q_index, correct, points: gained, ms: Math.round(Math.min(ms, q.time * 1000)) }],
+    answered_q: r.q_index, score: r.score + m.gained, streak: m.streak, last: m.last, history: [...r.history, m.mark],
   }).eq('id', r.id).eq('answered_q', r.answered_q).select('*');
   fail(error);
   if (!data?.length) throw new GameError('Already answered');

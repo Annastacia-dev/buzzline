@@ -12,7 +12,8 @@ const ipOf = (req: Request) => req.headers.get('x-forwarded-for')?.split(',')[0]
 
 export type EventKind =
   | 'visit' | 'quiz_created' | 'game_hosted' | 'game_started' | 'game_finished' | 'player_joined'
-  | 'challenge_created' | 'challenge_run' | 'challenge_finished' | 'ai_quiz';
+  | 'challenge_created' | 'challenge_run' | 'challenge_finished' | 'ai_quiz'
+  | 'solo_run' | 'solo_finished';
 
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|monitor|curl|wget|python|node-fetch|axios/i;
 
