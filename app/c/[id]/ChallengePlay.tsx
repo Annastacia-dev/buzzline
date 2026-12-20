@@ -1,16 +1,16 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { api, useNow, usePreload } from '@/lib/client';
+import { api, usePreload } from '@/lib/client';
 import { Avatar } from '@/lib/avatars';
 import { Scallop, Icon } from '@/lib/deco';
 import { Sound, SoundToggle } from '@/lib/sound';
-import { AnswerPad, Solution } from '@/lib/answer-pad';
+import { Solution } from '@/lib/answer-pad';
+import QuestionView from '@/app/QuestionView';
 import type { Submission } from '@/lib/kinds';
 import type { ChallengeInfo, RunView } from '@/lib/challenge';
 import { SeasonalEffect } from '@/lib/effects';
 import { CalmToggle } from '@/lib/calm';
-import { ReadAloud } from '@/lib/read-aloud';
 
 type Run = { run: string; token: string };
 const keyFor = (id: string) => `bz.challenge.${id}`;
@@ -170,55 +170,6 @@ export default function ChallengePlay({ id }: { id: string }) {
       <main>{body}</main>
       {v && <footer><span className="who"><Avatar i={v.avatar} size={30} />{v.name}</span><b>{v.score.toLocaleString()}</b></footer>}
     </div>
-  );
-}
-
-function QuestionView({ v, answered, err, onSubmit, onTimeUp }: {
-  v: RunView & { at: number }; answered: string | null; err: string;
-  onSubmit: (s: Submission & { label: string }) => void; onTimeUp: () => void;
-}) {
-  const now = useNow(true);
-  const q = v.question!;
-  // The ticking clock can lag a fresh view by up to a tick: never let time run backwards.
-  const elapsed = Math.max(0, now - v.at);
-  const startsIn = (v.startsIn ?? 0) - elapsed;
-  const left = (v.remaining ?? 0) - elapsed;
-  const total = q.time * 1000;
-  // When the clock runs out, ask the server: it marks the question missed and sends the result.
-  const asked = useRef(false);
-  useEffect(() => {
-    if (left <= -400 && !asked.current) { asked.current = true; onTimeUp(); }
-  }, [left, onTimeUp]);
-  const ready = Math.ceil(startsIn / 1000);
-  useEffect(() => { if (ready > 0 && ready <= 3) Sound.count(); }, [ready]);
-
-  if (startsIn > 0) {
-    return (
-      <div className="msg">
-        <span className="pill">Question {v.qIndex + 1}{q.double && <> · <b>2× points</b></>}</span>
-        <div className="qtext" style={{ fontSize: 26 }}>{q.q}</div>
-        <Scallop color="var(--paper)" size={140} key={ready} className="pop"><span className="bignum">{ready}</span></Scallop>
-      </div>
-    );
-  }
-  if (answered) {
-    return (
-      <div className="msg">
-        <div className="locked-text pop">{answered}</div>
-        <h1>Checking<em>…</em></h1>
-      </div>
-    );
-  }
-  return (
-    <>
-      <div className="bar"><div style={{ width: `${Math.max(0, left / total) * 100}%` }} /></div>
-      <div className="q-tools"><ReadAloud q={q} /></div>
-      <div className="qtext">{q.q}</div>
-      {q.image && <img className="challenge-img" src={q.image} alt="" decoding="async" fetchPriority="high" />}
-      {q.kind === 'poll' && <div style={{ textAlign: 'center' }}><span className="pill">📊 Poll · no wrong answers</span></div>}
-      {err && <div className="error" style={{ textAlign: 'center' }}>{err}</div>}
-      <AnswerPad key={v.qIndex} q={q} disabled={left <= 0} onSubmit={onSubmit} />
-    </>
   );
 }
 

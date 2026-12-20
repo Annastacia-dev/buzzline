@@ -130,6 +130,7 @@ export default function Landing() {
           <TopicStart id="topic-hero" />
           <div className={styles.heroMore}>
             <a href="#games" className={styles.under}>or pick another game</a>
+            <Link href="/solo" className={styles.under}>play solo</Link>
             <QuickJoin />
           </div>
         </div>
@@ -247,6 +248,16 @@ export default function Landing() {
             </div>
           </li>
         </ul>
+        <div className={styles.solo}>
+          <div className={styles.soloText}>
+            <h3>On your own? Play solo</h3>
+            <p>Five quick questions on any topic, against a recording of someone who already played them, or the computer. No PIN and no big screen.</p>
+          </div>
+          <div className={styles.soloDuel} aria-hidden>
+            <Avatar i={3} size={64} /><b>vs</b><Avatar i={10} size={64} />
+          </div>
+          <Link href="/solo" className={styles.gameGo}>Play now <span aria-hidden>→</span></Link>
+        </div>
         <p className={styles.gamesMore}>More games are on the way. <Link href="/feedback?type=feature">Tell us what to build next →</Link></p>
       </section>
 

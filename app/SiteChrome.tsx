@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import styles from './site.module.css';
 
-type Page = 'home' | 'quiz' | 'host' | 'feedback' | 'join' | 'draw' | 'who' | 'act' | 'most';
+type Page = 'home' | 'quiz' | 'host' | 'feedback' | 'join' | 'draw' | 'who' | 'act' | 'most' | 'solo';
 
 const GAMES: { href: string; page: Page; name: string }[] = [
   { href: '/host', page: 'host', name: 'Buzzquiz' }, { href: '/draw', page: 'draw', name: 'Draw & Guess' }, { href: '/who', page: 'who', name: 'Who Said It' },
   { href: '/act', page: 'act', name: 'Act It Out' }, { href: '/most', page: 'most', name: 'Most Likely To' },
+  { href: '/solo', page: 'solo', name: 'Play solo' },
 ];
 
 /* eslint-disable @next/next/no-img-element -- the Buzzline mark is a small static SVG */
@@ -50,6 +51,7 @@ export function SiteFooter() {
         <Link href="/who">Who Said It</Link>
         <Link href="/act">Act It Out</Link>
         <Link href="/most">Most Likely To</Link>
+        <Link href="/solo">Play solo</Link>
         <Link href="/join">Join a game</Link>
         <Link href="/quiz">Ready-made quizzes</Link>
         <Link href="/#faq">FAQ</Link>

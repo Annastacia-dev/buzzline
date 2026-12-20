@@ -14,7 +14,7 @@ type Totals = {
 type Day = { day: string; visits: number; visitors: number; quizzes: number; creators: number; games: number; players: number; runs: number };
 type GameRow = { game: string; hosted: number; games: number; finished: number; players: number };
 type Stats = {
-  days: number; from: string; game: Game; totals: Totals; previous: Totals; daily: Day[];
+  days: number; from: string; game: Game; totals: Totals; previous: Totals; daily: Day[]; solo?: { played: number; finished: number; before: number };
   words?: Record<string, number>; byGame?: GameRow[];
   sources: Record<string, number>; pages: { path: string; visits: number; visitors: number }[]; referrers: { ref: string; visits: number }[];
 };
@@ -291,6 +291,7 @@ function Usage({ s, game, busy, onGames }: { s: Stats; game: Game; busy: boolean
         <Kpi name="Games played" value={t.games} before={p.games} note={`${fmt(t.finished)} played to the end`} onOpen={onGames} />
         <Kpi name="Players in games" value={t.players} before={p.players} note={perGame} onOpen={onGames} />
         {!party && <Kpi name="Challenge plays" value={t.runs} before={p.runs} note={`${plural(t.challenges, 'link')} made · ${fmt(t.runsFinished)} finished`} />}
+        {s.solo && <Kpi name="Solo games" value={s.solo.played} before={s.solo.before} note={`${fmt(s.solo.finished)} finished`} />}
         {party
           ? <Kpi name={asks ? 'AI question lists' : 'AI word lists'} value={t.ai} before={p.ai}
               note={asks ? 'Questions written from a topic' : 'Lists of words written from a topic'} />

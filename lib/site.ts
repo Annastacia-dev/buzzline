@@ -35,6 +35,7 @@ export const FEATURES = [
   'Question types: multiple choice, true or false, type the answer, put in order and polls',
   'Team mode with 2 to 4 teams, scored on each team’s average',
   'Challenge links: anyone plays a quiz alone on their phone, any time, against a shared leaderboard',
+  'Play solo: five questions on any topic against a recording of someone who answered the same five, or the computer (easy, medium or hard)',
   'Ready-made quizzes with answers (Christmas, New Year, pub, office party and classroom), hosted in one click',
   'Sync link: the same quizzes on every device, with no account',
 ];
@@ -55,7 +56,7 @@ export const FAQ: { q: string; a: string; list?: string[]; after?: string }[] = 
       'Act It Out: one player acts out secret words from their phone while their team shouts guesses against the clock.',
       'Most Likely To: everyone votes for who in the room it is, and the big screen crowns the winner.',
     ],
-    after: 'AI can write the questions or words for any of them from a topic.',
+    after: 'AI can write the questions or words for any of them from a topic. On your own? Play solo is a five-question quiz for one.',
   },
   {
     q: 'Do players need to download an app or create an account?',
@@ -96,6 +97,10 @@ export const FAQ: { q: string; a: string; list?: string[]; after?: string }[] = 
   {
     q: 'Can people play a quiz on their own time?',
     a: 'Yes. Make a challenge link in the studio and send it round. Everyone plays alone on their phone, whenever they like, against the clock, and sees where they rank on a shared leaderboard. Good for homework and remote friends.',
+  },
+  {
+    q: 'Can I play on my own?',
+    a: 'Yes. Play solo gives you five quick questions on a topic you choose. Your opponent is a recording of someone who answered the same five earlier, with their real answers and speed, or the computer on easy, medium or hard. Your own game is saved for the next player under a made-up name, and you can send a friend a link to beat your score.',
   },
   {
     q: 'What kinds of questions can I ask?',

@@ -33,6 +33,18 @@ async function stats(from: number, to: number, tz: string, game: string) {
   return data;
 }
 
+/** Play solo games started and finished. They belong to no hosted game, so they're counted for the overview and Buzzquiz. */
+async function solo(from: number, to: number) {
+  const count = async (kind: string) => {
+    const { count: n, error } = await db().from('buzz_events').select('id', { count: 'exact', head: true }).eq('kind', kind)
+      .gte('at', new Date(from).toISOString()).lt('at', new Date(to).toISOString());
+    if (error) throw new Error(error.message);
+    return n ?? 0;
+  };
+  const [played, finished] = await Promise.all([count('solo_run'), count('solo_finished')]);
+  return { played, finished };
+}
+
 /**
  * GET /api/admin/stats?from=2026-11-01&to=2026-11-26&tz=Africa/Nairobi&game=draw → numbers for those whole days in tz (both
  * included; a range reaching today stops at now), and the totals for the same number of days just before, for the
@@ -64,7 +76,10 @@ export async function GET(req: Request) {
     if (days > MAX_DAYS) throw new GameError('Pick a range of two years or less', 400);
     const prevFrom = midnight(tz, fromDate, -days);
 
-    const [cur, prev] = await Promise.all([stats(from, to, tz, game), stats(prevFrom, from, tz, game)]);
-    return { days, tz, game, from: new Date(from).toISOString(), fromDate, toDate, ...cur, previous: prev.totals };
+    const withSolo = game === 'all' || game === 'quiz';
+    const [cur, prev, soloNow, soloPrev] = await Promise.all([
+      stats(from, to, tz, game), stats(prevFrom, from, tz, game), withSolo ? solo(from, to) : null, withSolo ? solo(prevFrom, from) : null,
+    ]);
+    return { days, tz, game, from: new Date(from).toISOString(), fromDate, toDate, ...cur, previous: prev.totals, ...(soloNow && soloPrev ? { solo: { ...soloNow, before: soloPrev.played } } : {}) };
   }, { 'Cache-Control': 'no-store' });
 }
