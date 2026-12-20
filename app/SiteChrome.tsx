@@ -8,7 +8,6 @@ type Page = 'home' | 'quiz' | 'host' | 'feedback' | 'join' | 'draw' | 'who' | 'a
 const GAMES: { href: string; page: Page; name: string }[] = [
   { href: '/host', page: 'host', name: 'Buzzquiz' }, { href: '/draw', page: 'draw', name: 'Draw & Guess' }, { href: '/who', page: 'who', name: 'Who Said It' },
   { href: '/act', page: 'act', name: 'Act It Out' }, { href: '/most', page: 'most', name: 'Most Likely To' },
-  { href: '/solo', page: 'solo', name: 'Play solo' },
 ];
 
 /* eslint-disable @next/next/no-img-element -- the Buzzline mark is a small static SVG */
@@ -26,11 +25,14 @@ export function SiteNav({ page }: { page: Page }) {
             <a href={`${home}#games`}>Games <span aria-hidden>▾</span></a>
             <div><ul>{GAMES.map(g => <li key={g.href}><Link href={g.href} aria-current={page === g.page ? 'page' : undefined}>{g.name}</Link></li>)}</ul></div>
           </div>
+          <Link href="/solo" aria-current={page === 'solo' ? 'page' : undefined}>Play solo</Link>
           <a href={`${home}#themes`} className={styles.navExtra}>Themes</a>
           <Link href="/quiz" aria-current={page === 'quiz' ? 'page' : undefined}>Ready-made quizzes</Link>
           <a href={`${home}#faq`} className={styles.navExtra}>FAQ</a>
         </div>
         <div className={styles.navCta}>
+          {/* Small screens hide the links above, so Play solo sits beside the buttons there. */}
+          <Link href="/solo" className={`${styles.navJoin} ${styles.navSolo}`} aria-current={page === 'solo' ? 'page' : undefined}>Play solo</Link>
           {page !== 'join' && <Link href="/join" className={styles.navJoin}>Join a game</Link>}
           {page === 'host'
             ? <span className={styles.navHere}>Studio</span>
