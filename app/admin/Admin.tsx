@@ -6,6 +6,8 @@ import { BarChart, LineChart, RankBars, type Row, type Series } from './Charts';
 import RangePicker, { presets, todayLocal, type Range } from './RangePicker';
 import Feedback, { type Item } from './Feedback';
 import Games from './Games';
+import Quizzes from './Quizzes';
+import { FeedbackSkeleton, GamesSkeleton, UsageSkeleton } from './Skeletons';
 
 type Totals = {
   visits: number; visitors: number; quizzes: number; creators: number; hosted: number; hosts: number;
@@ -30,7 +32,7 @@ type GoogleId = {
 declare global { interface Window { google?: { accounts: { id: GoogleId } } } }
 
 const C = { 1: 'var(--c1)', 2: 'var(--c2)', 3: 'var(--c3)', 4: 'var(--c4)', 5: 'var(--c5)', 6: 'var(--c6)' } as const;
-const SOURCE_NAMES: Record<string, string> = {
+export const SOURCE_NAMES: Record<string, string> = {
   blank: 'Written from scratch', ai: 'Generated with AI', import: 'Imported spreadsheet', pack: 'Ready-made quiz', shared: 'Opened a shared link', sample: 'Sample quiz',
 };
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -51,9 +53,34 @@ export default function Admin({ clientId }: { clientId?: string }) {
     window.google?.accounts.id.disableAutoSelect();
     setMe(null);
   };
-  if (me === undefined) return <main className="adm"><p className="adm-empty">Loading…</p></main>;
+  if (me === undefined) return <Opening />;
   if (!me) return <SignIn clientId={clientId} onIn={setMe} />;
   return <Dashboard email={me} onSignOut={signOut} onExpired={() => setMe(null)} />;
+}
+
+/** While the sign-in is checked: the dashboard's frame, on the view in the address. */
+function Opening() {
+  const [view, setView] = useState<View>('all');
+  useEffect(() => { setView(viewFromHash()); }, []);
+  return (
+    <div className="adm-shell">
+      <aside className="adm-side" aria-hidden>
+        <div className="adm-brand"><span className="adm-mark"><Mark size={44} /></span><span className="adm-tag">Admin</span></div>
+        <div className="adm-nav">
+          {GROUPS.map(group => (
+            <div key={group} className="adm-nav-group">
+              <span className="adm-nav-label">{group}</span>
+              {VIEWS.filter(v => v.group === group).map(v => <span key={v.id} className="bone adm-nav-bone" />)}
+            </div>
+          ))}
+        </div>
+      </aside>
+      <main className="adm">
+        <div className="adm-head"><h1>{HEADLINES[view]}</h1>{view !== 'feedback' && <span className="bone adm-range-bone" />}</div>
+        {view === 'feedback' ? <FeedbackSkeleton /> : view === 'games' || view === 'quizzes' ? <GamesSkeleton /> : <UsageSkeleton game={view} />}
+      </main>
+    </div>
+  );
 }
 
 function SignIn({ clientId, onIn }: { clientId?: string; onIn: (email: string) => void }) {
@@ -131,14 +158,14 @@ function Delta({ now, before }: { now: number; before: number }) {
   );
 }
 
-function Kpi({ name, value, before, note, onOpen }: { name: string; value: number; before: number; note?: string; onOpen?: () => void }) {
+function Kpi({ name, value, before, note, onOpen, open = 'See the games' }: { name: string; value: number; before: number; note?: string; onOpen?: () => void; open?: string }) {
   const body = (
     <>
       <span className="adm-kpi-name">{name}</span>
       <b>{fmt(value)}</b>
       <Delta now={value} before={before} />
       {note && <small className="adm-kpi-note">{note}</small>}
-      {onOpen && <span className="adm-kpi-open">See the games <span aria-hidden>→</span></span>}
+      {onOpen && <span className="adm-kpi-open">{open} <span aria-hidden>→</span></span>}
     </>
   );
   // A card that opens the games behind its number.
@@ -146,7 +173,7 @@ function Kpi({ name, value, before, note, onOpen }: { name: string; value: numbe
 }
 
 export type Game = 'all' | 'quiz' | 'draw' | 'who' | 'act' | 'most';
-type View = Game | 'games' | 'feedback';
+type View = Game | 'games' | 'quizzes' | 'feedback';
 const GROUPS = ['Usage', 'Games', 'Inbox'] as const;
 const VIEWS: { id: View; name: string; group: (typeof GROUPS)[number] }[] = [
   { id: 'all', name: 'Overview', group: 'Usage' },
@@ -156,6 +183,7 @@ const VIEWS: { id: View; name: string; group: (typeof GROUPS)[number] }[] = [
   { id: 'act', name: 'Act It Out', group: 'Usage' },
   { id: 'most', name: 'Most Likely To', group: 'Usage' },
   { id: 'games', name: 'Games played', group: 'Games' },
+  { id: 'quizzes', name: 'Quizzes created', group: 'Games' },
   { id: 'feedback', name: 'Feedback', group: 'Inbox' },
 ];
 export const GAME_NAMES: Record<string, string> = { quiz: 'Buzzquiz', draw: 'Draw & Guess', who: 'Who Said It', act: 'Act It Out', most: 'Most Likely To' };
@@ -169,6 +197,7 @@ const HEADLINES: Record<View, React.ReactNode> = {
   act: <>Act it <em>out</em></>,
   most: <>Most <em>likely</em> to</>,
   games: <>Games <em>played</em></>,
+  quizzes: <>Quizzes <em>created</em></>,
   feedback: <>What people <em>say</em></>,
 };
 /** The view in the address (#draw), so a reload or a shared link opens the same one. */
@@ -186,7 +215,7 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
     return () => window.removeEventListener('hashchange', on);
   }, []);
   const setView = (v: View) => { history.replaceState(null, '', v === 'all' ? location.pathname : `#${v}`); setViewState(v); };
-  const game = view === 'feedback' || view === 'games' ? null : view;
+  const game = view === 'feedback' || view === 'games' || view === 'quizzes' ? null : view;
   // Which game the Games played list shows; a usage view's cards open it on their own game.
   const [listGame, setListGame] = useState<Game>('all');
   const openGames = (g: Game) => { setListGame(g); setView('games'); };
@@ -220,8 +249,8 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
   useEffect(() => { void loadInbox(); }, [loadInbox]);
   const unread = inbox?.filter(i => i.status === 'new').length ?? 0;
 
-  // Numbers for another game than the one picked are still on screen while it loads: show them faded.
-  const stale = !s || s.game !== game;
+  // Only the picked game's numbers are shown: another game's give way to the skeleton. A new period fades them instead.
+  const shown = s && s.game === game ? s : null;
 
   return (
     <div className="adm-shell">
@@ -252,21 +281,22 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
       <main className="adm">
         <div className="adm-head">
           <h1>{HEADLINES[view]}</h1>
-          {(game || view === 'games') && <RangePicker value={range} onChange={setRange} />}
+          {view !== 'feedback' && <RangePicker value={range} onChange={setRange} />}
         </div>
 
         {view === 'games' && <Games range={range} game={listGame} onGame={setListGame} onExpired={onExpired} />}
+        {view === 'quizzes' && <Quizzes range={range} onExpired={onExpired} />}
         {view === 'feedback' && <Feedback items={inbox} error={inboxErr} onChange={setInbox} onRetry={loadInbox} />}
         {game && err && <p className="error" role="alert">{err} <button type="button" className="adm-link" onClick={() => load(range, game)}>Try again</button></p>}
-        {game && !s && !err && <p className="adm-empty">Loading…</p>}
-        {game && s && <Usage s={s} game={game} busy={loading || stale} onGames={() => openGames(game)} />}
+        {game && !shown && !err && <UsageSkeleton game={game} />}
+        {game && shown && <Usage s={shown} game={game} busy={loading} onGames={() => openGames(game)} onQuizzes={() => setView('quizzes')} />}
       </main>
     </div>
   );
 }
 
 /** The usage numbers: everything, or one game's. */
-function Usage({ s, game, busy, onGames }: { s: Stats; game: Game; busy: boolean; onGames: () => void }) {
+function Usage({ s, game, busy, onGames, onQuizzes }: { s: Stats; game: Game; busy: boolean; onGames: () => void; onQuizzes: () => void }) {
   // Every game but Buzzquiz: no quizzes or challenge links. Some are set up with questions, the others with words.
   const party = game !== 'all' && game !== 'quiz', asks = game === 'who' || game === 'most';
   const t = s.totals, p = s.previous;
@@ -286,7 +316,7 @@ function Usage({ s, game, busy, onGames }: { s: Stats; game: Game; busy: boolean
     <div className={`adm-body ${busy ? 'loading' : ''}`} aria-busy={busy}>
       <div className="adm-kpis">
         <Kpi name="Unique visitors" value={t.visitors} before={p.visitors} note={pagesNote ? `${plural(t.visits, 'page view')} · ${pagesNote.toLowerCase()}` : plural(t.visits, 'page view')} />
-        {!party && <Kpi name="Quizzes created" value={t.quizzes} before={p.quizzes} note={`by ${plural(t.creators, 'person', 'people')}`} />}
+        {!party && <Kpi name="Quizzes created" value={t.quizzes} before={p.quizzes} note={`by ${plural(t.creators, 'person', 'people')}`} onOpen={onQuizzes} open="See the quizzes" />}
         {party && <Kpi name="Games set up" value={t.hosted} before={p.hosted} note={`by ${plural(t.hosts, 'person', 'people')}`} />}
         <Kpi name="Games played" value={t.games} before={p.games} note={`${fmt(t.finished)} played to the end`} onOpen={onGames} />
         <Kpi name="Players in games" value={t.players} before={p.players} note={perGame} onOpen={onGames} />

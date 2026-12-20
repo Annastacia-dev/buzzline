@@ -5,6 +5,7 @@ import { Report, downloadCsv } from '../host/Analytics';
 import type { GameAnalytics, Question } from '@/lib/types';
 import type { Range } from './RangePicker';
 import { GAME_NAMES, type Game } from './Admin';
+import { GameRecordSkeleton, GamesSkeleton } from './Skeletons';
 
 type ListGame = {
   id: number | null; pin: string; at: string; game: string; title: string | null; players: number; questions: number; teams: number;
@@ -17,16 +18,16 @@ type Record = {
 
 const FILTERS: { id: Game; name: string }[] = [{ id: 'all', name: 'All games' }, { id: 'quiz', name: 'Buzzquiz' }, { id: 'draw', name: 'Draw & Guess' }, { id: 'who', name: 'Who Said It' },
   { id: 'act', name: 'Act It Out' }, { id: 'most', name: 'Most Likely To' }];
-const when = (iso: string) => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+export const when = (iso: string) => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const minutes = (from: string, to: string | null) => {
   if (!to) return null;
   const m = Math.round((Date.parse(to) - Date.parse(from)) / 60_000);
   return m < 1 ? 'under a minute' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 };
 /** A day picked in the range, as the start of that day in this browser's time zone. */
-const dayStart = (date: string, plus = 0) => { const d = new Date(`${date}T00:00:00`); d.setDate(d.getDate() + plus); return d; };
+export const dayStart = (date: string, plus = 0) => { const d = new Date(`${date}T00:00:00`); d.setDate(d.getDate() + plus); return d; };
 
-async function get<T>(url: string): Promise<T> {
+export async function get<T>(url: string): Promise<T> {
   const r = await fetch(url, { cache: 'no-store' });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(d.error || 'Something went wrong'), { status: r.status });
@@ -39,7 +40,7 @@ export default function Games({ range, game, onGame, onExpired }: { range: Range
   const [open, setOpen] = useState<number | null>(null);
 
   const load = useCallback(async () => {
-    setErr('');
+    setErr(''); setList(null);
     try {
       const to = Math.min(dayStart(range.to, 1).getTime(), Date.now() + 60_000);
       setList(await get(`/api/admin/games?from=${dayStart(range.from).toISOString()}&to=${new Date(to).toISOString()}&game=${game}`));
@@ -58,7 +59,7 @@ export default function Games({ range, game, onGame, onExpired }: { range: Range
         {FILTERS.map(f => <button key={f.id} type="button" className={game === f.id ? 'on' : ''} aria-pressed={game === f.id} onClick={() => onGame(f.id)}>{f.name}</button>)}
       </div>
       {err && <p className="error" role="alert">{err} <button type="button" className="adm-link" onClick={load}>Try again</button></p>}
-      {!list && !err && <p className="adm-empty">Loading…</p>}
+      {!list && !err && <GamesSkeleton />}
       {list && (
         <section className="adm-card">
           <header className="adm-card-head">
@@ -103,7 +104,7 @@ export default function Games({ range, game, onGame, onExpired }: { range: Range
 }
 
 /** One game's record: what was played, who played, and how it went. */
-function GameRecord({ id, onBack, onExpired }: { id: number; onBack: () => void; onExpired: () => void }) {
+export function GameRecord({ id, back: backTo = 'All games', onBack, onExpired }: { id: number; back?: string; onBack: () => void; onExpired: () => void }) {
   const [rec, setRec] = useState<Record | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -113,9 +114,9 @@ function GameRecord({ id, onBack, onExpired }: { id: number; onBack: () => void;
     });
   }, [id, onExpired]);
 
-  const back = <button type="button" className="adm-link adm-back" onClick={onBack}><span aria-hidden>←</span> All games</button>;
+  const back = <button type="button" className="adm-link adm-back" onClick={onBack}><span aria-hidden>←</span> {backTo}</button>;
   if (err) return <div className="adm-body">{back}<p className="error" role="alert">{err}</p></div>;
-  if (!rec) return <div className="adm-body">{back}<p className="adm-empty">Loading…</p></div>;
+  if (!rec) return <div className="adm-body">{back}<GameRecordSkeleton /></div>;
 
   const length = minutes(rec.started_at, rec.ended_at);
   const facts = [

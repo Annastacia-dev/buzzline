@@ -35,6 +35,9 @@ export function visitorOf(req: Request): string | undefined | null {
   return crypto.createHmac('sha256', k).update(`${day}|${ipOf(req)}|${ua}`).digest('base64url').slice(0, 16);
 }
 
+/** A quiz's id as made in the studio (random letters and digits), or undefined: it links a created quiz to its games. */
+export const quizId = (v: unknown) => (typeof v === 'string' && /^[a-z0-9]{4,16}$/i.test(v) ? v : undefined);
+
 type Extra = { path?: string; ref?: string; meta?: Record<string, unknown> };
 
 /** Records an event once the response has gone. Pass the request to count who did it. */

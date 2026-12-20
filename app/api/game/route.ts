@@ -1,6 +1,6 @@
 import { createGame, gameOf, gameTitle, GameError } from '@/lib/game';
 import { post } from '@/lib/http';
-import { track } from '@/lib/track';
+import { quizId, track } from '@/lib/track';
 import type { Quiz } from '@/lib/types';
 
 export const POST = post(async (b, req) => {
@@ -8,7 +8,7 @@ export const POST = post(async (b, req) => {
   const q = b.quiz as Quiz | undefined;
   // Draw & Guess also says where its words came from (pack, ai or own), for the admin stats.
   const words = ['pack', 'ai', 'own'].includes(String(b.words)) ? String(b.words) : undefined;
-  track('game_hosted', req, { meta: { pin: r.pin, questions: q?.questions?.length ?? 0, teams: Number(b.teams) || 0, game: gameOf(q), ...(words ? { words } : {}) } });
+  track('game_hosted', req, { meta: { pin: r.pin, questions: q?.questions?.length ?? 0, teams: Number(b.teams) || 0, game: gameOf(q), ...(quizId(q?.id) ? { quiz: quizId(q?.id) } : {}), ...(words ? { words } : {}) } });
   return r;
 });
 

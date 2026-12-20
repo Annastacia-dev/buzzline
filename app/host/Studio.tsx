@@ -45,6 +45,8 @@ function setKind(x: Question, kind: QuestionKind) {
   if (kind === 'choice') delete x.kind; else x.kind = kind;
 }
 const uid = () => Math.random().toString(36).slice(2, 10);
+/** Tells the admin dashboard a quiz was added: how, its title and size, with no questions and nothing about who made it. */
+const countQuiz = (q: Quiz, source: string) => beacon({ kind: 'quiz_created', source, quiz: q.id, title: q.title, questions: q.questions.length });
 const NEW_FOLDER = '\u0000new';
 /** A copy of a quiz filed in `folder` (none: taken out of its folder). */
 const inFolder = (q: Quiz, folder?: string): Quiz => { const { folder: _, ...rest } = q; return folder ? { ...rest, folder } : rest; };
@@ -218,8 +220,8 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
 
   /** Adds a quiz and opens it. `source` is counted (anonymously) on the admin dashboard. */
   function addQuiz(q: Quiz | undefined, source: 'blank' | 'ai' | 'import' | 'sample') {
-    beacon({ kind: 'quiz_created', source });
     const nq = { ...(q ?? { title: 'New quiz', questions: [blankQuestion()] }), id: uid() };
+    countQuiz(nq, source);
     save([nq, ...quizzes]);
     setSelId(nq.id);
     setCur(0);
@@ -335,7 +337,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
       });
       const nq: Quiz = { title: shared.title, questions: shared.questions, id: uid(), from: id };
       commit(l => [nq, ...l]);
-      beacon({ kind: 'quiz_created', source: 'shared' });
+      countQuiz(nq, 'shared');
       setSelId(nq.id!); setCur(0); setTab('preview');
       ask({ title: `Added “${nq.title}”`, message: 'This shared quiz is now in your quizzes, saved in this browser. Edit it, or host it as it is.', confirm: 'OK', cancel: null });
     } catch (e) {
@@ -356,7 +358,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
     if (!pack) { ask({ title: "Couldn't find that quiz", message: 'It may have been renamed. Pick another from the ready-made quizzes.', confirm: 'OK', cancel: null }); return; }
     const nq: Quiz = { title: pack.title, questions: structuredClone(pack.questions), id: uid(), from };
     commit(l => [nq, ...l]);
-    beacon({ kind: 'quiz_created', source: 'pack' });
+    countQuiz(nq, 'pack');
     setSelId(nq.id!); setCur(0); setTab('preview');
     if (pack.theme) setTheme(pack.theme);
     setEffect(pack.effect ?? 'none');
