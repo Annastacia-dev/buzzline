@@ -46,8 +46,15 @@
 .footer nav a:hover { text-decoration: underline; text-decoration-color: var(--coral, #f05b35); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
 .navCta > * { white-space: nowrap; }
-@media (max-width: 1200px) { .navLinks { gap: 22px; } .navExtra { display: none; } }
-@media (max-width: 1040px) { .navGame { display: none; } }
+/* Games: a list that drops down on hover or focus. The padding keeps it open while the pointer moves down to it. */
+.navMenu { position: relative; }
+.navMenu > div { position: absolute; top: 100%; left: -16px; padding-top: 12px; visibility: hidden; opacity: 0; translate: 0 -4px; transition: opacity .12s, translate .12s, visibility .12s; }
+.navMenu:hover > div, .navMenu:focus-within > div { visibility: visible; opacity: 1; translate: none; }
+.navMenu ul { list-style: none; margin: 0; padding: 8px; min-width: 190px; display: grid; background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--ink); }
+.navMenu li a { display: block; padding: 9px 12px; border-radius: 8px; font-weight: 700; }
+.navMenu li a:hover { background: var(--cream); }
+.navMenu li a[aria-current=page] { background: var(--yolk); text-decoration: none; box-shadow: none; }
+@media (max-width: 1000px) { .navLinks { gap: 22px; } .navExtra { display: none; } }
 @media (max-width: 900px) { .navLinks { display: none; } }
 @media (max-width: 640px) {
   .wrap { padding-inline: 18px; }

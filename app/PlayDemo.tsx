@@ -11,8 +11,9 @@ const BOTS = [{ name: 'Maya', avatar: 3 }, { name: 'Theo', avatar: 9 }, { name: 
 const ord = (n: number) => n + (['th', 'st', 'nd', 'rd'][n] ?? 'th');
 const points = (left: number, total: number) => Math.round((500 + 500 * left / total) / 10) * 10;
 
-type Game = 'quiz' | 'draw' | 'who';
-const GAMES: { id: Game; name: string }[] = [{ id: 'quiz', name: 'Buzzquiz' }, { id: 'draw', name: 'Draw & Guess' }, { id: 'who', name: 'Who Said It' }];
+type Game = 'quiz' | 'draw' | 'who' | 'act' | 'most';
+const GAMES: { id: Game; name: string }[] = [{ id: 'quiz', name: 'Buzzquiz' }, { id: 'draw', name: 'Draw & Guess' }, { id: 'who', name: 'Who Said It' },
+  { id: 'act', name: 'Act It Out' }, { id: 'most', name: 'Most Likely To' }];
 
 export default function PlayDemo() {
   const [game, setGame] = useState<Game>('quiz');
@@ -36,6 +37,8 @@ export default function PlayDemo() {
       {game === 'quiz' && <QuizDemo seen={seen} />}
       {game === 'draw' && <DrawDemo seen={seen} />}
       {game === 'who' && <WhoDemo seen={seen} />}
+      {game === 'act' && <ActDemo seen={seen} />}
+      {game === 'most' && <MostDemo seen={seen} />}
     </div>
   );
 }
@@ -313,6 +316,157 @@ function WhoDemo({ seen }: { seen: boolean }) {
 
       <Foot done={done} last={last} next={next} label="Next answer" href="/who" make="Host Who Said It"
         hint="Your friends wrote these. Guess who before the clock runs out." />
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Act It Out */
+
+// You're the actor: your friends shout guesses on a timer, and the last one for each word is right.
+const ACT = [
+  { word: 'a waiter', shouts: ['a juggler?', 'carrying a tray!', 'a waiter!'] },
+  { word: 'brain freeze', shouts: ['a headache?', 'brain freeze!'] },
+  { word: 'a penguin', shouts: ['a robot?', 'grandad walking!', 'a penguin!'] },
+  { word: 'parallel parking', shouts: ['driving!', 'a bus driver?', 'parallel parking!'] },
+  { word: 'a limbo contest', shouts: ['falling over?', 'limbo dancing!'] },
+  { word: 'milking a cow', shouts: ['playing drums?', 'milking a cow!'] },
+];
+const ACT_SECONDS = 20;
+
+function ActDemo({ seen }: { seen: boolean }) {
+  const [at, setAt] = useState(0);
+  const [since, setSince] = useState(ACT_SECONDS); // what the clock said when this word came up
+  const [got, setGot] = useState<string[]>([]);
+  const [early, setEarly] = useState(false);
+  const done0 = at >= ACT.length;
+  const [left, reset] = useClock(ACT_SECONDS, seen && !done0);
+  const done = done0 || left === 0, R = ACT[Math.min(at, ACT.length - 1)];
+  const heard = R.shouts.slice(0, Math.max(0, since - left)), right = heard.length === R.shouts.length;
+
+  const move = (ok: boolean) => {
+    if (done) return;
+    if (ok && !right) { setEarly(true); return; }
+    if (ok) setGot(g => [...g, R.word]);
+    setAt(n => n + 1); setSince(left); setEarly(false);
+  };
+  const again = () => { setAt(0); setGot([]); setEarly(false); setSince(ACT_SECONDS); reset(); };
+
+  return (
+    <div className={styles.demo}>
+      <div className={styles.tv} data-theme="classic">
+        <div className={styles.tvBar}><span>buzzline.click</span><span>PIN <b>482 913</b></span></div>
+        <div className={`${styles.tvBody} ${styles.whoBody}`}>
+          <div className={styles.tvTop}><span className="pill dark">Your turn · Team Foxes</span><Clock left={left} total={ACT_SECONDS} /></div>
+          <div className={styles.actScene}>
+            <Avatar i={6} size={72} className="bob" />
+            <h4>{done ? `${got.length} word${got.length === 1 ? '' : 's'} guessed!` : 'You’re acting'}</h4>
+          </div>
+          {done
+            ? <ul className="act-words">{got.map(w => <li key={w}><b>{w}</b></li>)}</ul>
+            : <ul className={styles.shouts} aria-live="polite">{heard.slice(-2).map((g, i) => <li key={`${at}-${g}`}><b>{BOTS[(at + heard.length - Math.min(2, heard.length) + i) % 3].name}:</b> {g}</li>)}</ul>}
+        </div>
+      </div>
+
+      <div className={styles.phone}>
+        <div className={styles.phoneTop}><Avatar i={6} size={26} /><b>You</b><span>{(got.length * 100).toLocaleString('en')} pts</span></div>
+        <div className={styles.phoneBody}>
+          {!done ? (
+            <div className={styles.actPads}>
+              <b>{R.word}</b>
+              {early ? <small role="status">Nobody has said it yet!</small> : <small>Act it out</small>}
+              <button type="button" onClick={() => move(true)}>✓ Got it</button>
+              <button type="button" onClick={() => move(false)}>Skip</button>
+            </div>
+          ) : (
+            <div className={`${styles.verdict} ${got.length ? styles.yes : styles.no}`}>
+              <b>{got.length ? 'Take a bow!' : 'Tough crowd'}</b><span>+{got.length * 100}</span><em>for your team</em>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <Foot done={done} last next={again} label="" href="/act" make="Host Act It Out"
+        hint="Tap “Got it” the moment a friend shouts your word." />
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Most Likely To */
+
+// Who the others vote for: 0–2 are the made-up players, 3 is you.
+const MOST = [
+  { q: 'miss their own flight', votes: [1, 1, 0] },
+  { q: 'start the dance floor', votes: [2, 3, 3] },
+  { q: 'fall asleep first', votes: [0, 0, 1] },
+];
+const MOST_GAINS = [[0, 500, 750], [750, 500, 0], [500, 500, 500]];
+const MOST_SECONDS = 15;
+const ROOM = [...BOTS, { name: 'You', avatar: 6 }];
+
+function MostDemo({ seen }: { seen: boolean }) {
+  const [round, setRound] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null); // -1: the clock ran out
+  const [mine, setMine] = useState<number[]>([]);
+  const [left, reset] = useClock(MOST_SECONDS, seen && picked === null);
+  const R = MOST[round], done = picked !== null, last = round === MOST.length - 1;
+
+  const count = (pick: number | null) => ROOM.map((_, i) => R.votes.filter(v => v === i).length + (pick === i ? 1 : 0));
+  const votes = count(picked), top = Math.max(...votes), gained = mine[mine.length - 1] ?? 0;
+  const won = ROOM.filter((_, i) => votes[i] === top);
+  useEffect(() => { if (left === 0 && picked === null) { setPicked(-1); setMine(m => [...m, 0]); } }, [left, picked]);
+  const pick = (i: number) => {
+    if (done) return;
+    const v = count(i), best = Math.max(...v);
+    setPicked(i);
+    setMine(m => [...m, (v[i] === best ? 500 : 0) + (v[3] === best ? 250 : 0)]);
+  };
+  const next = () => {
+    if (last) { setRound(0); setMine([]); } else setRound(n => n + 1);
+    setPicked(null); reset();
+  };
+  const { you, rank } = standing(mine, MOST_GAINS);
+
+  return (
+    <div className={styles.demo}>
+      <div className={styles.tv} data-theme="classic">
+        <div className={styles.tvBar}><span>buzzline.click</span><span>PIN <b>482 913</b></span></div>
+        <div className={`${styles.tvBody} ${styles.whoBody}`}>
+          <div className={styles.tvTop}><span className="pill dark">Round {round + 1} of {MOST.length}</span><Clock left={left} total={MOST_SECONDS} /></div>
+          <p className={styles.tvQ}>Who’s most likely to {R.q}?</p>
+          <ul className={styles.suspects}>
+            {ROOM.map((b, i) => {
+              const win = done && votes[i] === top;
+              return (
+                <li key={b.name} className={done ? (win ? styles.writer : styles.notWriter) : ''}>
+                  {win && <span className={styles.crowned} aria-hidden>👑</span>}
+                  <Avatar i={b.avatar} size={48} /><span>{b.name}</span>{done && <em>{votes[i]} vote{votes[i] === 1 ? '' : 's'}</em>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+
+      <div className={styles.phone}>
+        <div className={styles.phoneTop}><Avatar i={6} size={26} /><b>You</b><span>{you.toLocaleString('en')} pts</span></div>
+        <div className={styles.phoneBody} aria-live="polite">
+          {!done ? (
+            <div className={styles.whoPads}>
+              <span>Your vote?</span>
+              {ROOM.map((b, i) => <button key={b.name} type="button" onClick={() => pick(i)}><Avatar i={b.avatar} size={20} />{b.name}</button>)}
+            </div>
+          ) : (
+            <div className={`${styles.verdict} ${gained ? styles.yes : styles.no}`}>
+              <b>{picked === -1 ? 'Too slow!' : votes[picked] === top ? 'The room agrees!' : 'Not this time'}</b>
+              <span>{gained ? `+${gained}` : `It’s ${won.map(w => (w.name === 'You' ? 'you' : w.name)).join(' & ')}!`}</span>
+              <em>{last ? `You finished ${ord(rank)} of 4` : `You’re ${ord(rank)} of 4`}</em>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <Foot done={done} last={last} next={next} label="Next round" href="/most" make="Host Most Likely To"
+        hint="Vote for who you think the room will pick." />
     </div>
   );
 }

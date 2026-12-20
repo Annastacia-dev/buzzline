@@ -3,7 +3,7 @@ import { respond } from '@/lib/route';
 import { db } from '@/lib/supabase-server';
 import { GameError } from '@/lib/game';
 
-const GAMES = ['quiz', 'draw', 'who'];
+const GAMES = ['quiz', 'draw', 'who', 'act', 'most'];
 const LIST_MAX = 500;
 const HOUR = 3_600_000;
 

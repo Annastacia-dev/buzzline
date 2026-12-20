@@ -6,7 +6,7 @@ export function GET() {
 
 > ${SITE.description}
 
-${SITE.name} is a web app for live party games (Buzzquiz, Draw & Guess and Who Said It), like a game show in the room or on a video call. A host puts the game on a shared screen; every player plays on their own phone at the same time.
+${SITE.name} is a web app for live party games (Buzzquiz, Draw & Guess, Who Said It, Act It Out and Most Likely To), like a game show in the room or on a video call. A host puts the game on a shared screen; every player plays on their own phone at the same time.
 
 ## How it works
 
@@ -29,6 +29,7 @@ ${FEATURES.map(f => `- ${f}`).join('\n')}
 
 - [Home](${SITE_URL}/): what Buzzline is, how scoring works, FAQ
 - [Host a quiz](${SITE_URL}/host): quiz studio and live host screen
+- [Draw & Guess](${SITE_URL}/draw), [Who Said It](${SITE_URL}/who), [Act It Out](${SITE_URL}/act), [Most Likely To](${SITE_URL}/most): set up and host each party game
 - [Join a game](${SITE_URL}/join): players enter a game PIN here
 
 ## FAQ

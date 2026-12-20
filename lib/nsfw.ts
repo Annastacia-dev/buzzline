@@ -52,15 +52,17 @@ export const NSFW_MESSAGE = 'Please keep it friendly: everything here can end up
 
 /**
  * The first piece of a quiz or game setup that isn't suitable, described for the host ("Question 3: …"), or null.
- * Covers titles, questions, answers, words to draw and Who Said It questions.
+ * Covers titles, questions, answers, words to draw or act out, and the Who Said It and Most Likely To questions.
  */
-export function quizProblem(quiz: Pick<Quiz, 'title' | 'questions' | 'who'>): string | null {
+export function quizProblem(quiz: Pick<Quiz, 'title' | 'questions' | 'who' | 'act' | 'most'>): string | null {
   if (quiz.title && isNsfw(String(quiz.title))) return 'The title';
   for (const [i, q] of (quiz.questions ?? []).entries()) {
     const n = q.kind === 'draw' ? `Word ${i + 1}` : `Question ${i + 1}`;
     if (isNsfw(String(q.q ?? ''))) return n;
     if ((q.answers ?? []).some(a => isNsfw(String(a ?? '')))) return q.kind === 'draw' ? n : `An answer to question ${i + 1}`;
   }
-  const bad = (quiz.who?.prompts ?? []).findIndex(p => isNsfw(String(p ?? '')));
+  const word = (quiz.act?.words ?? []).findIndex(w => isNsfw(String(w ?? '')));
+  if (word >= 0) return `Word ${word + 1}`;
+  const bad = (quiz.who?.prompts ?? quiz.most?.prompts ?? []).findIndex(p => isNsfw(String(p ?? '')));
   return bad >= 0 ? `Question ${bad + 1}` : null;
 }

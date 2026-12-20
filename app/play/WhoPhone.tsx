@@ -2,7 +2,7 @@
 // A phone in Who Said It. In the lobby: answer the game's prompts (they can be changed until the game starts). In a
 // round: what was said, and a button per player to guess who wrote it; the writer gets a "keep a straight face" screen.
 import { useState, type FormEvent } from 'react';
-import { api, refreshGame } from '@/lib/client';
+import { api, gapTo, refreshGame } from '@/lib/client';
 import { Avatar } from '@/lib/avatars';
 import { Scallop } from '@/lib/deco';
 import { Sound } from '@/lib/sound';
@@ -106,7 +106,7 @@ export function WhoMineResult({ v }: { v: PlayerView }) {
       <h1>{l.fooled ? <>You fooled <em>{l.fooled}!</em></> : <>They knew it was <em>you</em></>}</h1>
       <p>{l.fooled ?? 0} of {l.of ?? 0} guessed someone else</p>
       {l.points > 0 && <div className="bignum rise">+{l.points.toLocaleString()}</div>}
-      <p>You&apos;re <b>#{v.rank}</b>{v.behind && <> · {v.behind.by.toLocaleString()} behind {v.behind.name}</>}</p>
+      <p>You&apos;re <b>#{v.rank}</b>{v.behind && <> · {gapTo(v.behind)}</>}</p>
     </div>
   );
 }

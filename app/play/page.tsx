@@ -1,8 +1,8 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { api, refreshGame, Shape, useGameStream, useNow, usePreload, useSteadyTimes } from '@/lib/client';
+import { api, gapTo, refreshGame, Shape, useGameStream, useNow, usePreload, useSteadyTimes } from '@/lib/client';
 import { GridReveal, clearedAt, revealSeed } from '@/lib/reveal';
 import { Sound, SoundToggle } from '@/lib/sound';
 import { AVATARS, Avatar } from '@/lib/avatars';
@@ -17,6 +17,8 @@ import { SeasonalEffect } from '@/lib/effects';
 import { CalmToggle } from '@/lib/calm';
 import { ReadAloud } from '@/lib/read-aloud';
 import { DrawReady, DrawerScreen, GuessScreen } from './DrawPhone';
+import { ActReady, ActResult, ActWatch, ActorScreen } from './ActPhone';
+import { MostResult, MostVote } from './MostPhone';
 import { WhoGuess, WhoMineResult, WhoReady, WhoWrite } from './WhoPhone';
 
 /** Doodlebug theme: the illustration in the corner of each phone screen. */
@@ -128,6 +130,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
   // Who Said It lobby: editing the answers again, or just saved them (before the refreshed view has them).
   const [editing, setEditing] = useState(false);
   const [wrote, setWrote] = useState(false);
+  const longest = useRef({ q: -1, ms: 0 });
   const now = useNow(v.state === 'question');
   const times = useSteadyTimes(`${v.qIndex}`, v.at, now, { startsIn: v.startsIn, remaining: v.remaining });
   const myAvatar = avatar ?? v.avatar;
@@ -150,7 +153,8 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
   // Feedback sounds once per screen change.
   useEffect(() => {
     if (v.state === 'lobby') Sound.pop();
-    if (v.state === 'reveal' && v.last) v.last.correct ? Sound.good() : Sound.bad();
+    // No sad sound for a team that was only watching, or a vote that didn't match.
+    if (v.state === 'reveal' && v.last) v.last.correct ? Sound.good() : v.last.act || v.last.most ? Sound.pop() : Sound.bad();
     if (v.state === 'end') sessionStorage.removeItem('bz.player');
     setErr('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -219,7 +223,9 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
     case 'question': {
       const q = v.question!;
       const startsIn = times.startsIn;
-      const total = (v.remaining ?? 0) - (v.startsIn ?? 0);
+      // A refresh partway through a round only knows what's left, so the bar keeps the round's full length.
+      if (longest.current.q !== v.qIndex) longest.current = { q: v.qIndex, ms: 0 };
+      const total = longest.current.ms = Math.max(longest.current.ms, (v.remaining ?? 0) - (v.startsIn ?? 0));
       const left = times.remaining;
       const mineHere = picked?.q === v.qIndex ? picked : null;
       const answered = v.myAnswer != null || !!mineHere;
@@ -234,14 +240,21 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
           <div className="msg">
             <h1>Get <em>ready!</em></h1>
             <div className="quiz-title-pill">{v.title}</div>
-            <span className="pill">{v.total} {v.draw ? 'drawing' : v.who ? 'round' : 'question'}{v.total === 1 ? '' : 's'}</span>
+            <span className="pill">{v.total} {v.draw ? 'drawing' : v.act ? 'turn' : v.who || v.most ? 'round' : 'question'}{v.total === 1 ? '' : 's'}</span>
             <Scallop color="var(--paper)" size={150} key={n} className="pop">
               <span className="bignum">{n}</span>
             </Scallop>
             <p>{v.draw ? (v.draw.me ? 'You draw first! Your word comes up in a moment.' : 'Eyes on the big screen. The first drawing is coming.')
+              : v.act ? (v.act.me ? 'You act first! Your words come up in a moment.' : `${v.act.actor?.name ?? 'Someone'} acts first. Get ready to guess out loud.`)
+              : v.most ? 'You’ll vote for someone in the room. No hard feelings!'
               : v.who ? 'Eyes on the big screen. Who said what?' : 'Eyes on the big screen. The first question is coming.'}</p>
           </div>
         );
+      } else if (v.act) {
+        mood = startsIn > 0 ? 'ready' : 'play';
+        body = startsIn > 0 ? <ActReady v={v} n={Math.ceil(startsIn / 1000)} />
+          : v.act.me ? <ActorScreen key={v.qIndex} v={v} session={session} left={left} total={total} />
+          : <ActWatch v={v} />;
       } else if (v.draw && startsIn > 0) {
         mood = 'ready';
         body = <DrawReady v={v} n={Math.ceil(startsIn / 1000)} />;
@@ -253,16 +266,19 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
       } else if (v.who && startsIn > 0) {
         mood = 'ready';
         body = <WhoReady v={v} n={Math.ceil(startsIn / 1000)} />;
-      } else if (v.who && answered) {
+      } else if ((v.who || v.most) && answered) {
         mood = 'locked';
         const i = mine ?? -1;
         body = (
           <div className="msg">
-            {i >= 0 && <Avatar i={v.who.faces?.[i] ?? 0} size={104} className="pop" />}
+            {i >= 0 && <Avatar i={(v.who ?? v.most)?.faces?.[i] ?? 0} size={104} className="pop" />}
             <h1>{sending ? <>Sending<em>…</em></> : <>Locked <em>in</em></>}</h1>
-            <p>{i >= 0 && q.answers[i] ? <>You said <b>{q.answers[i]}</b>. </> : null}{sending ? 'One sec' : 'Hang tight for the others…'}</p>
+            <p>{i >= 0 && q.answers[i] ? <>You {v.most ? 'picked' : 'said'} <b>{q.answers[i]}</b>. </> : null}{sending ? 'One sec' : 'Hang tight for the others…'}</p>
           </div>
         );
+      } else if (v.most && startsIn <= 0) {
+        mood = 'play';
+        body = <MostVote key={v.qIndex} v={v} left={left} total={total} err={err} onPick={(choice, label) => submit({ choice, label })} />;
       } else if (v.who) {
         mood = v.who.me ? 'locked' : 'play';
         body = <WhoGuess key={v.qIndex} v={v} left={left} total={total} err={err} onPick={(choice, label) => submit({ choice, label })} />;
@@ -270,7 +286,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
         mood = 'ready';
         body = (
           <div className="msg">
-            <span className="pill">Question {v.qIndex + 1}{q.double && <> · <b>2× points</b></>}</span>
+            <span className="pill">{v.most ? 'Round' : 'Question'} {v.qIndex + 1}{q.double && <> · <b>2× points</b></>}</span>
             <div className="qtext" style={{ fontSize: 26 }}>{q.q}</div>
             <Scallop color="var(--paper)" size={140} key={Math.ceil(startsIn / 1000)} className="pop">
               <span className="bignum">{Math.ceil(startsIn / 1000)}</span>
@@ -332,6 +348,11 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
         body = <WhoMineResult v={v} />;
         break;
       }
+      if (l.act || l.most) {
+        mood = l.points ? 'good' : 'bad';
+        body = l.act ? <ActResult v={v} /> : <MostResult v={v} />;
+        break;
+      }
       if (l?.drawer) {
         mood = l.guessed ? 'good' : 'bad';
         body = (
@@ -340,7 +361,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
             <h1>{l.guessed ? <>Nice <em>drawing!</em></> : <>Tough <em>one!</em></>}</h1>
             <p>{l.guessed ?? 0} of {l.of ?? 0} guessed <b>{v.solution?.[0]}</b></p>
             {l.points > 0 && <div className="bignum rise">+{l.points.toLocaleString()}</div>}
-            <p>You&apos;re <b>#{v.rank}</b>{v.behind && <> · {v.behind.by.toLocaleString()} behind {v.behind.name}</>}</p>
+            <p>You&apos;re <b>#{v.rank}</b>{v.behind && <> · {gapTo(v.behind)}</>}</p>
             {v.team && <TeamPill t={v.team} />}
           </div>
         );
@@ -369,7 +390,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
             : v.solution ? <Solution kind={v.kind} solution={v.solution} />
             : v.who ? <p>It was <b>{v.answers?.[v.correct!]}</b>!</p> : <p>The answer was <b>{v.answers?.[v.correct!]}</b></p>}
           {l?.correct && l.bonus > 0 && <span className="pill"><Icon name="flame" size={16} stroke={8} /> {v.streak} in a row · +{l.bonus}</span>}
-          <p>You&apos;re <b>#{v.rank}</b>{v.behind && <> · {v.behind.by.toLocaleString()} behind {v.behind.name}</>}</p>
+          <p>You&apos;re <b>#{v.rank}</b>{v.behind && <> · {gapTo(v.behind)}</>}</p>
           {v.team && <TeamPill t={v.team} />}
         </div>
       );
@@ -382,7 +403,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
         <div className="msg">
           <p>Current position</p>
           <div className="bignum pop" style={{ fontSize: 110 }}>#{v.rank}</div>
-          <p>{v.behind ? <>{v.behind.by.toLocaleString()} points behind <b>{v.behind.name}</b></> : v.rank === 1 ? <>You&apos;re <em>in the lead</em></> : ''}</p>
+          <p>{v.behind ? <>{v.behind.by ? `${v.behind.by.toLocaleString()} points behind` : 'Level with'} <b>{v.behind.name}</b></> : v.rank === 1 ? <>You&apos;re <em>in the lead</em></> : ''}</p>
           {v.team ? <TeamPill t={v.team} /> : <span className="pill">Eyes on the big screen</span>}
         </div>
       );
@@ -429,7 +450,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
         <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <CalmToggle />
           <SoundToggle />
-          <span className="pill">{v.qIndex >= 0 ? `${v.mode === 'draw' ? '✎' : v.mode === 'who' ? 'Round' : 'Q'} ${Math.min(v.qIndex + 1, v.total)} / ${v.total}` : `PIN ${v.pin}`}</span>
+          <span className="pill">{v.qIndex >= 0 ? `${{ quiz: 'Q', draw: '✎', who: 'Round', act: 'Turn', most: 'Round' }[v.mode ?? 'quiz']} ${Math.min(v.qIndex + 1, v.total)} / ${v.total}` : `PIN ${v.pin}`}</span>
         </span>
       </header>
       <main>{body}</main>

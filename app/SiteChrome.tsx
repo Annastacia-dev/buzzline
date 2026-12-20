@@ -3,7 +3,12 @@
 import Link from 'next/link';
 import styles from './site.module.css';
 
-type Page = 'home' | 'quiz' | 'host' | 'feedback' | 'join' | 'draw' | 'who';
+type Page = 'home' | 'quiz' | 'host' | 'feedback' | 'join' | 'draw' | 'who' | 'act' | 'most';
+
+const GAMES: { href: string; page: Page; name: string }[] = [
+  { href: '/host', page: 'host', name: 'Buzzquiz' }, { href: '/draw', page: 'draw', name: 'Draw & Guess' }, { href: '/who', page: 'who', name: 'Who Said It' },
+  { href: '/act', page: 'act', name: 'Act It Out' }, { href: '/most', page: 'most', name: 'Most Likely To' },
+];
 
 /* eslint-disable @next/next/no-img-element -- the Buzzline mark is a small static SVG */
 const Mark = ({ size }: { size: number }) => <img src="/brand/buzzline-mark.svg" alt="Buzzline" width={size} height={size} />;
@@ -15,10 +20,11 @@ export function SiteNav({ page }: { page: Page }) {
       <nav className={styles.nav} aria-label="Main">
         <Link href="/" className={styles.mark}><Mark size={46} /></Link>
         <div className={styles.navLinks}>
-          <a href={`${home}#games`}>Games</a>
-          {/* As the window narrows, Themes and FAQ go first, then the single games (Games leads to them all). */}
-          <Link href="/draw" className={styles.navGame} aria-current={page === 'draw' ? 'page' : undefined}>Draw &amp; Guess</Link>
-          <Link href="/who" className={styles.navGame} aria-current={page === 'who' ? 'page' : undefined}>Who Said It</Link>
+          {/* Hovering or tabbing to Games opens the list of them; clicking goes to the landing page's cards. */}
+          <div className={styles.navMenu}>
+            <a href={`${home}#games`}>Games <span aria-hidden>▾</span></a>
+            <div><ul>{GAMES.map(g => <li key={g.href}><Link href={g.href} aria-current={page === g.page ? 'page' : undefined}>{g.name}</Link></li>)}</ul></div>
+          </div>
           <a href={`${home}#themes`} className={styles.navExtra}>Themes</a>
           <Link href="/quiz" aria-current={page === 'quiz' ? 'page' : undefined}>Ready-made quizzes</Link>
           <a href={`${home}#faq`} className={styles.navExtra}>FAQ</a>
@@ -42,6 +48,8 @@ export function SiteFooter() {
         <Link href="/host">Host a quiz</Link>
         <Link href="/draw">Draw &amp; Guess</Link>
         <Link href="/who">Who Said It</Link>
+        <Link href="/act">Act It Out</Link>
+        <Link href="/most">Most Likely To</Link>
         <Link href="/join">Join a game</Link>
         <Link href="/quiz">Ready-made quizzes</Link>
         <Link href="/#faq">FAQ</Link>

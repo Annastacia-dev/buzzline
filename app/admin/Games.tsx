@@ -15,7 +15,8 @@ type Record = {
   started_at: string; ended_at: string | null; updated_at: string; finished: boolean;
 };
 
-const FILTERS: { id: Game; name: string }[] = [{ id: 'all', name: 'All games' }, { id: 'quiz', name: 'Buzzquiz' }, { id: 'draw', name: 'Draw & Guess' }, { id: 'who', name: 'Who Said It' }];
+const FILTERS: { id: Game; name: string }[] = [{ id: 'all', name: 'All games' }, { id: 'quiz', name: 'Buzzquiz' }, { id: 'draw', name: 'Draw & Guess' }, { id: 'who', name: 'Who Said It' },
+  { id: 'act', name: 'Act It Out' }, { id: 'most', name: 'Most Likely To' }];
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const minutes = (from: string, to: string | null) => {
   if (!to) return null;
@@ -151,6 +152,16 @@ function GameRecord({ id, onBack, onExpired }: { id: number; onBack: () => void;
 function QuestionText({ q }: { q: Question }) {
   if (q.kind === 'draw') return <><b>Draw:</b> {q.answers[0]}</>;
   if (q.kind === 'who') return <><b>{q.q}</b> “{q.said}” <span className="adm-muted">— written by {q.answers[q.correct]}</span></>;
+  if (q.kind === 'act') {
+    const done = q.tally ?? [];
+    return (
+      <>
+        <b>{q.actor ? `${q.actor} acted` : 'Not reached'}</b>
+        {done.length > 0 && <span className="adm-answers">{done.map((t, j) => <span key={j} className={t.ok ? 'right' : ''}>{q.answers[j]}</span>)}</span>}
+      </>
+    );
+  }
+  if (q.kind === 'most') return <b>{q.q}</b>;
   const shown = q.kind === 'order' ? q.answers.join(' → ') : q.kind === 'type' ? `Answer: ${q.answers.join(' / ')}` : null;
   return (
     <>

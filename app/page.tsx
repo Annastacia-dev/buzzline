@@ -30,7 +30,7 @@ const ROOMS = [
 
 const FACTS = [
   { big: 'Free', small: 'to host and to play' },
-  { big: '3', small: 'games, with more on the way' },
+  { big: '5', small: 'games, with more on the way' },
   { big: '500', small: 'players in one game' },
   { big: '0', small: 'apps to download' },
   { big: '1 min', small: 'from idea to PIN' },
@@ -56,7 +56,7 @@ const jsonLd = {
   ],
 };
 
-// Draw & Guess and Who Said It in every theme: the same house and the same answer, so only the look changes.
+// The party games in every theme: the same house, answer and players, so only the look changes.
 const HOUSE = ['M60 62h80v52H60z', 'M50 64 100 24l50 40', 'M92 114V88h16v26', 'M70 74h14v12H70z', 'M116 74h14v12h-14z', 'M124 40V26h10v22'];
 const INKS = ['var(--ink)', 'var(--pink-ink)', 'var(--lilac-ink)', 'var(--ink)', 'var(--sage-ink)', 'var(--butter-ink)'];
 const SUSPECTS = [{ name: 'Maya', avatar: 3 }, { name: 'Theo', avatar: 9 }, { name: 'Priya', avatar: 13 }];
@@ -91,6 +91,18 @@ function ThemePreview({ id, i }: { id: ThemeId; i: number }) {
           <div className={`tile c1 ${styles.liveQuote}`}>“I can peel an orange in one go with my eyes shut”</div>
           <div className={styles.liveSuspects}>{SUSPECTS.map(s => <span key={s.name}><Avatar i={s.avatar} size={38} />{s.name}</span>)}</div>
         </div>
+        <div className={`card ${styles.themeCard}`} data-g="act">
+          <div className={styles.liveTop}><span className="pill dark">Turn {(i % 8) + 1} / 8</span><span className={styles.liveTimer}>{14 + (i * 7) % 40}</span></div>
+          <div className={styles.liveActor}><Avatar i={9} size={76} /><span><b>Theo</b> is acting</span></div>
+          <ul className="act-words"><li><b>brain freeze</b></li><li><b>a tug of war</b></li><li><b>a waiter</b></li></ul>
+        </div>
+        <div className={`card ${styles.themeCard}`} data-g="most">
+          <div className={styles.liveTop}><span className="pill dark">Round {(i % 10) + 1} / 10</span><span className={styles.liveTimer}>{4 + (i * 3) % 15}</span></div>
+          <div className={styles.liveQ}>Who’s most likely to miss their own flight?</div>
+          <ul className="who-votes">
+            {SUSPECTS.map((s, j) => <li key={s.name} className={j === 1 ? 'right' : ''}><Avatar i={s.avatar} size={28} /><span className="nm">{s.name}</span><span className="bar" style={{ width: `${[30, 100, 15][j]}%` }} /><b>{[2, 6, 1][j]}</b></li>)}
+          </ul>
+        </div>
       </div>
       <figcaption>
         <h4>{t.name}</h4>
@@ -114,7 +126,7 @@ export default function Landing() {
         <div className={styles.heroText}>
           <p className={styles.stamp}>Free <i /> No app <i /> No sign-up</p>
           <h1><span>Games for</span> <span>every</span> <span className={styles.hl}>get-together</span></h1>
-          <p className={styles.lede}>Quizzes, drawing and guessing games for parties, team socials, classrooms and family nights. Put the game on the big screen, everyone plays on their own phone, and the scoreboard settles it.</p>
+          <p className={styles.lede}>Quizzes, drawing, acting and voting games for parties, team socials, classrooms and family nights. Put the game on the big screen, everyone plays on their own phone, and the scoreboard settles it.</p>
           <TopicStart id="topic-hero" />
           <div className={styles.heroMore}>
             <a href="#games" className={styles.under}>or pick another game</a>
@@ -194,6 +206,46 @@ export default function Landing() {
               <Link href="/who" className={styles.gameGo}>Host Who Said It <span aria-hidden>→</span></Link>
             </div>
           </li>
+          <li className={styles.gameAct}>
+            <div className={styles.gameArt} aria-hidden>
+              <span className={styles.artWord}><small>Act out</small>a waiter</span>
+              <svg viewBox="0 0 160 170" className={styles.artMime}>
+                <g fill="none" stroke="#1b1b1b" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="72" cy="38" r="20" fill="#f5d66f" strokeWidth="5" />
+                  <path d="M72 60v52M72 112l-22 46M72 112l24 46M72 74l36-8 14-26M72 76l-30 18 12 20" />
+                  <path d="M98 36h48" strokeWidth="7" />
+                </g>
+                <path d="M110 33a12 12 0 0 1 24 0z" fill="#f05b35" stroke="#1b1b1b" strokeWidth="4" />
+              </svg>
+            </div>
+            <div className={styles.gameText}>
+              <span className={styles.gameTag}>New</span>
+              <h3>Act It Out</h3>
+              <p>Secret words come up on your phone. Act out as many as you can while your team shouts guesses against the clock. No typing, so everyone from kids to grandparents can play.</p>
+              <Link href="/act" className={styles.gameGo}>Host Act It Out <span aria-hidden>→</span></Link>
+            </div>
+          </li>
+          <li className={styles.gameMost}>
+            <div className={styles.gameArt} aria-hidden>
+              <span className={styles.artQuote}>…miss their own flight?</span>
+              <svg viewBox="0 0 220 96" className={styles.artFaces}>
+                <path d="M86 30 82 6l16 12L110 0l12 18 16-12-4 24z" fill="#f5d66f" stroke="#1b1b1b" strokeWidth="4" strokeLinejoin="round" />
+                {[['#bde9d9', 35, 24], ['#f05b35', 110, 30], ['#2d6fe0', 185, 24]].map(([c, x, r]) => (
+                  <g key={x}>
+                    <circle cx={x} cy="62" r={r} fill={c as string} stroke="#1b1b1b" strokeWidth="4" />
+                    <path d={`M${+x - 8} 58h0M${+x + 8} 58h0`} stroke="#1b1b1b" strokeWidth="7" strokeLinecap="round" />
+                    <path d={`M${+x - 8} 69c4 5 12 5 16 0`} fill="none" stroke="#1b1b1b" strokeWidth="4" strokeLinecap="round" />
+                  </g>
+                ))}
+              </svg>
+            </div>
+            <div className={styles.gameText}>
+              <span className={styles.gameTag}>New</span>
+              <h3>Most Likely To</h3>
+              <p>Who’s most likely to fall asleep first? Everyone votes for someone in the room, then the big screen crowns the winner. Score when you vote with the crowd.</p>
+              <Link href="/most" className={styles.gameGo}>Host Most Likely To <span aria-hidden>→</span></Link>
+            </div>
+          </li>
         </ul>
         <p className={styles.gamesMore}>More games are on the way. <Link href="/feedback?type=feature">Tell us what to build next →</Link></p>
       </section>
@@ -205,7 +257,7 @@ export default function Landing() {
           <li>
             <span className={styles.num}>01</span>
             <h3>Pick a game</h3>
-            <p>Buzzquiz, Draw &amp; Guess or Who Said It. Type a topic and AI writes the questions or words in seconds, use a ready-made pack, or write your own.</p>
+            <p>A quiz, drawing, acting, voting or guessing who said what. Type a topic and AI writes the questions or words in seconds, use a ready-made pack, or write your own.</p>
             <div className={styles.mockTopic} aria-hidden><span>Dinosaurs</span><b>10 questions · mixed</b><i /><i /><i /></div>
           </li>
           <li>
