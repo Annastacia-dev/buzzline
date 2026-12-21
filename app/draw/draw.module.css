@@ -106,3 +106,5 @@
   .pack small:not(.count) { display: none; }
   .packEmoji { font-size: 22px; }
 }
+
+.soloLink { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }

@@ -251,7 +251,7 @@ export default function Landing() {
         <div className={styles.solo}>
           <div className={styles.soloText}>
             <h3>On your own? Play solo</h3>
-            <p>Five quick questions on any topic, against a recording of someone who already played them, or the computer. No PIN and no big screen.</p>
+            <p>Answer five quick questions or guess five drawings, against a recording of someone who already played them, or the computer. No PIN and no big screen.</p>
           </div>
           <div className={styles.soloDuel} aria-hidden>
             <Avatar i={3} size={64} /><b>vs</b><Avatar i={10} size={64} />

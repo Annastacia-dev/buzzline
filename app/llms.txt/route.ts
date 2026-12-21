@@ -30,7 +30,7 @@ ${FEATURES.map(f => `- ${f}`).join('\n')}
 - [Home](${SITE_URL}/): what Buzzline is, how scoring works, FAQ
 - [Host a quiz](${SITE_URL}/host): quiz studio and live host screen
 - [Draw & Guess](${SITE_URL}/draw), [Who Said It](${SITE_URL}/who), [Act It Out](${SITE_URL}/act), [Most Likely To](${SITE_URL}/most): set up and host each party game
-- [Play solo](${SITE_URL}/solo): one player, five questions, against a recorded game or the computer
+- [Play solo](${SITE_URL}/solo): one player, five quiz questions or five drawings to guess, against a recorded game or the computer
 - [Join a game](${SITE_URL}/join): players enter a game PIN here
 
 ## FAQ

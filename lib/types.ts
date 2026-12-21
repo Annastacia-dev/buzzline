@@ -27,6 +27,8 @@ export interface Question {
   tally?: { ok: boolean; by?: string | null }[]; actor?: string; names?: string[];
   /** Players' ids. For Most Likely To ('most'), in `answers` order: its answers are the players' names. */
   ids?: string[];
+  /** Solo Draw & Guess: which saved drawing this is, and who drew it (lib/solo-draw.ts). */
+  drawing?: { id: string; name: string; avatar: number };
 }
 /**
  * `from`: the share id or pack this quiz was opened from, so opening the same link twice doesn't add it twice.

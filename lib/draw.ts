@@ -39,6 +39,12 @@ export function hintOf(word: string, elapsed: number, seed: string) {
   };
 }
 
+/** A wrong guess that nearly spells the word, or has a good part of it. */
+export function closeGuess(text: string, word: string) {
+  const t = normalize(text), w = normalize(word);
+  return t.length >= 3 && (distance(t, w) <= (w.length < 6 ? 1 : 2) || (w.includes(t) && t.length >= w.length / 2) || t.includes(w));
+}
+
 // One guess per player every 600ms, per server instance: enough for fast typists, not for a script.
 const last = new Map<string, number>();
 
@@ -73,8 +79,7 @@ export async function guess(pinIn: unknown, id: unknown, tok: unknown, textIn: u
   const word = q.answers[0];
   const host = `buzzline:draw:${pin}`; // the drawing's channel: the big screen and the drawer listen there
   if (!typedMatches(text, [word])) {
-    const t = normalize(text), w = normalize(word);
-    const close = t.length >= 3 && (distance(t, w) <= 2 || (w.includes(t) && t.length >= w.length / 2) || t.includes(w));
+    const close = closeGuess(text, word);
     // The feed shows wrong guesses, but never a rude one, and never one that nearly spells the word.
     if (!close && !nameProblem(text) && !isNsfw(text)) sendEvent(host, 'guess', { name: p.name, avatar: p.avatar, text, q: g.q_index });
     return { correct: false, close };

@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<'/solo/[id]'>): Pro
   try {
     const s = await soloInfo(id);
     const title = `Can you beat ${s.score.toLocaleString()}?`;
-    const description = `The same ${s.total} questions from “${s.title}”. Play on your phone in two minutes. Free, no app.`;
+    const description = `${s.game === 'draw' ? `The same ${s.total} drawings to guess.` : `The same ${s.total} questions from “${s.title}”.`} Play on your phone in two minutes. Free, no app.`;
     return { title, description, robots: { index: false }, openGraph: { title: `${title} · ${SITE.name}`, description } };
   } catch {
     return { title: 'Game not found', robots: { index: false } };
@@ -38,9 +38,9 @@ async function Load({ params }: { params: PageProps<'/solo/[id]'>['params'] }) {
     <header className={styles.head}>
       <span className={styles.tag}>You’ve been challenged</span>
       <h1>Beat <em>{s.score.toLocaleString()}</em></h1>
-      <p>That’s what your friend scored on five questions from “{s.title}”. You get the same five, against a recording of their
-        answers. Fast right answers score more.</p>
-      <AcceptSolo id={s.id} />
+      <p>That’s what your friend scored {s.game === 'draw' ? 'guessing five drawings' : <>on five questions from “{s.title}”</>}. You get the same five, against a recording of their
+        answers. The faster you get them, the more you score.</p>
+      <AcceptSolo id={s.id} draw={s.game === 'draw'} />
     </header>
   );
 }

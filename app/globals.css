@@ -1159,6 +1159,16 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .duel-recap :is(th, td):not(:first-child) { width: 40px; text-align: center; font-weight: 800; font-size: 18px; }
 .duel-recap td > b { display: block; }
 .duel-recap .no { opacity: .55; }
+/* Solo Draw & Guess: the drawing, the blanks and the guess box fit one phone screen, keyboard aside. */
+.solo-draw { width: min(560px, 100%); margin: 0 auto; }
+.solo-draw .draw-phone-hint { padding: 10px 8px; font-size: clamp(22px, 7vw, 32px); }
+.solo-draw > .btn { align-self: center; }
+.solo-draw-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: 14px; color: var(--muted); }
+.solo-draw-links button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 8px 4px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.solo-draw-links span { padding: 8px 4px; }
+.solo-draw-sent { width: min(300px, 78%); }
+.solo-words { display: grid; gap: 10px; width: min(320px, 100%); }
+@media (max-height: 760px) { .solo-draw > .sketch { width: min(100%, 48vh); align-self: center; } }
 @media (max-height: 700px) { .solo .msg h1 { font-size: 30px; } .solo .msg .shapebox { zoom: .8; } }
 
 /* ---------- challenge links ---------- */
@@ -4840,6 +4850,12 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .adm-fb-actions { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: 14px; }
 .adm-fb-actions a { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 .adm-fb-anon { color: var(--muted); }
+/* Solo drawings: a wall of cards, reported ones first. */
+.adm-drawings { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.adm-drawings > * { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.adm-drawings .sketch { border-radius: 12px; box-shadow: 0 0 0 2px var(--line); }
+.adm-drawings small { color: var(--muted); font-size: 13px; }
+.adm-drawing-word { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 18px; text-transform: capitalize; }
 .adm-fb-btns { display: inline-flex; gap: 14px; align-items: center; }
 .adm-link.danger { color: #c0392b; background: none; border: 0; cursor: pointer; font-family: inherit; }
 .adm-foot { font-size: 12.5px; color: var(--muted); max-width: 760px; margin: 0; }
@@ -5069,6 +5085,7 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .adm-nav-dot.most { background: #7fa9f2; }
 .adm-nav-dot.quizzes { background: var(--yolk); }
 .adm-nav-dot.feedback { background: var(--yolk); border-radius: 50%; }
+.adm-nav-dot.drawings { background: var(--mint-hi); border-radius: 50%; }
 .adm-side .adm-who { display: grid; gap: 10px; padding: 16px 6px 0; border-top: 2px dashed var(--ink); }
 .adm-side .adm-who span { max-width: none; font-size: 13px; }
 .adm-side .adm-out { justify-self: start; }

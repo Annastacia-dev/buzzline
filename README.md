@@ -98,6 +98,11 @@ questions before or hardly answered. Ready-made quizzes are always cut into the 
 share its questions, so recordings match up. `/solo/<id>` is the link for a friend to beat. The server keeps the clock and marks
 answers with the same code as challenge links (`lib/self-paced.ts`). Games are kept for six months (`buzz_solo_runs`).
 
+Solo **Draw & Guess** (`lib/solo-draw.ts`) swaps the questions for five drawings that play back while you type guesses. Players
+can add a drawing after a game, always of a ready-made word. Each is checked by AI before it's saved (`checkDrawing` in
+`lib/moderate.ts`), one report takes it out of play, and an admin keeps or deletes it in `/admin#drawings`. Drawings live in
+`buzz_drawings`; the first ones are made in code (`lib/starter-drawings.ts`). Live Draw & Guess games still save nothing.
+
 ## Ready-made quizzes
 
 `/quiz` lists free quizzes with answers, and each has its own page at `/quiz/<slug>`: Christmas movies, Christmas around

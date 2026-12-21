@@ -75,13 +75,14 @@ function useCanvas(draw: (cv: HTMLCanvasElement) => void) {
   return ref;
 }
 
-/** Joins the drawing channel for this game; `on` gets every message. Returns a sender that works once joined. */
-function useDrawChannel(pin: string, on: (event: string, payload: Record<string, unknown>) => void, onJoin?: () => void) {
+/** Joins the drawing channel for this game (none when `pin` is null: a drawing that isn't shown live); `on` gets every message. Returns a sender that works once joined. */
+function useDrawChannel(pin: string | null, on: (event: string, payload: Record<string, unknown>) => void, onJoin?: () => void) {
   const onRef = useRef(on), joinRef = useRef(onJoin);
   onRef.current = on; joinRef.current = onJoin;
   const ch = useRef<RealtimeChannel | null>(null);
   const ready = useRef(false);
   useEffect(() => {
+    if (!pin) return;
     const sb = browserDb();
     const c = sb.channel(channelName(pin), { config: { broadcast: { self: false } } });
     for (const e of ['seg', 'undo', 'clear', 'need', 'sync', 'guess'])
@@ -173,12 +174,55 @@ export function LiveSketch({ pin, q, className, onGuess }: { pin: string; q: num
   return <canvas ref={cv} className={`sketch ${className ?? ''}`} aria-label="The drawing" role="img" />;
 }
 
+/* ---------- a saved drawing ---------- */
+
+/** How long a saved drawing takes to play back: quicker for a doodle, never over 14 seconds. */
+const replayMs = (points: number) => Math.min(14_000, Math.max(5_000, points * 35));
+
+/** A saved drawing, stroke by stroke from `startAt` (performance.now() time), or finished when that is left out. */
+export function Replay({ strokes, startAt, label }: { strokes: Stroke[]; startAt?: number; label: string }) {
+  const shown = useRef<Stroke[]>([]);
+  const cv = useCanvas(c => paint(c, shown.current));
+  useEffect(() => {
+    const total = strokes.reduce((n, s) => n + s.p.length / 2, 0);
+    let raf = 0, last = -1;
+    const frame = () => {
+      const part = startAt === undefined ? 1 : Math.min(1, Math.max(0, performance.now() - startAt) / replayMs(total));
+      const points = Math.round(total * part);
+      if (points !== last) {
+        last = points;
+        let left = points;
+        shown.current = [];
+        for (const s of strokes) {
+          if (left <= 0) break;
+          const n = s.p.length / 2;
+          shown.current.push(left >= n ? s : { ...s, p: s.p.slice(0, left * 2) });
+          left -= n;
+        }
+        if (cv.current) paint(cv.current, shown.current);
+      }
+      if (part < 1) raf = requestAnimationFrame(frame);
+    };
+    frame();
+    return () => cancelAnimationFrame(raf);
+  }, [strokes, startAt, cv]);
+  return <canvas ref={cv} className="sketch" role="img" aria-label={label} />;
+}
+
 /* ---------- the drawer's phone ---------- */
 
-/** The canvas the drawer draws on, with colours, brush sizes, undo and clear. `disabled` once the round is over. */
-export function DrawPad({ pin, q, disabled, onGuess }: { pin: string; q: number; disabled?: boolean; onGuess?: (g: Guess) => void }) {
-  const store = `bz.sketch.${pin}.${q}`;
+/**
+ * The canvas the drawer draws on, with colours, brush sizes, undo and clear. `disabled` once the round is over.
+ * Live games give `pin` and `q`; solo ones give `name` (what to remember the drawing under) and get it back by `onStrokes`.
+ */
+export function DrawPad({ disabled, onGuess, onStrokes, ...at }: {
+  disabled?: boolean; onGuess?: (g: Guess) => void; onStrokes?: (s: Stroke[]) => void;
+} & ({ pin: string; q: number } | { name: string })) {
+  const live = 'pin' in at, pin = live ? at.pin : null, q = live ? at.q : 0;
+  const store = `bz.sketch.${live ? `${at.pin}.${at.q}` : at.name}`;
   const strokes = useRef<Stroke[]>([]);
+  const strokesRef = useRef(onStrokes);
+  strokesRef.current = onStrokes;
   const [color, setColor] = useState(0);
   const [width, setWidth] = useState(1);
   const [count, setCount] = useState(0);
@@ -193,10 +237,11 @@ export function DrawPad({ pin, q, disabled, onGuess }: { pin: string; q: number;
       strokes.current = saved;
       nextId.current = Math.max(0, ...saved.map(s => s.id)) + 1;
       setCount(saved.length);
+      strokesRef.current?.(saved);
     } catch { strokes.current = []; }
     if (cv.current) paint(cv.current, strokes.current);
   }, [store]); // eslint-disable-line react-hooks/exhaustive-deps
-  const save = () => { try { sessionStorage.setItem(store, JSON.stringify(strokes.current)); } catch { /* full: not needed */ } };
+  const save = () => { strokesRef.current?.([...strokes.current]); try { sessionStorage.setItem(store, JSON.stringify(strokes.current)); } catch { /* full: not needed */ } };
 
   const cv = useCanvas(c => paint(c, strokes.current));
   const send = useDrawChannel(pin, (e, m) => {
@@ -208,11 +253,12 @@ export function DrawPad({ pin, q, disabled, onGuess }: { pin: string; q: number;
   useEffect(() => {
     const t = setInterval(() => {
       if (!pending.current.size) return;
+      if (!pin) { pending.current.clear(); return; }
       send('seg', { q, s: [...pending.current.values()] });
       pending.current.clear();
     }, 100);
     return () => clearInterval(t);
-  }, [q, send]);
+  }, [pin, q, send]);
 
   const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();

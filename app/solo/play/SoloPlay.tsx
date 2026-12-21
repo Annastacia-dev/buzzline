@@ -1,5 +1,5 @@
 'use client';
-// A solo game on one phone: who you're up against, five questions with their progress beside yours, and who won.
+// A solo game on one phone: who you're up against, five questions (or drawings to guess, ./SoloDraw.tsx) with their progress beside yours, and who won.
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -11,6 +11,8 @@ import { Solution } from '@/lib/answer-pad';
 import { SeasonalEffect } from '@/lib/effects';
 import { CalmToggle } from '@/lib/calm';
 import QuestionView from '@/app/QuestionView';
+import { Replay } from '@/lib/sketch';
+import { GuessDrawing, MakeDrawing, Report } from './SoloDraw';
 import type { Submission } from '@/lib/kinds';
 import type { SoloView } from '@/lib/solo';
 import { forgetRun, savedChoice, savedRun, startGame, type SoloRun } from '@/lib/solo-client';
@@ -26,6 +28,8 @@ export default function SoloPlay() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [picked, setPicked] = useState<{ q: number; label: string } | null>(null);
+
+  const [drawing, setDrawing] = useState(false); // on the last screen of Draw & Guess: making one for the next players
 
   const show = useCallback((view: SoloView) => setV({ ...view, at: performance.now() }), []);
   const call = useCallback(async (action: string, extra: object = {}) => { if (run) show(await api<SoloView>('/api/solo', { action, ...run, ...extra })); }, [run, show]);
@@ -59,14 +63,15 @@ export default function SoloPlay() {
   /** Five new questions on the same topic, against the same sort of opponent. */
   const again = () => step(async () => {
     const c = savedChoice();
-    const g = await startGame({ ...(c?.topic ? { topic: c.topic } : c?.pack ? { pack: c.pack } : {}), rival: c?.rival ?? 'recording' });
-    setPicked(null); setRun(g.run); show(g.view);
+    const g = await startGame({ ...(v?.game === 'draw' ? { game: 'draw' } : c?.topic ? { topic: c.topic } : c?.pack ? { pack: c.pack } : {}), rival: c?.rival ?? 'recording' });
+    setPicked(null); setDrawing(false); setRun(g.run); show(g.view);
   });
 
   if (!v) return <div className="center">{err ? <><div className="error" role="alert">{err}</div><Link className="btn" href="/solo">Back to Play solo</Link></> : <div className="spinner" />}</div>;
 
   let body: React.ReactNode, mood = 'lobby';
-  const r = v.result, theirs = v.rival.result;
+  const r = v.result, theirs = v.rival.result, d = v.drawing;
+  const isDraw = v.game === 'draw', five = isDraw ? 'drawings' : 'questions';
   if (v.phase === 'ready') {
     body = (
       <div className="msg">
@@ -77,16 +82,19 @@ export default function SoloPlay() {
           <div><Face rival={v.rival} size={84} /><b>{v.rival.name}</b><small>{v.rival.level ? LEVEL[v.rival.level] : KIND[v.rival.kind]}</small></div>
         </div>
         <p className="duel-note">
-          {v.rival.kind === 'recording' ? 'This player answered the same five questions earlier. You’re playing their real answers and speed.'
-            : v.rival.kind === 'friend' ? 'Your friend answered these five earlier. You’re playing their real answers and speed.'
+          {v.rival.kind === 'recording' ? isDraw ? 'This player guessed the same five drawings earlier. You’re playing their real guesses and speed.' : 'This player answered the same five questions earlier. You’re playing their real answers and speed.'
+            : v.rival.kind === 'friend' ? `Your friend ${isDraw ? 'guessed' : 'answered'} these five earlier. You’re playing their real ${isDraw ? 'guesses' : 'answers'} and speed.`
             : savedChoice()?.rival === 'recording' ? 'Nobody else has played these five yet, so you’re up against the computer. The next player gets to take you on.'
-            : 'Fast right answers score more. Good luck!'}
-          {v.again && ' You’ve had these questions before.'}
+            : isDraw ? 'Type what you think each drawing is. The faster you get it, the more you score.' : 'Fast right answers score more. Good luck!'}
+          {v.again && ` You’ve had some of these ${five} before.`}
         </p>
         <button className="btn" onClick={next} disabled={busy} aria-busy={busy} autoFocus>Start <span aria-hidden>→</span></button>
         {err && <div className="error" role="alert">{err}</div>}
       </div>
     );
+  } else if (v.phase === 'question' && d && run) {
+    mood = 'play';
+    body = <GuessDrawing key={`${v.id}-${v.qIndex}`} v={v} run={run} onView={show} onTimeUp={() => call('view').catch(() => {})} />;
   } else if (v.phase === 'question') {
     mood = 'play';
     body = <QuestionView key={v.id} v={v} answered={picked?.q === v.qIndex ? picked.label : null} err={err} onSubmit={submit} onTimeUp={() => call('view').catch(() => {})} />;
@@ -94,16 +102,22 @@ export default function SoloPlay() {
     mood = r.correct ? 'good' : 'bad';
     body = (
       <div className="msg">
-        <Scallop color="var(--paper)" size={110} rotate={r.correct ? 0 : 10} className="pop"><span className="result">{r.correct ? '✓' : '✕'}</span></Scallop>
-        <h1>{r.correct ? 'Correct!' : r.missed ? <>Time&apos;s <em>up</em></> : <>Not <em>quite</em></>}</h1>
+        {d?.strokes ? <div className="solo-draw-sent pop"><Replay strokes={d.strokes} label={`${d.name}’s drawing`} /></div>
+          : <Scallop color="var(--paper)" size={110} rotate={r.correct ? 0 : 10} className="pop"><span className="result">{r.correct ? '✓' : '✕'}</span></Scallop>}
+        <h1>{r.correct ? d ? <>You got <em>it!</em></> : 'Correct!' : d ? <>Not this <em>time</em></> : r.missed ? <>Time&apos;s <em>up</em></> : <>Not <em>quite</em></>}</h1>
+        {d && <p>{d.name} drew <b>{r.answers[0]}</b></p>}
         {r.correct ? <div className="bignum rise">+{r.points.toLocaleString()}</div>
-          : r.solution ? <Solution kind={r.kind} solution={r.solution} /> : <p>The answer was <b>{r.answers[r.correctIndex]}</b></p>}
+          : r.solution ? <Solution kind={r.kind} solution={r.solution} /> : !d && <p>The answer was <b>{r.answers[r.correctIndex]}</b></p>}
         {r.correct && r.bonus > 0 && <span className="pill"><Icon name="flame" size={16} stroke={8} /> {v.streak} in a row · +{r.bonus}</span>}
         {theirs && <span className="duel-theirs"><Face rival={v.rival} size={26} />{theirs.correct ? <>{v.rival.name} got it{r.correct ? ' too' : ''}: <b>+{theirs.points.toLocaleString()}</b></> : <>{v.rival.name} missed it{r.correct ? '' : ' too'}</>}</span>}
-        <button className="btn" onClick={next} disabled={busy} aria-busy={busy} autoFocus>{v.qIndex + 1 >= v.total ? 'See who won' : 'Next question'} <span aria-hidden>→</span></button>
+        <button className="btn" onClick={next} disabled={busy} aria-busy={busy} autoFocus>{v.qIndex + 1 >= v.total ? 'See who won' : isDraw ? 'Next drawing' : 'Next question'} <span aria-hidden>→</span></button>
+        {d?.strokes && !d.ours && <div className="solo-draw-links"><Report key={d.id} id={d.id} /></div>}
         {err && <div className="error" role="alert">{err}</div>}
       </div>
     );
+  } else if (drawing && run) {
+    mood = 'play';
+    body = <MakeDrawing v={v} run={run} onClose={() => setDrawing(false)} onAgain={again} />;
   } else {
     mood = 'end';
     const gap = v.score - v.rival.score;
@@ -112,14 +126,15 @@ export default function SoloPlay() {
         <p>{v.title}</p>
         <h1>{gap > 0 ? <>You <em>won!</em></> : gap < 0 ? gap > -400 ? <>So <em>close</em></> : <>Good <em>try</em></> : <>It&apos;s a <em>draw</em></>}</h1>
         <p>{gap > 0 ? `You beat ${v.rival.kind === 'computer' ? 'the computer' : v.rival.name} by ${gap.toLocaleString()}` : gap < 0 ? `${v.rival.kind === 'computer' ? 'The computer' : v.rival.name} won by ${(-gap).toLocaleString()}` : `You and ${v.rival.kind === 'computer' ? 'the computer' : v.rival.name} scored exactly the same`}</p>
-        <button className="btn" onClick={again} disabled={busy} aria-busy={busy}>{busy ? 'Getting new questions…' : 'Play again'}</button>
+        {isDraw && <button className="btn" onClick={() => setDrawing(true)} disabled={busy}>Draw one for the next player</button>}
+        <button className={isDraw ? 'btn light' : 'btn'} onClick={again} disabled={busy} aria-busy={busy}>{busy ? `Getting new ${five}…` : 'Play again'}</button>
         <div className="duel-more">
           <ShareSolo v={v} />
-          <Link className="btn light" href="/solo">Change topic</Link>
+          <Link className="btn light" href="/solo">{isDraw ? 'Change game' : 'Change topic'}</Link>
         </div>
         {err && <div className="error" role="alert">{err}</div>}
         <table className="duel-recap">
-          <thead><tr><th>Question</th><th><Avatar i={v.avatar} size={26} /><span className="sr-only">You</span></th><th><Face rival={v.rival} size={26} /><span className="sr-only">{v.rival.name}</span></th></tr></thead>
+          <thead><tr><th>{isDraw ? 'Drawing' : 'Question'}</th><th><Avatar i={v.avatar} size={26} /><span className="sr-only">You</span></th><th><Face rival={v.rival} size={26} /><span className="sr-only">{v.rival.name}</span></th></tr></thead>
           <tbody>{v.rounds?.map((x, i) => <tr key={i}><td>{x.q}<b>{x.answer}</b></td><Got ok={x.me} /><Got ok={x.rival} /></tr>)}</tbody>
         </table>
         <p className="end-host">More fun with people: <Link href="/#games">host a game, free →</Link></p>
@@ -134,10 +149,10 @@ export default function SoloPlay() {
         <Link href="/" className="logo" style={{ fontSize: 20 }}>Buzzline<span className="dot" /></Link>
         <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <CalmToggle /><SoundToggle />
-          {(v.phase === 'question' || v.phase === 'result') && <span className="pill">Q {v.qIndex + 1} / {v.total}</span>}
+          {(v.phase === 'question' || v.phase === 'result') && <span className="pill">{isDraw ? '' : 'Q '}{v.qIndex + 1} / {v.total}</span>}
         </span>
       </header>
-      {v.phase !== 'ready' && <Duel v={v} />}
+      {v.phase !== 'ready' && !(drawing && v.phase === 'finished') && <Duel v={v} />}
       <main>{body}</main>
     </div>
   );
@@ -160,7 +175,7 @@ function Duel({ v }: { v: View }) {
     <div className="duel">
       <div className={v.score >= v.rival.score ? 'up' : ''}><Avatar i={v.avatar} size={34} /><span><small>You</small><b>{v.score.toLocaleString()}</b></span></div>
       <div className={v.rival.score >= v.score ? 'up' : ''}>
-        <span><small>{answered ? 'Answered ✓' : KIND[v.rival.kind]}</small><b>{v.rival.score.toLocaleString()}</b></span><Face rival={v.rival} size={34} />
+        <span><small>{answered ? v.game === 'draw' ? 'Got it ✓' : 'Answered ✓' : KIND[v.rival.kind]}</small><b>{v.rival.score.toLocaleString()}</b></span><Face rival={v.rival} size={34} />
       </div>
     </div>
   );
@@ -172,7 +187,8 @@ function ShareSolo({ v }: { v: SoloView }) {
   const [copied, setCopied] = useState(false);
   async function share() {
     const url = `${location.origin}/solo/${v.id}`;
-    const text = `I scored ${v.score.toLocaleString()} on five questions in “${v.title}” on Buzzline. Can you beat me?`;
+    const text = v.game === 'draw' ? `I scored ${v.score.toLocaleString()} guessing five drawings on Buzzline. Can you beat me?`
+      : `I scored ${v.score.toLocaleString()} on five questions in “${v.title}” on Buzzline. Can you beat me?`;
     try {
       if (navigator.share) await navigator.share({ title: 'Play solo on Buzzline', text, url });
       else { await navigator.clipboard.writeText(`${text} ${url}`); setCopied(true); }
