@@ -89,3 +89,12 @@ export const FeedbackSkeleton = () => (
     </div>
   </Loading>
 );
+
+export const DrawingsSkeleton = () => (
+  <Loading what="drawings" className="adm-fb">
+    <div className="adm-fb-filters"><Bone w={210} h={44} r={999} /></div>
+    <div className="adm-drawings">
+      {times(6).map(i => <div key={i} className="adm-card bones"><Bone h={160} r={14} /><Bone w="50%" h={20} /><Bone w="80%" h={13} /></div>)}
+    </div>
+  </Loading>
+);

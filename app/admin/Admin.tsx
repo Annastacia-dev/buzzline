@@ -7,7 +7,8 @@ import RangePicker, { presets, todayLocal, type Range } from './RangePicker';
 import Feedback, { type Item } from './Feedback';
 import Games from './Games';
 import Quizzes from './Quizzes';
-import { FeedbackSkeleton, GamesSkeleton, UsageSkeleton } from './Skeletons';
+import Drawings, { type Drawing } from './Drawings';
+import { DrawingsSkeleton, FeedbackSkeleton, GamesSkeleton, UsageSkeleton } from './Skeletons';
 
 type Totals = {
   visits: number; visitors: number; quizzes: number; creators: number; hosted: number; hosts: number;
@@ -76,8 +77,8 @@ function Opening() {
         </div>
       </aside>
       <main className="adm">
-        <div className="adm-head"><h1>{HEADLINES[view]}</h1>{view !== 'feedback' && <span className="bone adm-range-bone" />}</div>
-        {view === 'feedback' ? <FeedbackSkeleton /> : view === 'games' || view === 'quizzes' ? <GamesSkeleton /> : <UsageSkeleton game={view} />}
+        <div className="adm-head"><h1>{HEADLINES[view]}</h1>{hasRange(view) && <span className="bone adm-range-bone" />}</div>
+        {view === 'feedback' ? <FeedbackSkeleton /> : view === 'drawings' ? <DrawingsSkeleton /> : view === 'games' || view === 'quizzes' ? <GamesSkeleton /> : <UsageSkeleton game={view} />}
       </main>
     </div>
   );
@@ -173,7 +174,8 @@ function Kpi({ name, value, before, note, onOpen, open = 'See the games' }: { na
 }
 
 export type Game = 'all' | 'quiz' | 'draw' | 'who' | 'act' | 'most';
-type View = Game | 'games' | 'quizzes' | 'feedback';
+type View = Game | 'games' | 'quizzes' | 'drawings' | 'feedback';
+const hasRange = (v: View) => v !== 'feedback' && v !== 'drawings';
 const GROUPS = ['Usage', 'Games', 'Inbox'] as const;
 const VIEWS: { id: View; name: string; group: (typeof GROUPS)[number] }[] = [
   { id: 'all', name: 'Overview', group: 'Usage' },
@@ -185,6 +187,7 @@ const VIEWS: { id: View; name: string; group: (typeof GROUPS)[number] }[] = [
   { id: 'games', name: 'Games played', group: 'Games' },
   { id: 'quizzes', name: 'Quizzes created', group: 'Games' },
   { id: 'feedback', name: 'Feedback', group: 'Inbox' },
+  { id: 'drawings', name: 'Solo drawings', group: 'Inbox' },
 ];
 export const GAME_NAMES: Record<string, string> = { quiz: 'Buzzquiz', draw: 'Draw & Guess', who: 'Who Said It', act: 'Act It Out', most: 'Most Likely To' };
 const WORD_NAMES: Record<string, string> = { pack: 'Word pack', ai: 'AI from a topic', own: 'Their own words' };
@@ -198,6 +201,7 @@ const HEADLINES: Record<View, React.ReactNode> = {
   most: <>Most <em>likely</em> to</>,
   games: <>Games <em>played</em></>,
   quizzes: <>Quizzes <em>created</em></>,
+  drawings: <>Solo <em>drawings</em></>,
   feedback: <>What people <em>say</em></>,
 };
 /** The view in the address (#draw), so a reload or a shared link opens the same one. */
@@ -215,7 +219,7 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
     return () => window.removeEventListener('hashchange', on);
   }, []);
   const setView = (v: View) => { history.replaceState(null, '', v === 'all' ? location.pathname : `#${v}`); setViewState(v); };
-  const game = view === 'feedback' || view === 'games' || view === 'quizzes' ? null : view;
+  const game = view === 'feedback' || view === 'drawings' || view === 'games' || view === 'quizzes' ? null : view;
   // Which game the Games played list shows; a usage view's cards open it on their own game.
   const [listGame, setListGame] = useState<Game>('all');
   const openGames = (g: Game) => { setListGame(g); setView('games'); };
@@ -247,6 +251,18 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
     }
   }, [onExpired]);
   useEffect(() => { void loadInbox(); }, [loadInbox]);
+  const [drawings, setDrawings] = useState<Drawing[] | null>(null);
+  const [drawingsErr, setDrawingsErr] = useState('');
+  const loadDrawings = useCallback(async () => {
+    setDrawingsErr('');
+    try { setDrawings((await call<{ items: Drawing[] }>('/api/admin/drawings')).items); }
+    catch (e) {
+      if ((e as { status?: number }).status === 401) onExpired();
+      else setDrawingsErr((e as Error).message);
+    }
+  }, [onExpired]);
+  useEffect(() => { void loadDrawings(); }, [loadDrawings]);
+  const reported = drawings?.filter(d => d.status === 'reported').length ?? 0;
   const unread = inbox?.filter(i => i.status === 'new').length ?? 0;
 
   // Only the picked game's numbers are shown: another game's give way to the skeleton. A new period fades them instead.
@@ -267,6 +283,7 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
                 <button key={v.id} type="button" className={view === v.id ? 'on' : ''} aria-current={view === v.id ? 'page' : undefined} onClick={() => setView(v.id)}>
                   <span className={`adm-nav-dot ${v.id}`} aria-hidden />{v.name}
                   {v.id === 'feedback' && unread > 0 && <span className="adm-badge">{unread}</span>}
+                  {v.id === 'drawings' && reported > 0 && <span className="adm-badge">{reported}</span>}
                 </button>
               ))}
             </div>
@@ -281,12 +298,13 @@ function Dashboard({ email, onSignOut, onExpired }: { email: string; onSignOut: 
       <main className="adm">
         <div className="adm-head">
           <h1>{HEADLINES[view]}</h1>
-          {view !== 'feedback' && <RangePicker value={range} onChange={setRange} />}
+          {hasRange(view) && <RangePicker value={range} onChange={setRange} />}
         </div>
 
         {view === 'games' && <Games range={range} game={listGame} onGame={setListGame} onExpired={onExpired} />}
         {view === 'quizzes' && <Quizzes range={range} onExpired={onExpired} />}
         {view === 'feedback' && <Feedback items={inbox} error={inboxErr} onChange={setInbox} onRetry={loadInbox} />}
+        {view === 'drawings' && <Drawings items={drawings} error={drawingsErr} onChange={setDrawings} onRetry={loadDrawings} />}
         {game && err && <p className="error" role="alert">{err} <button type="button" className="adm-link" onClick={() => load(range, game)}>Try again</button></p>}
         {game && !shown && !err && <UsageSkeleton game={game} />}
         {game && shown && <Usage s={shown} game={game} busy={loading} onGames={() => openGames(game)} onQuizzes={() => setView('quizzes')} />}

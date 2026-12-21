@@ -2,6 +2,8 @@
 // before (their real answers and timing), or the computer when there's no recording or the player prefers it. Every
 // finished game becomes a recording. Server only: the server keeps the clock, and phones never see an answer early.
 //
+// Draw & Guess plays the same way, with five drawings other players left (lib/solo-draw.ts) in place of questions.
+//
 // Recordings are shown under a made-up name and say they're recordings: nobody is told they're playing someone live,
 // nobody's nickname is kept, and players can't message each other.
 import crypto from 'crypto';
@@ -11,12 +13,15 @@ import { GameError, cleanQuiz } from './game';
 import { generateQuiz } from './generate';
 import { PACKS, packBySlug, type Pack } from './packs';
 import { READY_MS, type Question, type Quiz } from './types';
-import { kindOf, normalize, points, shuffleSeed, type Submission } from './kinds';
+import { kindOf, normalize, points, shuffleSeed, typedMatches, type Submission } from './kinds';
 import { GRACE_MS, judge, missed, shortId, shownQuestion, shownResult, type Mark, type RunResult, type ShownQuestion, type ShownResult } from './self-paced';
 import { avatarCount } from './avatars';
 import { themeOf, type ThemeId } from './themes';
 import { effectsOf, type EffectId, type FallId } from './effect-ids';
 import { isNsfw } from './nsfw';
+import { closeGuess, hintOf } from './draw';
+import { addDrawing, drawQuestion, pile, strokesOf } from './solo-draw';
+import type { Stroke } from './sketch';
 
 export const SOLO_COUNT = 5;
 const fail = (e: { message: string } | null) => { if (e) throw new Error(e.message); };
@@ -33,7 +38,7 @@ interface RunRow {
 
 /** What a solo player's phone shows. */
 export interface SoloView {
-  id: string; title: string; theme: ThemeId; effect: EffectId; fall: FallId; total: number; qIndex: number;
+  id: string; game: 'quiz' | 'draw'; title: string; theme: ThemeId; effect: EffectId; fall: FallId; total: number; qIndex: number;
   name: string; avatar: number; score: number; streak: number;
   /** `at`: when they answered the question on screen, in ms after it opened (missing if they ran out of time). */
   rival: { kind: Rival['kind']; level?: Level; name: string; avatar: number; score: number; at?: number; result?: { correct: boolean; points: number } };
@@ -43,11 +48,14 @@ export interface SoloView {
   again?: boolean;
   question?: ShownQuestion; startsIn?: number; remaining?: number;
   result?: ShownResult;
+  /** Draw & Guess: the drawing to guess (its strokes are null if it was reported since), and the word as blanks: at the
+   *  start, half way and three quarters through. `ours` can't be reported: it's one of Buzzline's own. */
+  drawing?: { id: string; name: string; avatar: number; strokes: Stroke[] | null; hints: string[]; letters: number; ours: boolean };
   /** On the last screen: every question, its answer and who got it. */
   rounds?: { q: string; answer: string; me: boolean; rival: boolean }[];
 }
 export interface SoloStart { run: string; token: string; set: string; view: SoloView }
-export interface SoloInfo { id: string; title: string; theme: ThemeId; total: number; name: string; avatar: number; score: number }
+export interface SoloInfo { id: string; game: 'quiz' | 'draw'; title: string; theme: ThemeId; total: number; name: string; avatar: number; score: number }
 
 // ---------- made-up players ----------
 
@@ -97,6 +105,35 @@ function fives(p: Pack): FiveOf[] {
   });
 }
 
+const DRAW = 'draw';
+const isDraw = (r: { topic: string }) => r.topic === DRAW;
+const shuffle = <T,>(list: T[]) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/** Five drawings this browser hasn't had, with five different words: players' first, then Buzzline's own. */
+async function fiveDrawings(seen: string[], mine: string[], wantRecording: boolean) {
+  const { players, starters } = await pile();
+  const all = [...players, ...starters], inPlay = new Set(all.map(d => d.id)), had = new Set(seen);
+  // A recorded game this browser can take on fairly: every drawing still in play, and new to it.
+  const runs = await savedRuns(DRAW, true);
+  const recorded = (wantRecording ? runs : []).filter(r =>
+    !mine.includes(r.id) && r.quiz.questions.every(q => inPlay.has(q.drawing!.id) && !had.has(q.drawing!.id)));
+  // Drawings nobody has guessed in a recorded game come first, or they'd hardly turn up while there are recordings to play.
+  const guessed = new Set(runs.flatMap(r => r.quiz.questions.map(q => q.drawing!.id)));
+  const unguessed = players.filter(d => !had.has(d.id) && !guessed.has(d.id));
+  const run = unguessed.length >= 3 || (unguessed.length && crypto.randomInt(2)) ? undefined : pickOne(recorded);
+  if (run) return { five: { topic: DRAW, key: run.set_key, quiz: run.quiz }, saved: [run], again: false };
+  const five: typeof all = [];
+  const take = (list: typeof all) => { for (const d of shuffle(list)) if (five.length < SOLO_COUNT && !five.some(f => f.word === d.word)) five.push(d); };
+  take(unguessed);
+  take(players.filter(d => !had.has(d.id)));
+  take(starters.filter(d => !had.has(d.id)));
+  const again = five.length < SOLO_COUNT;
+  take(all);
+  const questions = shuffle(five).map(drawQuestion);
+  const key = crypto.createHash('sha256').update(JSON.stringify(questions.map(q => q.drawing!.id))).digest('base64url').slice(0, 16);
+  return { five: { topic: DRAW, key, quiz: { title: 'Draw & Guess', questions, theme: 'doodlebug' } as Quiz }, saved: [], again };
+}
+
 /** Christmas quizzes only turn up in "Surprise me" around Christmas. */
 const inSeason = (p: Pack) => p.category !== 'christmas' || [10, 11].includes(new Date().getUTCMonth());
 const pickOne = <T,>(list: T[]): T | undefined => (list.length ? list[crypto.randomInt(list.length)] : undefined);
@@ -124,7 +161,8 @@ function rateLimit(ip: string) {
 /**
  * Starts a game. `pack` is a ready-made quiz's slug, `topic` anything typed (AI writes five, or people who typed the same
  * share them), `friend` the id of a game to beat, and none of them is a surprise. `rival` is 'recording' or a computer
- * level. `seen` (sets) and `mine` (games) come from this browser, so it gets new questions and never plays itself.
+ * level. `game: 'draw'` is Draw & Guess, with `drawings` the ones this browser has had. `seen` (sets) and `mine` (games) come from this browser, so it gets new questions
+ * and never plays itself.
  */
 export async function startSolo(b: Record<string, unknown>, ip: string): Promise<SoloStart> {
   rateLimit(ip);
@@ -134,9 +172,15 @@ export async function startSolo(b: Record<string, unknown>, ip: string): Promise
   let five: FiveOf | undefined;
   let saved: Saved[] = [];
   let friend: RunRow | undefined;
+  let again = false;
   if (b.friend) {
     friend = await loadFinished(b.friend);
+    if (isDraw(friend) && (await Promise.all(friend.quiz.questions.map(q => strokesOf(q.drawing!.id)))).includes(null)) {
+      throw new GameError('One of those drawings has been taken down, so that game can’t be replayed', 404);
+    }
     five = { topic: friend.topic, key: friend.set_key, quiz: friend.quiz };
+  } else if (b.game === DRAW) {
+    ({ five, saved, again } = await fiveDrawings(strings(b.drawings, 1000), mine, !level));
   } else if (typeof b.topic === 'string' && b.topic.trim()) {
     const typed = b.topic.replace(/\s+/g, ' ').trim().slice(0, 200);
     const topic = `ai:${normalize(typed)}`;
@@ -176,12 +220,12 @@ export async function startSolo(b: Record<string, unknown>, ip: string): Promise
   const token = crypto.randomBytes(12).toString('hex');
   const { data, error } = await db().from('buzz_solo_runs').insert({
     id: shortId(12), token, topic: five.topic, set_key: five.key, quiz: five.quiz, ...me, rival,
-    again: seen.includes(five.key) || (!!friend && mine.includes(friend.id)),
+    again: again || seen.includes(five.key) || (!!friend && mine.includes(friend.id)),
   }).select('*').single();
   fail(error);
   const run = data as RunRow;
-  track('solo_run', null, { meta: { topic: five.topic.startsWith('ai:') ? 'ai' : five.topic, rival: rival.kind } });
-  return { run: run.id, token, set: five.key, view: view(run) };
+  track('solo_run', null, { meta: { topic: five.topic.startsWith('ai:') ? 'ai' : five.topic, rival: rival.kind, ...(five.topic === DRAW ? { game: DRAW } : {}) } });
+  return { run: run.id, token, set: five.key, view: await view(run) };
 }
 
 // ---------- a game ----------
@@ -205,19 +249,27 @@ async function loadFinished(idIn: unknown): Promise<RunRow> {
 /** The score to beat, for a link sent to a friend. */
 export async function soloInfo(id: unknown): Promise<SoloInfo> {
   const r = await loadFinished(id);
-  return { id: r.id, title: r.quiz.title, theme: themeOf(r.quiz.theme), total: r.quiz.questions.length, name: r.name, avatar: r.avatar, score: r.score };
+  return { id: r.id, game: isDraw(r) ? 'draw' : 'quiz', title: r.quiz.title, theme: themeOf(r.quiz.theme), total: r.quiz.questions.length, name: r.name, avatar: r.avatar, score: r.score };
 }
 
 const deadline = (r: RunRow) => Date.parse(r.q_start) + r.quiz.questions[r.q_index].time * 1000;
 const seedOf = (r: RunRow) => shuffleSeed(r.id, r.q_index);
 
-function view(r: RunRow): SoloView {
+async function view(r: RunRow): Promise<SoloView> {
+  const v = plainView(r);
+  const q = r.quiz.questions[r.q_index], d = q?.drawing;
+  if (!d || r.finished_at) return v;
+  const hints = [0, 0.5, 0.75].map(t => hintOf(q.answers[0], t, seedOf(r)));
+  return { ...v, drawing: { ...d, strokes: await strokesOf(d.id), hints: hints.map(h => h.hint), letters: hints[0].letters, ours: d.id.startsWith('starter') } };
+}
+
+function plainView(r: RunRow): SoloView {
   const { history, kind, level, name, avatar } = r.rival;
   // Their score so far: only the questions this player has finished too.
   const done = history.filter(h => h.q <= r.answered_q);
   const rival = { kind, name, avatar, ...(level ? { level } : {}), score: done.reduce((n, h) => n + h.points, 0) };
   const base = {
-    id: r.id, title: r.quiz.title, theme: themeOf(r.quiz.theme), ...effectsOf(r.quiz), total: r.quiz.questions.length, qIndex: r.q_index,
+    id: r.id, game: isDraw(r) ? 'draw' as const : 'quiz' as const, title: r.quiz.title, theme: themeOf(r.quiz.theme), ...effectsOf(r.quiz), total: r.quiz.questions.length, qIndex: r.q_index,
     name: r.name, avatar: r.avatar, score: r.score, streak: r.streak, rival, ...(r.again ? { again: true } : {}),
   };
   if (r.finished_at) {
@@ -225,7 +277,7 @@ function view(r: RunRow): SoloView {
     return {
       ...base, phase: 'finished',
       rounds: r.quiz.questions.map((q, i) => ({
-        q: q.q, answer: kindOf(q) === 'order' ? q.answers.join(' → ') : q.answers[q.correct], me: got(r.history, i), rival: got(history, i),
+        q: q.drawing ? `Drawn by ${q.drawing.name}` : q.q, answer: kindOf(q) === 'order' ? q.answers.join(' → ') : q.answers[q.correct], me: got(r.history, i), rival: got(history, i),
       })),
     };
   }
@@ -262,13 +314,45 @@ export async function soloView(id: unknown, token: unknown) {
   return view(await expire(await loadRun(id, token)));
 }
 
+/**
+ * A guess at the drawing on screen. A wrong one changes nothing and says whether it was close, so players can keep guessing;
+ * `pass` gives up on it.
+ */
+export async function soloGuess(id: unknown, token: unknown, textIn: unknown, pass: boolean): Promise<{ view?: SoloView; close?: boolean }> {
+  const arrived = Date.now();
+  const r = await loadRun(id, token);
+  if (!isDraw(r)) throw new GameError('This game is a quiz', 400);
+  const q = openQuestion(r);
+  const ms = arrived - Date.parse(r.q_start);
+  if (ms < 0) throw new GameError('Not open yet');
+  if (ms > q.time * 1000 + GRACE_MS) return { view: await view(await expire(r)) };
+  if (pass) return { view: await view((await saveMark(r, missed(q, r.q_index, r.streak))) ?? (await loadRun(id, token))) };
+  const text = String(textIn ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (!text) throw new GameError('Type a guess', 400);
+  if (!typedMatches(text, q.answers)) return { close: closeGuess(text, q.answers[0]) };
+  const saved = await saveMark(r, judge(q, r.q_index, { choice: 0 }, seedOf(r), ms, r.streak));
+  if (!saved) throw new GameError('Already answered');
+  return { view: await view(saved) };
+}
+
+/** Saves a drawing made after a game, for the next players. */
+export async function soloDraw(id: unknown, token: unknown, word: unknown, strokes: unknown) {
+  return addDrawing(await loadRun(id, token), word, strokes);
+}
+
+/** The question on screen, if it's still waiting for an answer. */
+function openQuestion(r: RunRow) {
+  if (r.finished_at) throw new GameError('This game is over');
+  if (r.answered_q >= r.q_index) throw new GameError('Already answered');
+  return r.quiz.questions[r.q_index];
+}
+
 /** Marks an answer to the current question. */
 export async function soloAnswer(id: unknown, token: unknown, sub: Submission) {
   const arrived = Date.now();
   const r = await loadRun(id, token);
-  if (r.finished_at) throw new GameError('This game is over');
-  if (r.answered_q >= r.q_index) throw new GameError('Already answered');
-  const q = r.quiz.questions[r.q_index];
+  if (isDraw(r)) throw new GameError('Type a guess', 400);
+  const q = openQuestion(r);
   const ms = arrived - Date.parse(r.q_start);
   if (ms < 0) throw new GameError('Not open yet');
   if (ms > q.time * 1000 + GRACE_MS) return view(await expire(r));
@@ -277,8 +361,8 @@ export async function soloAnswer(id: unknown, token: unknown, sub: Submission) {
   return view(saved);
 }
 
-/** Fair to play against: someone new to the questions, who mostly answered, at human speed. */
-const fair = (r: RunRow) => !r.again && r.history.filter(h => h.ms !== null).length >= 3 && r.history.every(h => h.ms === null || h.ms > 400);
+/** Fair to play against: someone new to the questions, who mostly answered (or guessed a couple of drawings), at human speed. */
+const fair = (r: RunRow) => !r.again && r.history.filter(h => h.ms !== null).length >= (isDraw(r) ? 2 : 3) && r.history.every(h => h.ms === null || h.ms > 400);
 
 /** Opens the first question, moves on from a result to the next one, or finishes. */
 export async function soloNext(id: unknown, token: unknown) {
@@ -290,6 +374,6 @@ export async function soloNext(id: unknown, token: unknown) {
     : { q_index: r.q_index + 1, q_start: new Date(Date.now() + READY_MS).toISOString() };
   const { data, error } = await db().from('buzz_solo_runs').update(patch).eq('id', r.id).eq('q_index', r.q_index).is('finished_at', null).select('*');
   fail(error);
-  if (last && data?.length) track('solo_finished', null, { meta: { rival: r.rival.kind } });
+  if (last && data?.length) track('solo_finished', null, { meta: { rival: r.rival.kind, ...(isDraw(r) ? { game: DRAW } : {}) } });
   return view((data?.[0] as RunRow) ?? (await loadRun(id, token)));
 }

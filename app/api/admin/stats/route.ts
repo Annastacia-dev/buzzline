@@ -33,11 +33,14 @@ async function stats(from: number, to: number, tz: string, game: string) {
   return data;
 }
 
-/** Play solo games started and finished. They belong to no hosted game, so they're counted for the overview and Buzzquiz. */
-async function solo(from: number, to: number) {
+/** Play solo games started and finished. They belong to no hosted game, so they're counted for the overview, Buzzquiz and Draw & Guess. */
+async function solo(from: number, to: number, game: string) {
   const count = async (kind: string) => {
-    const { count: n, error } = await db().from('buzz_events').select('id', { count: 'exact', head: true }).eq('kind', kind)
+    let query = db().from('buzz_events').select('id', { count: 'exact', head: true }).eq('kind', kind)
       .gte('at', new Date(from).toISOString()).lt('at', new Date(to).toISOString());
+    if (game === 'draw') query = query.eq('meta->>game', 'draw');
+    if (game === 'quiz') query = query.is('meta->>game', null);
+    const { count: n, error } = await query;
     if (error) throw new Error(error.message);
     return n ?? 0;
   };
@@ -76,9 +79,9 @@ export async function GET(req: Request) {
     if (days > MAX_DAYS) throw new GameError('Pick a range of two years or less', 400);
     const prevFrom = midnight(tz, fromDate, -days);
 
-    const withSolo = game === 'all' || game === 'quiz';
+    const withSolo = game === 'all' || game === 'quiz' || game === 'draw';
     const [cur, prev, soloNow, soloPrev] = await Promise.all([
-      stats(from, to, tz, game), stats(prevFrom, from, tz, game), withSolo ? solo(from, to) : null, withSolo ? solo(prevFrom, from) : null,
+      stats(from, to, tz, game), stats(prevFrom, from, tz, game), withSolo ? solo(from, to, game) : null, withSolo ? solo(prevFrom, from, game) : null,
     ]);
     return { days, tz, game, from: new Date(from).toISOString(), fromDate, toDate, ...cur, previous: prev.totals, ...(soloNow && soloPrev ? { solo: { ...soloNow, before: soloPrev.played } } : {}) };
   }, { 'Cache-Control': 'no-store' });

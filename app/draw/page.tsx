@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SiteFooter, SiteNav } from '@/app/SiteChrome';
 import site from '@/app/site.module.css';
 import { poster } from '@/lib/fonts';
@@ -27,6 +28,7 @@ export default function DrawPage() {
             <li><b>2</b>Players join with the PIN</li>
             <li><b>3</b>Draw, guess, laugh</li>
           </ol>
+          <p>On your own? <Link href="/solo?game=draw" className={styles.soloLink}>Guess drawings solo →</Link></p>
         </header>
         <DrawSetup />
       </main>
