@@ -7,6 +7,7 @@ import { Avatar } from '@/lib/avatars';
 import { DrawPad, type Guess } from '@/lib/sketch';
 import { Sound } from '@/lib/sound';
 import { Scallop } from '@/lib/deco';
+import { saying } from '@/lib/sayings';
 import type { PlayerView } from '@/lib/types';
 
 type Session = { id: string; token: string; pin: string };
@@ -69,7 +70,7 @@ export function GuessScreen({ v, session, left, total }: { v: PlayerView; sessio
       <div className="msg">
         <Scallop color="var(--paper)" size={130} className="pop"><span className="result">✓</span></Scallop>
         <h1>You got <em>it!</em></h1>
-        <p>Hang on while the others guess. The faster you were, the more you scored.</p>
+        <p className="saying">{saying('drawn', `${v.pin}:${v.name}`, v.qIndex)}</p>
       </div>
     );
   }

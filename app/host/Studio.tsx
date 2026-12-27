@@ -538,7 +538,7 @@ export default function Studio({ onHost, error }: { onHost: (q: Quiz, teams?: nu
               <div key={f} className={`qfolder ${dropOn === f ? 'drop' : ''}`} {...dropTarget(f)}>
                 <div className={`qfolder-head ${!open && inside.some(q => q.id === selId) ? 'has-sel' : ''}`}
                   title={!open && inside.some(q => q.id === selId) ? 'The quiz you have open is in this folder' : undefined}>
-                  <button type="button" className="qfolder-toggle" aria-expanded={open} onClick={() => setOpened(open ? opened.filter(x => x !== f) : [...opened, f])}>
+                  <button type="button" className="qfolder-toggle" title={f} aria-expanded={open} onClick={() => setOpened(open ? opened.filter(x => x !== f) : [...opened, f])}>
                     <span className="qfolder-caret" aria-hidden>{open ? '▾' : '▸'}</span>
                     <span aria-hidden>{open ? '📂' : '📁'}</span>
                     <span className="qfolder-name">{f}</span>

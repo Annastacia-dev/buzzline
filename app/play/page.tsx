@@ -12,6 +12,7 @@ import { Scallop, Icon } from '@/lib/deco';
 import { Doodle, type DoodleName } from '@/lib/doodles';
 import { AnswerPad, Solution } from '@/lib/answer-pad';
 import type { Submission } from '@/lib/kinds';
+import { rankMoment, saying, waitMoment, type Moment } from '@/lib/sayings';
 import { TEAMS } from '@/lib/teams';
 import { SeasonalEffect } from '@/lib/effects';
 import { CalmToggle } from '@/lib/calm';
@@ -118,12 +119,13 @@ export default function PlayPage() {
       </div>
     );
   }
-  return <Player v={v as PlayerView & { at: number }} session={session} />;
+  return <Player key={session.id} v={v as PlayerView & { at: number }} session={session} />;
 }
 
 function Player({ v, session }: { v: PlayerView & { at: number }; session: Session }) {
   // The answer given for this question (a tile, typed text or an order); `sent` once the server has accepted it.
-  const [picked, setPicked] = useState<{ q: number; choice: number | null; label: string; sent: boolean } | null>(null);
+  // `early` is the part of the time that was left, for a comment on how quick it was.
+  const [picked, setPicked] = useState<{ q: number; choice: number | null; label: string; sent: boolean; early?: number } | null>(null);
   const [err, setErr] = useState('');
   // Avatar just tapped, shown straight away while the server catches up.
   const [avatar, setAvatar] = useState<number | null>(null);
@@ -132,7 +134,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
   const [wrote, setWrote] = useState(false);
   const longest = useRef({ q: -1, ms: 0 });
   const now = useNow(v.state === 'question');
-  const times = useSteadyTimes(`${v.qIndex}`, v.at, now, { startsIn: v.startsIn, remaining: v.remaining });
+  const times = useSteadyTimes(`${v.qIndex}`, v.at, now, { startsIn: v.startsIn, remaining: v.remaining }, v.paused);
   const myAvatar = avatar ?? v.avatar;
   // This question's picture during its 3-2-1, and the next one's while this one runs.
   usePreload(v.question?.image, v.nextImage);
@@ -155,22 +157,27 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
     if (v.state === 'lobby') Sound.pop();
     // No sad sound for a team that was only watching, or a vote that didn't match.
     if (v.state === 'reveal' && v.last) v.last.correct ? Sound.good() : v.last.act || v.last.most ? Sound.pop() : Sound.bad();
-    if (v.state === 'end') sessionStorage.removeItem('bz.player');
+    // The game is over, so this tab's seat in it is done with. Only this game's: the page is kept when left, so the last
+    // game's result is still here for a moment when the next game opens, and must not throw away the new seat.
+    if (v.state === 'end' && sessionStorage.getItem('bz.player')?.includes(session.id)) sessionStorage.removeItem('bz.player');
     setErr('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [v.state, v.qIndex]);
+  // An answer the pause turned away can be given again.
+  useEffect(() => { setErr(''); }, [v.paused]);
 
   async function submit({ label, ...sub }: Submission & { label: string }) {
     if (picked?.q === v.qIndex) return;
     const q = v.qIndex;
     const choice = typeof sub.choice === 'number' ? sub.choice : null;
     setErr('');
-    setPicked({ q, choice, label, sent: false });
+    const early = longest.current.ms ? times.remaining / longest.current.ms : undefined;
+    setPicked({ q, choice, label, sent: false, early });
     Sound.lock();
     navigator.vibrate?.(30);
     try {
       await api('/api/answer', { ...session, ...sub });
-      setPicked({ q, choice, label, sent: true });
+      setPicked({ q, choice, label, sent: true, early });
     } catch (e) {
       // Not accepted (too early, too late...): back to the tiles with the reason, never a false "Locked in".
       setPicked(null);
@@ -185,6 +192,9 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
     try { await api('/api/avatar', { ...session, avatar: i }); refreshGame(); }
     catch (e) { setAvatar(null); setErr((e as Error).message); }
   }
+
+  /** A witty line for this moment, in place of telling everyone to look at the big screen again. */
+  const line = (m: Moment) => <p className="saying">{saying(m, `${v.pin}:${v.name}`, v.qIndex)}</p>;
 
   let body: React.ReactNode;
   let mood = 'lobby';
@@ -273,7 +283,8 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
           <div className="msg">
             {i >= 0 && <Avatar i={(v.who ?? v.most)?.faces?.[i] ?? 0} size={104} className="pop" />}
             <h1>{sending ? <>Sending<em>…</em></> : <>Locked <em>in</em></>}</h1>
-            <p>{i >= 0 && q.answers[i] ? <>You {v.most ? 'picked' : 'said'} <b>{q.answers[i]}</b>. </> : null}{sending ? 'One sec' : 'Hang tight for the others…'}</p>
+            {i >= 0 && q.answers[i] && <p>You {v.most ? 'picked' : 'said'} <b>{q.answers[i]}</b></p>}
+            {!sending && line(v.most ? 'most' : 'who')}
           </div>
         );
       } else if (v.most && startsIn <= 0) {
@@ -301,7 +312,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
               ? <div className={`tile c${mine} pop`} style={{ minHeight: 0, padding: 18, borderRadius: '50%' }}><Shape i={mine} /></div>
               : <div className="locked-text pop">{mineHere?.label || '✓'}</div>}
             <h1>{sending ? <>Sending<em>…</em></> : <>Locked <em>in</em></>}</h1>
-            <p>{sending ? 'One sec' : 'Hang tight for the others…'}</p>
+            {!sending && line(q.kind === 'poll' ? 'poll' : waitMoment(mineHere?.early))}
           </div>
         );
       } else {
@@ -337,7 +348,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
           <div className="msg">
             <Scallop color="var(--paper)" size={130} className="pop"><span className="result">👋</span></Scallop>
             <h1>You&apos;re <em>in!</em></h1>
-            <p>The next question is coming. Eyes on the big screen.</p>
+            <p>You made it! You’re playing from the next {v.draw ? 'drawing' : v.act ? 'turn' : v.who || v.most ? 'round' : 'question'}.</p>
             {v.team && <TeamPill t={v.team} />}
           </div>
         );
@@ -389,6 +400,7 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
             ? <div className="bignum rise">+{l.points.toLocaleString()}</div>
             : v.solution ? <Solution kind={v.kind} solution={v.solution} />
             : v.who ? <p>It was <b>{v.answers?.[v.correct!]}</b>!</p> : <p>The answer was <b>{v.answers?.[v.correct!]}</b></p>}
+          {line(l?.correct ? 'right' : l?.missed ? 'missed' : 'wrong')}
           {l?.correct && l.bonus > 0 && <span className="pill"><Icon name="flame" size={16} stroke={8} /> {v.streak} in a row · +{l.bonus}</span>}
           <p>You&apos;re <b>#{v.rank}</b>{v.behind && <> · {gapTo(v.behind)}</>}</p>
           {v.team && <TeamPill t={v.team} />}
@@ -404,7 +416,8 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
           <p>Current position</p>
           <div className="bignum pop" style={{ fontSize: 110 }}>#{v.rank}</div>
           <p>{v.behind ? <>{v.behind.by ? `${v.behind.by.toLocaleString()} points behind` : 'Level with'} <b>{v.behind.name}</b></> : v.rank === 1 ? <>You&apos;re <em>in the lead</em></> : ''}</p>
-          {v.team ? <TeamPill t={v.team} /> : <span className="pill">Eyes on the big screen</span>}
+          {line(rankMoment(v.rank))}
+          {v.team && <TeamPill t={v.team} />}
         </div>
       );
       break;
@@ -453,7 +466,17 @@ function Player({ v, session }: { v: PlayerView & { at: number }; session: Sessi
           <span className="pill">{v.qIndex >= 0 ? `${{ quiz: 'Q', draw: '✎', who: 'Round', act: 'Turn', most: 'Round' }[v.mode ?? 'quiz']} ${Math.min(v.qIndex + 1, v.total)} / ${v.total}` : `PIN ${v.pin}`}</span>
         </span>
       </header>
-      <main>{body}</main>
+      {/* Underneath a pause the screen stays as it was, so a drawing or a half-typed answer is still there afterwards. */}
+      <main inert={v.paused}>{body}</main>
+      {v.paused && (
+        <div className="countdown-overlay paused" role="status">
+          <div className="paused-in">
+            <span className="paused-mark" aria-hidden><i /><i /></span>
+            <h1>Game <em>paused</em></h1>
+            <p>Your host will carry on in a moment. No time is being lost.</p>
+          </div>
+        </div>
+      )}
       <footer><span className="who"><Avatar i={myAvatar} size={30} />{v.name}</span><b>{v.score.toLocaleString()}</b></footer>
     </div>
   );

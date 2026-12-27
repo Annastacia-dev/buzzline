@@ -85,6 +85,9 @@ function Stage({ session, onLeave }: { session: HostSession; onLeave: () => void
   const setAutoSecs = (n: number) => { setAutoSecsState(n); localStorage.setItem('bz.autoSecs', String(n)); };
   const [dialog, ask] = useAlertDialog();
   const [report, setReport] = useState(false);
+  // Paused from this screen. During a round the server stops the clock for everyone (h.paused); on the reveal and the
+  // scoreboard only this screen moves the game on, so holding auto mode here is enough.
+  const [held, setHeld] = useState(false);
   useFullscreenKey();
   const step = v && 'qIndex' in v ? `${v.state}:${v.qIndex}` : v?.state;
 
@@ -92,22 +95,37 @@ function Stage({ session, onLeave }: { session: HostSession; onLeave: () => void
   // The podium means the game was played to the end: ending one early closes it instead.
   useEffect(() => { if (v?.state === 'end' && quizId && playId) recordPlay(quizId, playId); }, [v?.state, quizId, playId]);
   useEffect(() => { setBusy(''); }, [step]);
+  // Carried on during a round (perhaps from another tab): nothing is held for the reveal either.
+  const stopped = !!v && 'paused' in v && !!v.paused;
+  const wasStopped = useRef(false);
+  useEffect(() => { if (wasStopped.current && !stopped) setHeld(false); wasStopped.current = stopped; }, [stopped]);
   useEffect(() => () => Music.stop(), []);
   // This question's picture, and the next one's ahead of time, so pictures show the moment a question opens.
   const hv = v && 'players' in v ? (v as HostView) : null;
   usePreload(hv?.question?.image, hv?.nextImage);
   if (!v || v.state === 'closed' || v.state === 'kicked') return <div className="center"><div className="spinner" /></div>;
   const h = v as Stamped<HostView>;
+  const paused = h.state === 'question' ? !!h.paused : held && (h.state === 'reveal' || h.state === 'leaderboard');
 
   const act = async (action: string, extra: object = {}) => {
-    const moves = action === 'start' || action === 'next' || action === 'skip';
+    const moves = ['start', 'next', 'skip', 'pause', 'resume'].includes(action);
     if (moves && busy) return; // already on its way
     setErr('');
     if (moves) { setBusy(action); Sound.lock(); }
     try {
       await api('/api/host', { pin, token, action, ...extra });
       refreshGame(); // don't wait for the realtime ping to show our own move
+      if (action === 'pause' || action === 'resume') setBusy(''); // the game stays on the same step
     } catch (e) { setErr((e as Error).message); setBusy(''); }
+  };
+
+  const endGame = async () => {
+    if (await ask({ title: 'End this game?', message: 'Everyone will be sent out of the game and the scores will be lost.', confirm: 'End game', cancel: 'Keep playing', danger: true })) act('end');
+  };
+  const setPaused = (on: boolean) => {
+    // Held as well, so a round that ends just before the pause reaches it still waits on the reveal.
+    setHeld(on);
+    if (h.state === 'question') act(on ? 'pause' : 'resume');
   };
 
   return (
@@ -133,26 +151,65 @@ function Stage({ session, onLeave }: { session: HostSession; onLeave: () => void
               <span aria-hidden>{h.locked ? '🔒' : '🔓'}</span>{h.locked ? 'Locked' : 'Lock'}
             </button>
           )}
+          {['question', 'reveal', 'leaderboard'].includes(h.state) && (
+            <button type="button" className="pill lock-toggle" onClick={() => setPaused(true)} title="Pause the game (P)">
+              <span className="pause-icon" aria-hidden><i /><i /></span>Pause
+            </button>
+          )}
           <FullscreenToggle />
           <CalmToggle />
           <SoundToggle />
           {/* On the podium the game is over: no "End game", the report instead. */}
           {h.state === 'end'
             ? <button className="btn small" onClick={() => setReport(true)}>Analytics</button>
-            : <button className="btn ghost small" onClick={async () => {
-                if (await ask({ title: 'End this game?', message: 'Everyone will be sent out of the game and the scores will be lost.', confirm: 'End game', cancel: 'Keep playing', danger: true })) act('end');
-              }}>End game</button>}
+            : <button className="btn ghost small" onClick={endGame}>End game</button>}
         </div>
       </div>
       {dialog}
       {err && <div className="error" style={{ textAlign: 'center' }}>{err}</div>}
       {h.state === 'lobby' && <Lobby h={h} act={act} busy={busy} />}
       {h.state === 'question' && <QuestionScreen key={h.qIndex} h={h} act={act} busy={busy} />}
-      {h.state === 'reveal' && <Reveal h={h} act={act} busy={busy} auto={auto} autoSecs={autoSecs} />}
-      {h.state === 'leaderboard' && <Leaderboard h={h} act={act} busy={busy} auto={auto} autoSecs={autoSecs} />}
+      {h.state === 'reveal' && <Reveal h={h} act={act} busy={busy} auto={auto && !paused} autoSecs={autoSecs} />}
+      {h.state === 'leaderboard' && <Leaderboard h={h} act={act} busy={busy} auto={auto && !paused} autoSecs={autoSecs} />}
       {/* Leaving the podium keeps the game, so phones keep their results; idle games are cleaned up after 6 hours. */}
       {h.state === 'end' && <Podium h={h} onLeave={onLeave} onReport={() => setReport(true)} />}
+      {!['lobby', 'end'].includes(h.state) && <PauseKey paused={paused} onPause={setPaused} />}
+      {paused && <PausedScreen h={h} busy={busy} onResume={() => setPaused(false)} onEnd={endGame} />}
       {report && <Analytics pin={session.pin} token={session.token} onClose={() => setReport(false)} />}
+    </div>
+  );
+}
+
+/** P pauses and carries on, also during the countdowns, which cover the top bar. */
+function PauseKey({ paused, onPause }: { paused: boolean; onPause: (on: boolean) => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'p' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if ((e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable], dialog, [role=dialog], [role=alertdialog], [role=listbox]')) return;
+      onPause(!paused);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+  return null;
+}
+
+/** Covers the big screen while the game is paused, so nobody gets extra time to think about the question. */
+function PausedScreen({ h, busy, onResume, onEnd }: { h: HostView; busy: string; onResume: () => void; onEnd: () => void }) {
+  useEffect(() => { Music.hold(true); return () => Music.hold(false); }, []);
+  const secs = h.state === 'question' && !h.startsIn ? Math.ceil((h.remaining || h.extraLeft || 0) / 1000) : 0;
+  return (
+    <div className="countdown-overlay paused" role="status">
+      <div className="paused-in">
+        <span className="paused-mark" aria-hidden><i /><i /></span>
+        <h1>Game <em>paused</em></h1>
+        <p className="intro-sub">{secs ? `The clock is stopped with ${secs} second${secs === 1 ? '' : 's'} to go.` : 'Take a breather. Nobody loses any time.'}</p>
+        <div className="paused-btns">
+          <button className="btn" autoFocus onClick={onResume} aria-busy={busy === 'resume'}>Resume game <span aria-hidden>→</span></button>
+          <button className="btn ghost small" onClick={onEnd}>End game</button>
+        </div>
+        <span className="pill">PIN {h.pin}</span>
+      </div>
     </div>
   );
 }
@@ -358,7 +415,7 @@ function Ring({ left, total, label }: { left: number; total: number; label?: str
 function QuestionScreen({ h, act, busy }: ScreenProps) {
   const now = useNow(true);
   const q = h.question!;
-  const times = useSteadyTimes(`${h.pin}:${h.qIndex}`, h.at, now, { startsIn: h.startsIn, remaining: h.remaining, extraLeft: h.extraLeft });
+  const times = useSteadyTimes(`${h.pin}:${h.qIndex}`, h.at, now, { startsIn: h.startsIn, remaining: h.remaining, extraLeft: h.extraLeft }, h.paused);
   const startsIn = times.startsIn;
   const left = Math.max(0, times.remaining);
   // Players with extra time may still be answering after the normal buzzer.

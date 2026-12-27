@@ -28,6 +28,7 @@ export const FEATURES = [
   'AI quiz generator: type a topic and get up to 20 questions',
   'Import Kahoot-format spreadsheets (.xlsx) and download a ready-made template',
   'Auto mode that moves through the game on a timer',
+  'Pause and resume at any point: the clock stops for everyone and nobody loses time',
   'Thirty-seven quiz themes (Classic, Doodlebug, Inkblot, Toybox, Glass, Retro, Receipt, Polaroid, Messages, Comic, Tarot, Postcard, Chalkboard, Typewriter, Concert ticket, Recipe card, Newspaper, Folk, Bare Branches, Christmas, Halloween, Fall, Easter, Valentine’s, Music, Sports, Diary, Puzzle, Glitterati, Reblog Era, Digital Dream, Folk Revival, The Anthology, Bedroom Confessions, Blue Velvet, Backstage and Popstar) that style the host screen, the join page and every player’s phone',
   'Seasonal effects on top of any theme: Christmas lights or fireworks, plus falling snow, autumn leaves, confetti, stars or hearts',
   'Picture questions, including grid reveal: the picture starts hidden behind tiles that clear as the timer runs',

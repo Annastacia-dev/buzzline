@@ -9,6 +9,16 @@ import { DEFAULT_THEME, hasDoodles, themeOf, type ThemeId } from '@/lib/themes';
 import { SeasonalEffect, effectsOf, type EffectId, type FallId } from '@/lib/effects';
 import s from './join.module.css';
 
+type Seat = { id: string; token: string; pin: string; name?: string };
+const read = (store: Storage, key: string): Seat | null => { try { return JSON.parse(store.getItem(key) ?? 'null'); } catch { return null; } };
+const sameName = (a = '', b = '') => a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase();
+
+/** Whether a player this device had is still in their game (not removed, and the game still open). */
+async function stillIn({ pin, id, token }: Seat) {
+  const r = await fetch('/api/view?' + new URLSearchParams({ role: 'player', pin, id, token }), { cache: 'no-store' });
+  return r.ok && !['kicked', 'closed'].includes((await r.json()).state);
+}
+
 /** The join form. Once the PIN matches a game, the page takes on that quiz's theme. */
 export default function JoinForm() {
   const router = useRouter();
@@ -51,15 +61,22 @@ export default function JoinForm() {
     e.preventDefault();
     setErr(''); setBusy(true);
     try {
-      // Already playing this game from this tab (and came back here)? Then this join replaces that player.
-      let before: { id: string; token: string } | undefined;
-      try {
-        const s = JSON.parse(sessionStorage.getItem('bz.player') ?? 'null');
-        if (s?.pin === pin.trim()) before = { id: s.id, token: s.token };
-      } catch {}
-      const r = await api<{ id: string; token: string; pin: string }>('/api/join', { pin: pin.trim(), name: name.trim(), before });
+      const game = pin.trim(), mine = (s: Seat | null) => (s?.pin === game ? s : null);
+      // Already in this game from this tab (and came back here), or from this device under the same name (the tab was
+      // closed, or the link opened again)? Then carry on as that player, with their score.
+      const here = mine(read(sessionStorage, 'bz.player')), last = mine(read(localStorage, 'bz.seat'));
+      const seat = here && (shown?.randomNames || sameName(here.name, name)) ? here
+        : last && !shown?.randomNames && sameName(last.name, name) ? last : null;
+      if (seat && await stillIn(seat).catch(() => false)) {
+        sessionStorage.setItem('bz.player', JSON.stringify(seat));
+        router.push('/play');
+        return;
+      }
+      // A new name from the same tab replaces the player it had.
+      const r = await api<Seat>('/api/join', { pin: game, name: name.trim(), before: here ? { id: here.id, token: here.token } : undefined });
       if (!shown?.randomNames) localStorage.setItem('bz.lastName', name.trim());
       sessionStorage.setItem('bz.player', JSON.stringify(r));
+      localStorage.setItem('bz.seat', JSON.stringify(r));
       router.push('/play');
     } catch (e) {
       setErr((e as Error).message); setBusy(false);

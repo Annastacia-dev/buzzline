@@ -56,6 +56,8 @@ export interface HostView {
   locked: boolean; randomNames: boolean;
   question?: { q: string; answers: string[]; time: number; double?: boolean; image?: string; reveal?: boolean; kind?: QuestionKind };
   answered?: number; remaining?: number; startsIn?: number;
+  /** The host paused the round: `remaining` and the other times stand still. */
+  paused?: boolean;
   /** Time left for players with extra time, once the normal time has run out. */
   extraLeft?: number;
   /** The next question's picture, so the screen can download it before it is needed. */
@@ -88,6 +90,8 @@ export interface PlayerView {
   score: number; rank: number; playerCount: number; qIndex: number; total: number;
   question?: { q: string; answers: string[]; double?: boolean; kind?: QuestionKind; image?: string; reveal?: boolean };
   remaining?: number; startsIn?: number; myAnswer?: number | null;
+  /** The host paused the round: the times stand still and answers are closed. */
+  paused?: boolean;
   /** This player has extra time (1.5x); `remaining` already includes it. */
   extra?: boolean;
   /** The next question's picture, so the phone can download it before it is needed. */
