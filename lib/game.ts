@@ -18,6 +18,7 @@ import { WHO_MAX, WHO_MIN_PLAYERS } from './who';
 import { ACT_MAX_WORDS, ACT_MIN_WORDS, ACT_PER_TURN, actMinPlayers } from './act';
 import { MOST_MIN_PLAYERS, MOST_MIN_VOTES, mostQuestion } from './most';
 import { parseWords } from './draw-words';
+import { clock, isPaused, parked, resumed } from './pause';
 import { NSFW_MESSAGE, isNsfw, quizProblem } from './nsfw';
 
 interface GameRow {
@@ -171,7 +172,7 @@ async function endQuestion(pin: string, q: number) {
 
 /** Ends the question if its timer has run out. Called whenever anyone reads the game, so no server timer is needed. */
 async function expireIfDue(g: GameRow, ps: PlayerRow[]) {
-  if (g.state === 'question' && Date.now() > roundDeadline(g, ps) + GRACE_MS) {
+  if (g.state === 'question' && clock(g.q_start) > roundDeadline(g, ps) + GRACE_MS) {
     await endQuestion(g.pin, g.q_index);
     return true;
   }
@@ -437,6 +438,19 @@ export async function hostAction(pin: unknown, tok: unknown, action: unknown, pl
     case 'skip':
       if (g.state === 'question') await endQuestion(g.pin, g.q_index);
       return;
+    case 'pause':
+    case 'resume': {
+      // Stops the round's clock, or starts it again where it stopped. Between rounds nothing is timed, so there's nothing to do.
+      if (g.state !== 'question' || !g.q_start || isPaused(g.q_start) === (action === 'pause')) return;
+      // Already past the buzzer: let the round end instead of freezing it at zero.
+      if (action === 'pause' && await expireIfDue(g, await loadPlayers(g.pin))) return;
+      const { data, error } = await db().from('buzz_games')
+        .update({ q_start: (action === 'pause' ? parked : resumed)(g.q_start), updated_at: new Date().toISOString() })
+        .eq('pin', g.pin).eq('state', 'question').eq('q_index', g.q_index).eq('q_start', g.q_start).select('pin');
+      fail(error);
+      if (data?.length) await notify(g.pin, { to: 'all' });
+      return;
+    }
     case 'next':
       if (g.state === 'reveal') {
         const next: State = g.q_index + 1 >= g.quiz.questions.length ? 'end' : 'leaderboard';
@@ -604,7 +618,7 @@ function hostView(g: GameRow, ps: PlayerRow[], written?: string[]): HostView {
     // Draw & Guess: the big screen never gets the word until the reveal, only blanks that fill in as time runs down.
     const q = currentQ(g), word = q.answers[0];
     const d = ps.find(p => p.id === g.drawer);
-    const elapsed = g.state === 'question' ? (Date.now() - openAt(g)) / (q.time * 1000) : 1;
+    const elapsed = g.state === 'question' ? (clock(g.q_start) - openAt(g)) / (q.time * 1000) : 1;
     const guessers = ps.filter(p => p.id !== g.drawer);
     v.question = { q: '', answers: [], time: q.time, kind: 'draw' };
     v.answered = guessers.filter(p => answeredNow(g, p)).length;
@@ -637,9 +651,10 @@ function hostView(g: GameRow, ps: PlayerRow[], written?: string[]): HostView {
   }
   if (g.state === 'lobby' && g.quiz.mode === 'who') v.who = { prompts: g.quiz.who?.prompts ?? [], written: written ?? [] };
   if (g.state === 'question') {
-    v.remaining = Math.max(0, deadline(g) - Date.now());
-    v.startsIn = Math.max(0, openAt(g) - Date.now());
-    if (ps.some(p => p.extra)) v.extraLeft = Math.max(0, roundDeadline(g, ps) - Date.now());
+    if (isPaused(g.q_start)) v.paused = true;
+    v.remaining = Math.max(0, deadline(g) - clock(g.q_start));
+    v.startsIn = Math.max(0, openAt(g) - clock(g.q_start));
+    if (ps.some(p => p.extra)) v.extraLeft = Math.max(0, roundDeadline(g, ps) - clock(g.q_start));
   }
   if (g.state === 'reveal' && !v.draw && !v.act) {
     const q = currentQ(g);
@@ -716,15 +731,16 @@ function playerView(l: LeanView, mine?: string[]): PlayerView {
       } : {}),
     };
   }
+  if (g.state === 'question' && isPaused(g.q_start)) v.paused = true;
   if (g.state === 'question' && q && kindOf(q) === 'act') {
     v.question = { q: '', answers: [], kind: 'act' };
-    v.remaining = Math.max(0, open + q.time * 1000 * (p.extra ? EXTRA : 1) - Date.now());
-    v.startsIn = Math.max(0, open - Date.now());
+    v.remaining = Math.max(0, open + q.time * 1000 * (p.extra ? EXTRA : 1) - clock(g.q_start));
+    v.startsIn = Math.max(0, open - clock(g.q_start));
     v.myAnswer = null;
   } else if (g.state === 'question' && q && kindOf(q) === 'draw') {
     v.question = { q: '', answers: [], kind: 'draw' };
-    v.remaining = Math.max(0, open + q.time * 1000 * (p.extra ? EXTRA : 1) - Date.now());
-    v.startsIn = Math.max(0, open - Date.now());
+    v.remaining = Math.max(0, open + q.time * 1000 * (p.extra ? EXTRA : 1) - clock(g.q_start));
+    v.startsIn = Math.max(0, open - clock(g.q_start));
     if (p.extra) v.extra = true;
     v.myAnswer = answered ? -1 : null;
   } else if (g.state === 'question' && q) {
@@ -733,8 +749,8 @@ function playerView(l: LeanView, mine?: string[]): PlayerView {
       q: q.q, answers: answersShown(q, shuffleSeed(g.pin, g.q_index)), double: q.double, ...(kind !== 'choice' ? { kind } : {}),
       ...(q.image ? { image: q.image, ...(q.reveal ? { reveal: true } : {}) } : {}),
     };
-    v.remaining = Math.max(0, open + q.time * 1000 * (p.extra ? EXTRA : 1) - Date.now());
-    v.startsIn = Math.max(0, open - Date.now());
+    v.remaining = Math.max(0, open + q.time * 1000 * (p.extra ? EXTRA : 1) - clock(g.q_start));
+    v.startsIn = Math.max(0, open - clock(g.q_start));
     if (p.extra) v.extra = true;
     // Typed answers and orders are already marked right or wrong: keep that for the reveal.
     v.myAnswer = answered ? (checkedKinds.includes(kind) ? -1 : p.answer!.choice) : null;
@@ -764,7 +780,7 @@ export async function getView(params: URLSearchParams): Promise<HostView | Playe
     if (l.kicked) return { state: 'kicked' };
     const g = l.game;
     if (g.state === 'question' && g.question && g.q_start &&
-        Date.now() > Date.parse(g.q_start) + g.question.time * 1000 * (l.extra_waiting ? EXTRA : 1) + GRACE_MS) {
+        clock(g.q_start) > Date.parse(g.q_start) + g.question.time * 1000 * (l.extra_waiting ? EXTRA : 1) + GRACE_MS) {
       await endQuestion(pin, g.q_index);
       l = await loadLean(pin, id, tok);
       if (l.closed) return { state: 'closed' };

@@ -213,20 +213,32 @@ function startTrack(name: TrackName) {
   playing = { name, timer, gain };
 }
 
+/** While held (a paused game), no music plays; whatever should be playing starts when it's let go. */
+let held = false, waiting: TrackName | null = null;
+
 export const Music = {
   /** Starts a loop (no-op if it's already playing). */
   play(name: TrackName) {
+    if (held) { waiting = name; return; }
     if (playing?.name === name) return;
     Music.stop();
     startTrack(name);
   },
   stop() {
+    waiting = null;
     if (!playing || !ctx) return;
     const { timer, gain } = playing;
     clearInterval(timer);
     gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.06);
     setTimeout(() => gain.disconnect(), 600);
     playing = null;
+  },
+  hold(on: boolean) {
+    if (on === held) return;
+    const name = on ? playing?.name ?? null : waiting;
+    Music.stop();
+    held = on;
+    if (on) waiting = name; else if (name) Music.play(name);
   },
 };
 

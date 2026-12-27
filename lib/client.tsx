@@ -33,6 +33,7 @@ export function useGameStream<T extends { state: string }>(params: Record<string
   const key = params ? new URLSearchParams(params).toString() : null;
 
   useEffect(() => {
+    setView(null); // never a view of the game before
     if (!key) return;
     const p = new URLSearchParams(key);
     const isHost = p.get('role') === 'host';
@@ -42,11 +43,11 @@ export function useGameStream<T extends { state: string }>(params: Record<string
     // Phones spread their fetches over a moment, so 500 of them don't hit the server in the same millisecond.
     const spread = (ms: number) => { if (isHost) return load(); clearTimeout(soon); soon = setTimeout(load, Math.random() * ms); };
 
-    const schedule = (v: { state: string; remaining?: number }) => {
+    const schedule = (v: { state: string; remaining?: number; paused?: boolean }) => {
       clearTimeout(timer);
       if (v.state === 'closed' || v.state === 'kicked') return;
       // Just after the buzzer the server ends the question on read, so ask again then.
-      let wait = v.state === 'question' ? (v.remaining ?? 0) + 600 + (isHost ? 0 : Math.random() * 500) : 15000;
+      let wait = v.state === 'question' && !v.paused ? (v.remaining ?? 0) + 600 + (isHost ? 0 : Math.random() * 500) : 15000;
       // The big screen also checks every 2.5s in the lobby and during questions, so a dropped
       // realtime message can never leave "0 of 3 answered" or a missing player on screen.
       if (isHost && (v.state === 'question' || v.state === 'lobby')) wait = Math.min(wait, 2500);
@@ -135,12 +136,13 @@ export function useNow(active: boolean, ms = 100) {
  * view that took longer to arrive places the same moment a little later, so the timer stepped back on a refetch:
  * the 3-2-1 flashed up again over an open question, or a second showed twice. This keeps the earliest estimate of
  * each moment for one question (`id`), and only takes a later one that moved by over a second (the moment changed).
+ * While the round is `paused`, the times stand still.
  */
-export function useSteadyTimes<K extends string>(id: string, at: number, now: number, spans: Record<K, number | undefined>): Record<K, number> {
+export function useSteadyTimes<K extends string>(id: string, at: number, now: number, spans: Record<K, number | undefined>, paused = false): Record<K, number> {
   const kept = useRef<{ id: string; ends: Partial<Record<K, number>> }>({ id: '', ends: {} });
-  if (kept.current.id !== id) kept.current = { id, ends: {} };
+  if (kept.current.id !== id || paused) kept.current = { id, ends: {} };
   // The ticking clock can lag a fresh view by up to a tick: never read it as earlier than the view.
-  const t = Math.max(now, at);
+  const t = paused ? at : Math.max(now, at);
   const out = {} as Record<K, number>;
   for (const k of Object.keys(spans) as K[]) {
     const fresh = at + (spans[k] ?? 0), prev = kept.current.ends[k];

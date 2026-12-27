@@ -43,6 +43,12 @@ standings and plays from the question on screen (or, during a reveal or scoreboa
 - Nicknames go through a word filter, for live games and challenges. It sees through leetspeak, spacing and repeated
   letters ("F u u u ck", "B1tch"). Short words that hide inside real names (ass, tit, dick…) only count as whole words,
   so Cassidy, Titus and Dickens are fine.
+- **Pause** (top bar, or the P key) stops the clock for everyone and covers the question on every screen; **Resume** carries
+  on with exactly the time that was left. Answers sent while paused are turned away. It works by parking the round's start
+  time far in the future (`lib/pause.ts`), so the database functions need no special case. On a reveal or scoreboard it
+  holds auto mode.
+- Phones show a witty line while waiting for the others, with each result and on the scoreboard (`lib/sayings.ts`). The
+  ones shown before the reveal never hint at whether an answer was right.
 - **Lock** (top bar) stops anyone else joining, at any point in the game.
 - **🎲 Random names** (lobby) gives everyone who joins from then on a friendly "Adjective Animal" name instead of
   letting them type one.
