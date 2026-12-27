@@ -2,7 +2,7 @@
 // the same strokes on a canvas in the browser).
 import type { Stroke } from './sketch';
 
-const W = 1000, H = 750, COLORS = ['#1b1b1b', '#e5432d', '#f39a1e', '#f5d33f', '#3aa35b', '#2d6fe0', '#8b4fd6', '#8a5a36', '#ff8fb8', '#ffffff'], WIDTHS = [5, 12, 28];
+const W = 1000, H = 750, COLORS = ['#1b1b1b', '#e5432d', '#f39a1e', '#f5d33f', '#3aa35b', '#2d6fe0', '#8b4fd6', '#8a5a36', '#ff8fb8', '#ffffff'], WIDTHS = [5, 12, 28, 60];
 const MAX_STROKES = 400, MAX_POINTS = 6000;
 
 /** Strokes sent by a phone, checked and thinned out, or null if they aren't a drawing. */

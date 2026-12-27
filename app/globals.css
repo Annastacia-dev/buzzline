@@ -4970,7 +4970,8 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .drawpad-colors { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .drawpad-colors button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(0,0,0,.25); cursor: pointer; padding: 0; }
 .drawpad-colors button.on { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--ink); }
-.drawpad-colors button.eraser { background: repeating-linear-gradient(45deg, #fff 0 5px, #e5e5e5 5px 10px) !important; }
+.drawpad-colors button.eraser { width: auto; padding: 0 12px 0 10px; border-radius: 999px; border-color: var(--ink); display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 15px; font-weight: 700; background: var(--paper); color: var(--ink); }
+.drawpad-colors button.eraser.on { background: var(--ink); color: var(--paper); }
 .drawpad-row { display: flex; gap: 8px; justify-content: center; align-items: center; }
 .drawpad-sizes { display: flex; gap: 6px; }
 .drawpad-sizes button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); cursor: pointer; }

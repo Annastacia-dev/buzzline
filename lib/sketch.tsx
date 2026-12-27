@@ -18,7 +18,8 @@ import { browserDb } from './supabase-browser';
 export const W = 1000, H = 750;
 export const COLORS = ['#1b1b1b', '#e5432d', '#f39a1e', '#f5d33f', '#3aa35b', '#2d6fe0', '#8b4fd6', '#8a5a36', '#ff8fb8', '#ffffff'];
 export const COLOR_NAMES = ['Black', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Brown', 'Pink', 'Eraser'];
-export const WIDTHS = [5, 12, 28];
+/** The three brush sizes, and a fourth that only the eraser reaches: it rubs out one size up from the brush. */
+export const WIDTHS = [5, 12, 28, 60];
 const ERASER = COLORS.length - 1;
 
 export type Stroke = { id: number; c: number; w: number; p: number[] };
@@ -225,6 +226,7 @@ export function DrawPad({ disabled, onGuess, onStrokes, ...at }: {
   strokesRef.current = onStrokes;
   const [color, setColor] = useState(0);
   const [width, setWidth] = useState(1);
+  const [erasing, setErasing] = useState(false);
   const [count, setCount] = useState(0);
   const pending = useRef(new Map<number, Seg>());
   const active = useRef<{ s: Stroke; pointer: number } | null>(null);
@@ -276,7 +278,7 @@ export function DrawPad({ disabled, onGuess, onStrokes, ...at }: {
   function down(e: React.PointerEvent<HTMLCanvasElement>) {
     if (disabled || active.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    const s: Stroke = { id: nextId.current++, c: color, w: width, p: [] };
+    const s: Stroke = { id: nextId.current++, c: erasing ? ERASER : color, w: erasing ? width + 1 : width, p: [] };
     strokes.current.push(s);
     active.current = { s, pointer: e.pointerId };
     const [x, y] = point(e);
@@ -287,7 +289,8 @@ export function DrawPad({ disabled, onGuess, onStrokes, ...at }: {
     const a = active.current;
     if (!a || a.pointer !== e.pointerId) return;
     let changed = false;
-    for (const ev of e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent]) {
+    const between = e.nativeEvent.getCoalescedEvents?.() ?? []; // the list can be empty
+    for (const ev of between.length ? between : [e.nativeEvent]) {
       const r = e.currentTarget.getBoundingClientRect();
       changed = add(a.s, Math.round(((ev.clientX - r.left) / r.width) * W), Math.round(((ev.clientY - r.top) / r.height) * H)) || changed;
     }
@@ -320,16 +323,23 @@ export function DrawPad({ disabled, onGuess, onStrokes, ...at }: {
         aria-label="Drawing area: draw with your finger" />
       <div className="drawpad-tools">
         <div className="drawpad-colors" role="radiogroup" aria-label="Colour">
-          {COLORS.map((c, i) => (
-            <button key={c} type="button" role="radio" aria-checked={color === i} aria-label={COLOR_NAMES[i]} title={COLOR_NAMES[i]}
-              className={`${color === i ? 'on' : ''} ${i === ERASER ? 'eraser' : ''}`} style={{ background: c }} onClick={() => setColor(i)} />
+          {COLORS.slice(0, ERASER).map((c, i) => (
+            <button key={c} type="button" role="radio" aria-checked={!erasing && color === i} aria-label={COLOR_NAMES[i]} title={COLOR_NAMES[i]}
+              className={!erasing && color === i ? 'on' : ''} style={{ background: c }} onClick={() => { setColor(i); setErasing(false); }} />
           ))}
+          {/* Tapped again (or a colour picked), it goes back to drawing. */}
+          <button type="button" role="radio" aria-checked={erasing} className={`eraser ${erasing ? 'on' : ''}`} onClick={() => setErasing(!erasing)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M8 20 3.6 15.6a2 2 0 0 1 0-2.8l8.9-8.9a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L12 20ZM8.2 8.2l7.7 7.7M8 20h13" />
+            </svg>
+            Eraser
+          </button>
         </div>
         <div className="drawpad-row">
           <div className="drawpad-sizes" role="radiogroup" aria-label="Brush size">
-            {WIDTHS.map((w, i) => (
+            {WIDTHS.slice(0, 3).map((w, i) => (
               <button key={w} type="button" role="radio" aria-checked={width === i} aria-label={['Thin', 'Medium', 'Thick'][i]} className={width === i ? 'on' : ''} onClick={() => setWidth(i)}>
-                <span style={{ width: 6 + i * 7, height: 6 + i * 7, background: COLORS[color === ERASER ? 0 : color] }} />
+                <span style={{ width: 6 + i * 7, height: 6 + i * 7, background: erasing ? '#fff' : COLORS[color] }} />
               </button>
             ))}
           </div>
